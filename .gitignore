@@ -22,3 +22,7 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+video/build/
+video/output/
+video/assets/*
+!video/assets/.gitkeep
