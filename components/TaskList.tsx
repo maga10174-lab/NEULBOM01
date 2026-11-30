@@ -607,8 +607,8 @@ export const Admin: React.FC<{
             보안을 위해 새 관리자는 <strong>Firebase 콘솔</strong>에서 직접 추가해야 합니다.
           </p>
           <ol className="list-decimal list-inside space-y-2 pl-2">
-            <li>Firebase 콘솔 접속 -> '늘봄 게스트하우스' 프로젝트</li>
-            <li><strong>Authentication</strong> -> <strong>Users</strong> 탭</li>
+            <li>Firebase 콘솔 접속 → '늘봄 게스트하우스' 프로젝트</li>
+            <li><strong>Authentication</strong> → <strong>Users</strong> 탭</li>
             <li><strong>[+ 사용자 추가]</strong> 버튼 클릭</li>
             <li>이메일/비밀번호 입력 후 추가</li>
           </ol>
