@@ -1,0 +1,100 @@
+{
+  "title": "몰랐던 생활 꿀팁 3가지",
+  "width": 1080,
+  "height": 1920,
+  "fps": 30,
+  "output": "output/lifehacks_shorts.mp4",
+  "bgm_volume": 0.18,
+  "scenes": [
+    {
+      "id": "scene1",
+      "duration": 3.0,
+      "label": "훅",
+      "visual": "놀란 표정으로 화면을 보는 사람, 밝은 배경",
+      "subtitle": "이거 모르면 손해!\n생활 꿀팁 3가지",
+      "narration": "이거 모르면 손해! 몰랐던 생활 꿀팁 세 가지.",
+      "image_prompt": "Vertical 9:16 photo, a young Korean person with a surprised, excited expression looking at the camera, bright clean pastel yellow background, soft studio lighting, lots of empty space at the bottom for captions, high detail, no text",
+      "video_prompt": "Vertical 9:16, a young Korean person turns to the camera with a surprised expression and points forward, bright pastel yellow studio background, quick energetic camera push-in, 3 seconds",
+      "colors": ["#b45309", "#facc15"]
+    },
+    {
+      "id": "scene2",
+      "duration": 3.5,
+      "label": "꿀팁 1 · 질문",
+      "visual": "주유소에서 주유구가 어느 쪽인지 헷갈려하는 운전자",
+      "subtitle": "꿀팁 1\n주유구, 어느 쪽이더라?",
+      "narration": "첫 번째. 주유소에서 주유구가 어느 쪽인지 헷갈리셨죠?",
+      "image_prompt": "Vertical 9:16 photo, a confused driver leaning out of a car window at a modern gas station, looking back at the side of the car, daytime, cinematic natural light, empty space at the bottom, no text, no logos",
+      "video_prompt": "Vertical 9:16, a driver pulls into a gas station and leans out the window looking back with a puzzled face, handheld camera, natural daylight, 3 seconds",
+      "colors": ["#1e3a8a", "#3b82f6"]
+    },
+    {
+      "id": "scene3",
+      "duration": 4.5,
+      "label": "꿀팁 1 · 정답",
+      "visual": "자동차 계기판 연료 게이지 확대, 주유기 아이콘 옆 작은 화살표",
+      "subtitle": "계기판 주유 표시 옆\n작은 화살표 방향이 정답!",
+      "narration": "계기판 주유 표시 옆 작은 화살표를 보세요. 그 방향에 주유구가 있어요.",
+      "image_prompt": "Vertical 9:16 extreme close-up macro photo of a modern car dashboard fuel gauge, glowing fuel pump icon with a small triangle arrow next to it, shallow depth of field, dark interior with soft blue glow, no brand logos, no text",
+      "video_prompt": "Vertical 9:16, slow macro camera push-in on a car dashboard fuel gauge until the fuel pump icon and the small arrow beside it fill the frame, soft blue dashboard glow, 4 seconds",
+      "colors": ["#0f172a", "#2563eb"]
+    },
+    {
+      "id": "scene4",
+      "duration": 3.5,
+      "label": "꿀팁 2 · 질문",
+      "visual": "전자레인지에서 꺼낸 음식, 가운데만 차가워서 실망한 표정",
+      "subtitle": "꿀팁 2\n데웠는데 가운데만 차갑다면?",
+      "narration": "두 번째. 전자레인지에 데웠는데 가운데만 차가웠던 적 있죠?",
+      "image_prompt": "Vertical 9:16 photo, a person in a cozy kitchen taking a plate of rice out of a microwave and touching the cold center with a disappointed face, warm home lighting, empty space at the bottom, no text, no logos",
+      "video_prompt": "Vertical 9:16, a person opens a microwave, takes out a plate of food, pokes the center with a fork and frowns, warm cozy kitchen lighting, 3 seconds",
+      "colors": ["#7c2d12", "#f97316"]
+    },
+    {
+      "id": "scene5",
+      "duration": 4.5,
+      "label": "꿀팁 2 · 정답",
+      "visual": "접시 위 음식을 가운데를 비운 도넛(링) 모양으로 펼친 모습, 위에서 본 장면",
+      "subtitle": "가운데를 비우고\n도넛 모양으로 펼치세요",
+      "narration": "음식 가운데를 비우고 도넛 모양으로 펼쳐서 데우면, 훨씬 고르게 데워져요.",
+      "image_prompt": "Vertical 9:16 top-down photo of a white plate with rice and side dishes spread into a ring (donut) shape with an empty center, placed on a microwave turntable, clean bright lighting, minimal, no text",
+      "video_prompt": "Vertical 9:16 top-down shot, hands use a spoon to push food on a plate outward into a ring shape leaving the center empty, then the plate starts rotating on a microwave turntable, 4 seconds",
+      "colors": ["#9a3412", "#fb923c"]
+    },
+    {
+      "id": "scene6",
+      "duration": 3.5,
+      "label": "꿀팁 3 · 질문",
+      "visual": "냉장고 앞에서 계란을 들고 날짜를 고민하는 사람",
+      "subtitle": "꿀팁 3\n이 계란, 언제 샀더라?",
+      "narration": "세 번째. 이 계란, 언제 산 건지 기억 안 나시죠?",
+      "image_prompt": "Vertical 9:16 photo, a person holding a single egg in front of an open refrigerator with a puzzled thinking face, soft cool fridge light, empty space at the bottom, no text, no logos",
+      "video_prompt": "Vertical 9:16, a person takes an egg out of the refrigerator, holds it up to eye level and tilts their head in confusion, soft fridge light, 3 seconds",
+      "colors": ["#14532d", "#22c55e"]
+    },
+    {
+      "id": "scene7",
+      "duration": 5.0,
+      "label": "꿀팁 3 · 정답",
+      "visual": "물이 담긴 투명한 유리컵 두 개: 바닥에 가라앉은 계란 / 물 위로 뜬 계란",
+      "subtitle": "물에 넣어서 가라앉으면 신선\n둥둥 뜨면 오래된 계란",
+      "narration": "물에 넣어 보세요. 바닥에 가라앉으면 신선하고, 둥둥 뜨면 오래된 계란이에요.",
+      "image_prompt": "Vertical 9:16 photo, two clear glasses of water side by side on a white kitchen counter, left glass: an egg resting flat at the bottom, right glass: an egg floating near the surface, bright clean lighting, minimal, no text",
+      "video_prompt": "Vertical 9:16, a hand gently drops an egg into a clear glass of water and it sinks to the bottom, then cut to a second glass where an egg floats up to the surface, bright clean kitchen, 5 seconds",
+      "colors": ["#166534", "#4ade80"]
+    },
+    {
+      "id": "scene8",
+      "duration": 3.5,
+      "label": "엔딩 · 저장·구독 유도",
+      "visual": "밝은 배경 위 엔딩 문구",
+      "subtitle": "도움 됐다면 저장!\n다음 꿀팁도 기대하세요",
+      "caption": "구독하기",
+      "narration": "도움 됐다면 저장하고, 다음 꿀팁도 기대해 주세요!",
+      "image_prompt": "Vertical 9:16 abstract background, soft pastel gradient from yellow to mint with gentle bokeh light circles, lots of empty space, clean and cheerful, no text",
+      "video_prompt": "Vertical 9:16, soft pastel yellow-to-mint gradient background with slowly drifting bokeh light circles, calm and cheerful, 3 seconds",
+      "colors": ["#a16207", "#34d399"],
+      "style": "ending"
+    }
+  ]
+}
