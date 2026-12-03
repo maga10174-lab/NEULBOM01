@@ -1,7 +1,7 @@
 
 export type StreetName = 'Arteal' | 'Retamar' | 'Tahal' | 'Ubedas' | 'Ragol' | 'Vera' | 'PRIVADA3' | 'PRIVADA6';
 export type PublicView = 'intro' | 'booking';
-export type AdminView = 'home' | 'dashboard' | 'integratedManagement' | 'management' | 'vacantList' | 'occupiedList' | 'gallery' | 'allHousesStatus' | 'confirmedList' | 'carManagement' | 'airbnbList' | 'reservedList' | 'utilities' | 'recommendationManagement' | 'pendingList';
+export type AdminView = 'home' | 'dashboard' | 'integratedManagement' | 'management' | 'vacantList' | 'occupiedList' | 'gallery' | 'allHousesStatus' | 'confirmedList' | 'carManagement' | 'airbnbList' | 'reservedList' | 'utilities' | 'recommendationManagement' | 'pendingList' | 'stayHistory';
 export type HouseType = 'guesthouse' | 'airbnb';
 
 export interface Guest {
@@ -15,6 +15,21 @@ export interface Guest {
   checkOutDate: string;
   isCheckedIn?: boolean;
   scheduledCheckoutTime?: string; // ISO string for auto-checkout
+}
+
+// Archived stay, written when a guest leaves a house (checkout / auto-checkout / removal).
+export interface StayRecord {
+  id: string; // same as the guest id, so repeated writes don't duplicate
+  guestId: string;
+  bookingId?: string;
+  guestName: string;
+  guestCompany?: string;
+  numberOfGuests: number;
+  checkInDate: string;   // YYYY-MM-DD
+  checkOutDate: string;  // YYYY-MM-DD (출국/퇴실 예정일)
+  checkedOutAt: string;  // ISO, actual time the guest was removed from the house
+  houseId: string;
+  houseInfo: { street: StreetName; number: string };
 }
 
 export interface HouseUtilities {

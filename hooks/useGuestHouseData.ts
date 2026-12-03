@@ -1,6 +1,6 @@
 
 import { useState, useEffect, useRef } from 'react';
-import type { House, Booking, Guest, GalleryMediaItem, GalleryCategory, GalleryImage, GalleryVideo, StreetName, Car, RecommendationItem, RecommendationCategoryConfig, RecommendationCategory } from '../types';
+import type { House, Booking, Guest, StayRecord, GalleryMediaItem, GalleryCategory, GalleryImage, GalleryVideo, StreetName, Car, RecommendationItem, RecommendationCategoryConfig, RecommendationCategory } from '../types';
 import { db, storage, auth } from '../services/firebase'; // Import central auth instance
 import {
   collection,
@@ -53,6 +53,7 @@ export const useGuestHouseData = (onNewBooking?: (booking: Booking) => void) => 
   const [bookings, setBookings] = useState<Booking[]>([]);
   const [galleryMedia, setGalleryMedia] = useState<GalleryMediaItem[]>([]);
   const [cars, setCars] = useState<Car[]>([]);
+  const [stayHistory, setStayHistory] = useState<StayRecord[]>([]);
   const [recommendations, setRecommendations] = useState<RecommendationItem[]>([]);
   const [categoryConfigs, setCategoryConfigs] = useState<RecommendationCategoryConfig[]>([]);
   const [user, setUser] = useState<User | null>(null);
@@ -153,6 +154,7 @@ export const useGuestHouseData = (onNewBooking?: (booking: Booking) => void) => 
         setHouses([]);
         setBookings([]);
         setCars([]);
+        setStayHistory([]);
         bookingsInitialLoad.current = true;
         return;
     }
@@ -287,12 +289,54 @@ export const useGuestHouseData = (onNewBooking?: (booking: Booking) => void) => 
         console.error("Error fetching cars:", error);
     });
 
+    const unsubStayHistory = onSnapshot(collection(db, 'stayHistory'), (snapshot) => {
+        setStayHistory(snapshot.docs.map(d => ({ id: d.id, ...d.data() } as StayRecord)));
+    }, (error) => {
+        if (error.code === 'permission-denied') {
+            console.warn("Stay history subscription skipped: Missing permissions for 'stayHistory'.");
+        } else {
+            console.error("Error fetching stay history:", error);
+        }
+    });
+
     return () => {
       unsubHouses();
       unsubBookings();
       unsubCars();
+      unsubStayHistory();
     };
   }, [isAuthenticated, onNewBooking]);
+
+  // --- STAY HISTORY ARCHIVE ---
+  // Keeps a permanent record of each stay, because guests are removed from the house document on checkout.
+  const archiveStays = async (house: House, leavingGuests: Guest[]) => {
+    const todayStr = new Date().toISOString().split('T')[0];
+    // Only real stays: checked in, or the stay has already started. Cancelled future reservations are skipped.
+    const stays = leavingGuests.filter(g => g.isCheckedIn || (g.checkInDate && g.checkInDate <= todayStr));
+    if (stays.length === 0) return;
+    const nowIso = new Date().toISOString();
+    try {
+      const batch = writeBatch(db);
+      stays.forEach(g => {
+        const record: Omit<StayRecord, 'id'> = {
+          guestId: g.id,
+          guestName: g.guestName || '',
+          guestCompany: g.guestCompany || '',
+          numberOfGuests: Number(g.numberOfGuests) || 1,
+          checkInDate: g.checkInDate || '',
+          checkOutDate: g.checkOutDate || '',
+          checkedOutAt: nowIso,
+          houseId: house.id,
+          houseInfo: { street: house.street, number: house.number },
+          ...(g.bookingId ? { bookingId: g.bookingId } : {}),
+        };
+        batch.set(doc(db, 'stayHistory', g.id), record, { merge: true });
+      });
+      await batch.commit();
+    } catch (error) {
+      console.warn("Could not archive stay history:", error);
+    }
+  };
 
   // Watcher for Auto-Checkout
   useEffect(() => {
@@ -300,15 +344,17 @@ export const useGuestHouseData = (onNewBooking?: (booking: Booking) => void) => 
 
     const interval = setInterval(() => {
         const now = new Date();
-        const housesToUpdate: { houseId: string; newGuests: Guest[] }[] = [];
+        const housesToUpdate: { houseId: string; newGuests: Guest[]; removed: Guest[]; house: House }[] = [];
 
         houses.forEach(house => {
             let changed = false;
+            const removed: Guest[] = [];
             const newGuests = house.guests.filter(guest => {
                 if (guest.scheduledCheckoutTime) {
                     const checkoutTime = new Date(guest.scheduledCheckoutTime);
                     if (now >= checkoutTime) {
                         changed = true;
+                        removed.push(guest);
                         return false; 
                     }
                 }
@@ -316,11 +362,12 @@ export const useGuestHouseData = (onNewBooking?: (booking: Booking) => void) => 
             });
 
             if (changed) {
-                housesToUpdate.push({ houseId: house.id, newGuests });
+                housesToUpdate.push({ houseId: house.id, newGuests, removed, house });
             }
         });
 
-        housesToUpdate.forEach(({ houseId, newGuests }) => {
+        housesToUpdate.forEach(({ houseId, newGuests, removed, house }) => {
+            archiveStays(house, removed);
             updateDoc(doc(db, 'houses', houseId), { guests: newGuests })
                 .then(() => console.log(`Auto-checked out guests from house ${houseId}`))
                 .catch(err => console.error("Error in auto-checkout:", err));
@@ -334,6 +381,14 @@ export const useGuestHouseData = (onNewBooking?: (booking: Booking) => void) => 
   // --- CRUD Operations ---
 
   const updateHouse = async (houseId: string, updatedData: Partial<Omit<House, 'id'>>) => {
+    if (updatedData.guests) {
+      const prevHouse = houses.find(h => h.id === houseId);
+      if (prevHouse) {
+        const keptIds = new Set(updatedData.guests.map(g => g.id));
+        const removed = prevHouse.guests.filter(g => !keptIds.has(g.id));
+        if (removed.length > 0) archiveStays(prevHouse, removed);
+      }
+    }
     const houseDocRef = doc(db, 'houses', houseId);
     await updateDoc(houseDocRef, updatedData);
   };
@@ -457,6 +512,7 @@ export const useGuestHouseData = (onNewBooking?: (booking: Booking) => void) => 
       if (!house) return;
       
       const updatedGuests = house.guests.filter(g => g.id !== guestId);
+      archiveStays(house, house.guests.filter(g => g.id === guestId));
       try {
           await updateDoc(doc(db, 'houses', houseId), { guests: updatedGuests });
       } catch (error) {
@@ -868,6 +924,7 @@ export const useGuestHouseData = (onNewBooking?: (booking: Booking) => void) => 
     bookings,
     galleryMedia,
     cars,
+    stayHistory,
     recommendations,
     categoryConfigs,
     addCar,
