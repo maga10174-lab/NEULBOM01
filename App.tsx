@@ -12,6 +12,7 @@ import { PendingBookingList } from './components/PendingBookingList';
 import { CarManagement } from './components/CarManagement';
 import { UtilityList } from './components/UtilityList';
 import { RecommendationManagement } from './components/RecommendationManagement';
+import { StayHistory } from './components/StayHistory';
 import { LoginIcon, LogoutIcon, BellIcon, UserIcon, CalendarIcon, PaperAirplaneIcon } from './components/icons';
 import { Modal } from './components/Modal';
 import { NotificationContainer } from './components/Notification';
@@ -344,7 +345,7 @@ const App: React.FC = () => {
                     const integratedSubViews: AdminView[] = [
                         'vacantList', 'occupiedList', 'reservedList', 
                         'allHousesStatus', 'confirmedList', 'pendingList',
-                        'carManagement', 'airbnbList', 'utilities', 'recommendationManagement'
+                        'carManagement', 'airbnbList', 'utilities', 'recommendationManagement', 'stayHistory'
                     ];
                     
                     if (integratedSubViews.includes(adminView)) {
@@ -594,6 +595,13 @@ const App: React.FC = () => {
           registerBackHandler={registerBackHandler}
           unregisterBackHandler={unregisterBackHandler}
         />;
+      case 'stayHistory':
+        return <StayHistory
+          stayHistory={data.stayHistory}
+          bookings={data.bookings}
+          houses={data.houses}
+          onBack={() => setAdminView('integratedManagement')}
+        />;
       case 'utilities':
         return <UtilityList houses={data.houses} onBack={() => setAdminView('integratedManagement')} />;
       case 'recommendationManagement':
@@ -630,7 +638,7 @@ const App: React.FC = () => {
 
   const mainContentClass = `flex-1 ${
     data.isAuthenticated
-      ? (adminView === 'home' || adminView === 'allHousesStatus' || adminView === 'vacantList' || adminView === 'occupiedList' || adminView === 'confirmedList' || adminView === 'carManagement' || adminView === 'airbnbList' || adminView === 'reservedList' || adminView === 'utilities' || adminView === 'recommendationManagement' || adminView === 'pendingList' || adminView === 'integratedManagement')
+      ? (adminView === 'home' || adminView === 'allHousesStatus' || adminView === 'vacantList' || adminView === 'occupiedList' || adminView === 'confirmedList' || adminView === 'carManagement' || adminView === 'airbnbList' || adminView === 'reservedList' || adminView === 'utilities' || adminView === 'recommendationManagement' || adminView === 'pendingList' || adminView === 'integratedManagement' || adminView === 'stayHistory')
         ? 'pb-32' 
         : 'p-4 sm:p-6 lg:p-8 pb-32' 
       : publicView === 'intro'
