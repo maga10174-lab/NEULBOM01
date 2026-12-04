@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <defs>
+    <!-- Fresh Spring Gradient -->
+    <linearGradient id="springGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#4ade80"/> <!-- Green-400 -->
+      <stop offset="100%" stop-color="#15803d"/> <!-- Green-700 -->
+    </linearGradient>
+    
+    <!-- Soft Shadow for depth -->
+    <filter id="softShadow" x="-20%" y="-20%" width="140%" height="140%">
+      <feDropShadow dx="0" dy="10" stdDeviation="10" flood-color="#000000" flood-opacity="0.2"/>
+    </filter>
+  </defs>
+  
+  <!-- Icon Background Container (Rounded like mobile apps) -->
+  <rect width="512" height="512" rx="120" fill="url(#springGrad)"/>
+  
+  <!-- Main Content Group -->
+  <g transform="translate(106, 120)" filter="url(#softShadow)">
+    <!-- House Body -->
+    <path fill="#ffffff" d="M150,0 L10,120 L40,120 L40,300 L110,300 L110,200 L190,200 L190,300 L260,300 L260,120 L290,120 L150,0 Z"/>
+    
+    <!-- Sprout/Leaf Accent (Symbolizing Spring/Neulbom) -->
+    <path fill="#dcfce7" d="M220,100 C220,100 250,40 300,40 C300,40 300,100 260,120 C260,120 240,115 220,100 Z"/>
+  </g>
+</svg>

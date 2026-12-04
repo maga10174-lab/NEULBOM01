@@ -1,0 +1,13 @@
+{
+  "name": "neulbom-daily-sheet-export",
+  "private": true,
+  "type": "module",
+  "description": "늘봄 일별 객실 현황표를 매일 CSV로 저장",
+  "scripts": {
+    "export": "node export.mjs",
+    "print": "node export.mjs --print"
+  },
+  "dependencies": {
+    "firebase-admin": "13.10.0"
+  }
+}
