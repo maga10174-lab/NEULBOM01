@@ -48,7 +48,7 @@ const invoiceToMXN = (inv: any): number => {
 };
 
 const Bar: React.FC<{ value: number; max: number; color: string; label: string }> = ({ value, max, color, label }) => (
-    <div className="flex flex-col items-center gap-1 flex-1 min-w-0">
+    <div className="flex flex-col items-center gap-1 flex-1 min-w-0 w-full">
         <span className="text-[10px] font-bold text-gray-600 tabular-nums">{label}</span>
         <div className="w-full h-28 bg-gray-100 rounded-md flex items-end overflow-hidden">
             <div className="w-full rounded-md transition-all duration-500" style={{ height: `${max > 0 ? Math.max(2, (value / max) * 100) : 0}%`, background: color }} />

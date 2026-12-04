@@ -256,3 +256,16 @@
 
 ## 2026-12-04 일별 객실현황표 거리 칸 어긋남 수정 (배포, 번들 `index-CfdMFmWB.js`)
 - TaskList.tsx streetRowInfo: 같은 거리라도 게스트하우스↔에어비앤비가 바뀌면 rowSpan 묶음을 새로 시작. (게하 마지막·에어비앤비 첫 집이 둘 다 라골이라 소계/구분 줄을 건너 합쳐지면서 489·507 거리 칸 누락, 491 거리명이 아래로 밀렸음)
+
+## 2026-12-04 운영·품질 개선 10가지 (로컬만, 아직 배포 안 함 — git 첫 커밋으로 저장)
+- 관리자 첫 화면 맨 위 '오늘 할 일'(`components/TodayTasks.tsx`): 새 예약·오늘 입실/퇴실·입실 처리 안 된 지난 입실·내일 입실, 바로 '입실 처리' 버튼, 텔레그램 알림 테스트 버튼.
+- 월별 통계(`components/StatsReport.tsx`, AdminView `stats`): 게스트하우스/에어비앤비 가동률, 입실 손님, 인보이스 매출(페소 환산). 읽기만 함.
+- 손님 예약 상태: 예약 신청 시 `booking_status/{예약ID}`(상태·날짜만)를 같은 batch로 생성, 확정·주택 변경·삭제 시 함께 갱신. 손님은 예약 번호/이 기기 기록으로 '내 예약 확인'(`components/MyBookingStatus.tsx`, `services/myBookings.ts`).
+  - ⚠️ **firestore.rules에 booking_status 규칙 추가 → 호스팅과 함께 `--only hosting,firestore:rules` 배포 필수.** 규칙 없이 호스팅만 배포하면 손님 예약 신청이 실패함.
+- 새 예약 텔레그램 알림: 사이트 → 뉴스 Worker `POST /notify`(허용 Origin, IP당 시간 6회) → 텔레그램. 비밀값 `TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHAT_ID`(쉼표로 여러 명) 필요. 대화방 ID 확인: `GET /telegram-chats`. Worker 배포 `cd news-worker; npx wrangler@4 deploy`.
+- 손님 화면 언어 선택(`services/lang.ts`, `components/LangSwitch.tsx`): 한국어+Español(기본)/한국어/Español. 메인 버튼·하단 메뉴·예약 화면·내 예약 확인에 적용, 안내 창 본문은 아직 두 언어 병기.
+- `alert()` 67곳 → `showToast()`(`services/toast.ts`, `components/ToastHost.tsx`).
+- 관리자 화면 `React.lazy` 분리: 첫 화면 JS 1.63MB → 0.82MB.
+- package.json 버전 고정(설치된 버전 그대로). `@google/genai`는 이미 사용 안 함.
+- 서비스워커 재작성(페이지는 네트워크 우선, /assets 캐시 우선) + 빌드본에서만 등록(`index.tsx`).
+- 이 폴더를 git 저장소로 만듦 (원격 push 안 함). `.gitignore`에 .firebase/.wrangler/.vs/.claude, 손님 정보 들어 있는 `duplicates-to-delete.json` 제외.
