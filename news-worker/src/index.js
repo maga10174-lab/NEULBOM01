@@ -734,8 +734,140 @@ const handleTelegramChats = async (env) => {
   return new Response(head + lines, { headers: { "Content-Type": "text/plain; charset=utf-8", "Cache-Control": "no-store" } });
 };
 
+// ───────── 주식 지수 · 암호화폐 시세 (/markets) ─────────
+// 주식: Yahoo Finance 차트 API (지연 시세) · 코인: CoinGecko — 10분마다 새로 받아 모든 방문자가 같이 씀
+const MARKET_INDEXES = [
+  ['^KS11', '코스피', 'KOSPI'],
+  ['^KQ11', '코스닥', 'KOSDAQ'],
+  ['^GSPC', 'S&P 500', 'S&P 500'],
+  ['^IXIC', '나스닥', 'NASDAQ'],
+  ['^MXX', '멕시코 IPC', 'IPC México'],
+];
+const MARKET_COINS = [['bitcoin', '비트코인', 'BTC'], ['ethereum', '이더리움', 'ETH'], ['ripple', '리플', 'XRP']];
+const MARKET_TTL = 600;
+
+const fetchIndex = async ([symbol, ko, es]) => {
+  try {
+    const r = await fetch(`https://query1.finance.yahoo.com/v8/finance/chart/${encodeURIComponent(symbol)}?range=5d&interval=1d`, {
+      headers: { 'User-Agent': 'Mozilla/5.0 (neulbom-markets)' },
+    });
+    const d = await r.json();
+    const res = d?.chart?.result?.[0];
+    const m = res?.meta;
+    if (!m || typeof m.regularMarketPrice !== 'number') return null;
+    const closes = (res.indicators?.quote?.[0]?.close || []).filter(v => typeof v === 'number');
+    const prev = closes.length >= 2 ? closes[closes.length - 2] : m.chartPreviousClose;
+    const change = typeof m.regularMarketChangePercent === 'number'
+      ? m.regularMarketChangePercent
+      : prev ? ((m.regularMarketPrice - prev) / prev) * 100 : null;
+    return { symbol, ko, es, price: m.regularMarketPrice, change, currency: m.currency || '', time: (m.regularMarketTime || 0) * 1000 };
+  } catch { return null; }
+};
+
+const fetchCoins = async () => {
+  try {
+    const ids = MARKET_COINS.map(c => c[0]).join(',');
+    const r = await fetch(`https://api.coingecko.com/api/v3/simple/price?ids=${ids}&vs_currencies=usd,krw&include_24hr_change=true`, {
+      headers: { Accept: 'application/json', 'User-Agent': 'Mozilla/5.0 (neulbom-markets)' },
+    });
+    if (!r.ok) return [];
+    const d = await r.json();
+    return MARKET_COINS.map(([id, ko, sym]) => d?.[id] ? { id, ko, symbol: sym, usd: d[id].usd, krw: d[id].krw, change: d[id].usd_24h_change ?? null } : null).filter(Boolean);
+  } catch { return []; }
+};
+
+const handleMarkets = async (request, origin, ctx) => {
+  if (!isAllowedOrigin(origin)) return json({ ok: false, reason: 'forbidden' }, origin, 403);
+  const cache = caches.default;
+  const key = new Request('https://neulbom-markets.internal/v2');
+  let body = null;
+  const hit = await cache.match(key);
+  if (hit) body = await hit.text();
+  if (!body) {
+    const [indexes, coins] = await Promise.all([Promise.all(MARKET_INDEXES.map(fetchIndex)), fetchCoins()]);
+    const data = { ok: true, updated: Date.now(), indexes: indexes.filter(Boolean), coins };
+    body = JSON.stringify(data);
+    if (data.indexes.length || data.coins.length) {
+      // 한쪽이라도 비었으면 1분만 보관하고 다시 시도
+      const ttl = data.indexes.length && data.coins.length ? MARKET_TTL : 60;
+      const put = cache.put(key, new Response(body, { headers: { 'Content-Type': 'application/json', 'Cache-Control': `public, max-age=${ttl}` } }));
+      if (ctx?.waitUntil) ctx.waitUntil(put); else await put;
+    }
+  }
+  return new Response(body, { headers: { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'public, max-age=300', 'Access-Control-Allow-Origin': origin, Vary: 'Origin' } });
+};
+
+// ───────── 몬테레이 기름값 (/fuel) ─────────
+// 멕시코 에너지규제위원회(CRE) 공개 자료: 전국 주유소 위치(places) + 가격(prices)
+// 몬테레이 도시권 평균과 늘봄(아포다카) 근처 싼 주유소를 계산해 6시간 동안 같이 씀
+const FUEL_HOME = [25.7781, -100.1880];
+const FUEL_MTY = [25.6866, -100.3161];
+const FUEL_TTL = 6 * 3600;
+const kmBetween = (a, b, c, d) => {
+  const r = x => (x * Math.PI) / 180;
+  const h = Math.sin(r(c - a) / 2) ** 2 + Math.cos(r(a)) * Math.cos(r(c)) * Math.sin(r(d - b) / 2) ** 2;
+  return 2 * 6371 * Math.asin(Math.sqrt(h));
+};
+
+const buildFuel = async () => {
+  const [placesXml, pricesXml] = await Promise.all([
+    fetch('https://publicacionexterna.azurewebsites.net/publicaciones/places').then(r => (r.ok ? r.text() : '')),
+    fetch('https://publicacionexterna.azurewebsites.net/publicaciones/prices').then(r => (r.ok ? r.text() : '')),
+  ]);
+  if (!placesXml || !pricesXml) return null;
+  const loc = new Map();
+  const reL = /<place place_id="(\d+)">\s*<name>([^<]*)<\/name>[\s\S]*?<x>([-\d.]+)<\/x>\s*<y>([-\d.]+)<\/y>/g;
+  let m;
+  while ((m = reL.exec(placesXml))) {
+    const y = +m[4], x = +m[3];
+    if (Math.abs(y - 25.72) > 0.35 || Math.abs(x + 100.25) > 0.4) continue; // 몬테레이 도시권 근처만
+    loc.set(m[1], { name: m[2].replace(/&amp;/g, '&').trim(), y, x });
+  }
+  const reP = /<place place_id="(\d+)">([\s\S]*?)<\/place>/g;
+  const stations = [];
+  while ((m = reP.exec(pricesXml))) {
+    const l = loc.get(m[1]);
+    if (!l) continue;
+    const st = { name: l.name, lat: l.y, lng: l.x, dMty: kmBetween(l.y, l.x, FUEL_MTY[0], FUEL_MTY[1]), dHome: kmBetween(l.y, l.x, FUEL_HOME[0], FUEL_HOME[1]) };
+    m[2].replace(/type="(regular|premium|diesel)">([\d.]+)</g, (_, k, v) => { const n = +v; if (n > 10 && n < 60) st[k] = n; return ''; });
+    stations.push(st);
+  }
+  const metro = stations.filter(s => s.dMty < 30);
+  const stat = k => {
+    const v = metro.map(s => s[k]).filter(Boolean).sort((a, b) => a - b);
+    if (!v.length) return null;
+    return { avg: +(v.reduce((a, b) => a + b, 0) / v.length).toFixed(2), min: v[0], max: v[v.length - 1], count: v.length };
+  };
+  const near = stations.filter(s => s.dHome < 6).map(s => ({ ...s, dHome: +s.dHome.toFixed(1) }));
+  const cheapest = k => near.filter(s => s[k]).sort((a, b) => a[k] - b[k] || a.dHome - b.dHome).slice(0, 8)
+    .map(({ name, lat, lng, dHome, regular, premium, diesel }) => ({ name, lat, lng, km: dHome, regular, premium, diesel }));
+  return {
+    ok: true, updated: Date.now(),
+    metro: { regular: stat('regular'), premium: stat('premium'), diesel: stat('diesel'), stations: metro.length },
+    near: { regular: cheapest('regular'), premium: cheapest('premium'), diesel: cheapest('diesel'), stations: near.length },
+  };
+};
+
+const handleFuel = async (origin, ctx) => {
+  if (!isAllowedOrigin(origin)) return json({ ok: false, reason: 'forbidden' }, origin, 403);
+  const cache = caches.default;
+  const key = new Request('https://neulbom-fuel.internal/v1');
+  let body = null;
+  const hit = await cache.match(key);
+  if (hit) body = await hit.text();
+  if (!body) {
+    let data = null;
+    try { data = await buildFuel(); } catch { data = null; }
+    if (!data) return json({ ok: false, reason: '기름값 자료를 가져오지 못했습니다' }, origin, 200, 60);
+    body = JSON.stringify(data);
+    const put = cache.put(key, new Response(body, { headers: { 'Content-Type': 'application/json', 'Cache-Control': `public, max-age=${FUEL_TTL}` } }));
+    if (ctx?.waitUntil) ctx.waitUntil(put); else await put;
+  }
+  return new Response(body, { headers: { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'public, max-age=1800', 'Access-Control-Allow-Origin': origin, Vary: 'Origin' } });
+};
+
 export default {
-  async fetch(request, env) {
+  async fetch(request, env, ctx) {
     const url = new URL(request.url);
     const origin = request.headers.get('Origin') || '';
 
@@ -748,6 +880,8 @@ export default {
     }
     if (request.method === 'POST' && url.pathname === '/notify') return handleNotify(request, env, origin);
     if (request.method === 'GET' && url.pathname === '/telegram-chats') return handleTelegramChats(env);
+    if (request.method === 'GET' && url.pathname === '/markets') return handleMarkets(request, origin, ctx);
+    if (request.method === 'GET' && url.pathname === '/fuel') return handleFuel(origin, ctx);
 
     // 기사 한국어로 읽기: /article?url=...&mode=summary|full
     if (request.method === 'GET' && url.pathname === '/article') {

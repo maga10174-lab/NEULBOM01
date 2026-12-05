@@ -1,6 +1,7 @@
-import React, { useMemo } from 'react';
+import React, { useMemo, useState } from 'react';
 import type { GalleryMediaItem, RecommendationItem, RecommendationCategory } from '../types';
-import { HomeIcon, InfoIcon, MapPinIcon, CheckCircleIcon, SparkleIcon, NewspaperIcon, CameraIcon, CalendarIcon, UserIcon, SunIcon } from './icons';
+import { HomeIcon, InfoIcon, MapPinIcon, CheckCircleIcon, SparkleIcon, NewspaperIcon, CameraIcon, CalendarIcon, UserIcon, SunIcon, FireIcon, CarIcon } from './icons';
+import { PanelModal, FuelPanel, TrafficPanel } from './DesktopMobilityPanels';
 import { useHeadlines } from './NewsHeadlines';
 import { timeAgo } from '../services/newsService';
 import { PerkChips, ClockRatesCard, RestaurantCard, TodayStatusChips, useGuestPhotos, FALLBACK_HERO } from './HomeBits';
@@ -61,6 +62,9 @@ export const DesktopHome: React.FC<{
     // 짧은 글자는 한 언어로만 (스페인어 모드면 스페인어, 그 밖에는 한국어)
     const t = (ko: string, es: string) => (lang === 'es' ? es : ko);
 
+    const [panel, setPanel] = useState<null | 'fuel' | 'traffic'>(null);
+    const closePanel = React.useCallback(() => setPanel(null), []);
+
     const allPhotos = useGuestPhotos(galleryMedia);
     const hero = allPhotos[0]?.url || FALLBACK_HERO;
     const photos = allPhotos.slice(1, 5);
@@ -79,6 +83,8 @@ export const DesktopHome: React.FC<{
         { key: 'recommendations', ko: '추천', es: 'Recomend.', Icon: SparkleIcon, onClick: () => onOpenModal('recommendations') },
         { key: 'headlines', ko: '뉴스', es: 'Noticias', Icon: NewspaperIcon, onClick: () => onOpenModal('headlines') },
         { key: 'life', ko: '몬테레이 생활', es: 'Vida en MTY', Icon: SunIcon, onClick: () => document.getElementById('monterrey-life')?.scrollIntoView({ behavior: 'smooth' }) },
+        { key: 'fuel', ko: '기름값', es: 'Gasolina', Icon: FireIcon, onClick: () => setPanel('fuel') },
+        { key: 'traffic', ko: '교통 정보', es: 'Tráfico', Icon: CarIcon, onClick: () => setPanel('traffic') },
     ];
     // 첫 화면 높이: 위 상단바(48px) 제외. 관리자 홈은 아래 관리자 메뉴(64px)도 제외
     const screenH = onBook ? 'h-[calc(100dvh-48px)]' : 'h-[calc(100dvh-48px-64px)]';
@@ -86,6 +92,8 @@ export const DesktopHome: React.FC<{
     return (
         // 첫 화면은 한 화면에 꽉 차고, 아래로 내리면 "몬테레이 생활" 카드가 이어짐. 왼쪽 메뉴는 따라 내려옴
         <div className={`hidden lg:flex items-start w-full bg-[#F3F5F2] ${onBook ? '' : 'pb-16'}`}>
+            {panel === 'fuel' && <PanelModal title={t('⛽ 몬테레이 기름값', '⛽ Gasolina en Monterrey')} sub={t('도시권 평균 가격과 늘봄 근처 싼 주유소', 'Promedio metropolitano y gasolineras cercanas')} onClose={closePanel}><FuelPanel /></PanelModal>}
+            {panel === 'traffic' && <PanelModal title={t('🚦 몬테레이 교통 정보', '🚦 Tráfico en Monterrey')} sub={t('실시간 교통 지도와 주요 목적지 소요 시간', 'Mapa en vivo y tiempos de viaje')} onClose={closePanel}><TrafficPanel /></PanelModal>}
             {/* 왼쪽 메뉴 */}
             <aside className={`sticky top-12 ${screenH} min-h-[600px] w-[232px] xl:w-[252px] shrink-0 bg-white border-r border-gray-200/80 flex flex-col px-4 py-6 overflow-y-auto`}>
                 <p className="px-3 font-pen text-[34px] leading-none text-primary-700">봄처럼 따뜻한 쉼</p>

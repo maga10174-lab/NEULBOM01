@@ -4,6 +4,7 @@ import { subscribeHomeContent, type HomeContent } from '../services/homeContent'
 import { useLang } from '../services/lang';
 import type { RecommendationItem } from '../types';
 import { KoreaCallCard, HolidayContactCard, TodayPhotoCard, GuestRequestCard } from './DesktopLifeExtraCards';
+import { MarketsCard } from './MarketsCard';
 
 // PC 첫 화면 아래 "몬테레이 생활" 카드 모음 (가로 1024px 이상에서만 보임)
 // ① 오늘의 스페인어 ② 환율 계산기 ③ 5일 날씨 ④ 늘봄에서 출발하면 ⑥ 손님 후기 ⑦ 이번 주 몬테레이
@@ -324,6 +325,7 @@ export const DesktopLifeSection: React.FC<{ onBook?: () => void; recommendations
                 <SpanishCard />
                 <CalcCard />
                 <ForecastCard />
+                <MarketsCard />
                 <KoreaCallCard />
                 <HolidayContactCard />
                 <TodayPhotoCard recommendations={recommendations} />

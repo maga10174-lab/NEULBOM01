@@ -1,7 +1,7 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import type { GalleryMediaItem, GalleryImage } from '../types';
 import { SunIcon, CloudIcon, CloudRainIcon, SnowIcon } from './icons';
-import { getWeatherInfo, type WeatherInfo } from '../services/weatherService';
+import { getWeatherInfo, type WeatherInfo, type CityWeather } from '../services/weatherService';
 import { getRates, readCachedRates, type Rates } from '../services/exchangeRates';
 import { useLang } from '../services/lang';
 import { koreaCallShort, nextHoliday } from './DesktopLifeExtraCards';
@@ -48,12 +48,84 @@ export const PerkChips: React.FC<{ max?: number; className?: string; onClick?: (
 };
 
 // ───────── 시계 + 환율 한 장 ─────────
-const weatherIcon = (condition: string, className: string) => {
+const MoonGlyph: React.FC<{ className?: string }> = ({ className }) => (
+    <svg viewBox="0 0 24 24" className={className} fill="currentColor" aria-hidden><path d="M20.4 14.6A8.5 8.5 0 0 1 9.4 3.6a8.5 8.5 0 1 0 11 11Z" /></svg>
+);
+const weatherIcon = (condition: string, className: string, light = false, night = false) => {
     const c = (condition || '').toLowerCase();
-    if (c.includes('비') || c.includes('rain')) return <CloudRainIcon className={`${className} text-sky-500`} />;
-    if (c.includes('눈') || c.includes('snow')) return <SnowIcon className={`${className} text-cyan-400`} />;
-    if (c.includes('구름') || c.includes('흐림') || c.includes('안개') || c.includes('cloud') || c.includes('overcast')) return <CloudIcon className={`${className} text-gray-400`} />;
-    return <SunIcon className={`${className} text-orange-400`} />;
+    if (c.includes('비') || c.includes('소나기') || c.includes('rain')) return <CloudRainIcon className={`${className} ${light ? 'text-sky-100' : 'text-sky-500'}`} />;
+    if (c.includes('눈') || c.includes('snow')) return <SnowIcon className={`${className} ${light ? 'text-white' : 'text-cyan-400'}`} />;
+    if (c.includes('구름') || c.includes('흐림') || c.includes('안개') || c.includes('cloud') || c.includes('overcast')) return <CloudIcon className={`${className} ${light ? 'text-white' : 'text-gray-400'}`} />;
+    if (night) return <MoonGlyph className={`${className} ${light ? 'text-amber-100' : 'text-indigo-400'}`} />;
+    return <SunIcon className={`${className} ${light ? 'text-amber-200' : 'text-orange-400'}`} />;
+};
+
+// 시간대별 하늘 (그 도시의 현재 시각 기준)
+type Phase = 'night' | 'dawn' | 'morning' | 'day' | 'golden' | 'sunset';
+const hourIn = (d: Date, timeZone: string) => {
+    const p = new Intl.DateTimeFormat('en-US', { timeZone, hour: '2-digit', minute: '2-digit', hour12: false }).formatToParts(d);
+    return (Number(p.find(x => x.type === 'hour')?.value) % 24) + Number(p.find(x => x.type === 'minute')?.value) / 60;
+};
+// 해 뜨고 지는 시각(대략): 연중 평균 ± 계절 폭, 하지(6/21)에 해가 가장 일찍 뜨고 늦게 짐
+const SUN: Record<string, { rise: [number, number]; set: [number, number] }> = {
+    'Asia/Seoul': { rise: [6.42, 1.25], set: [18.58, 1.33] },        // 12월 07:40/17:15 · 6월 05:10/19:55
+    'America/Monterrey': { rise: [7.03, 0.47], set: [19.15, 1.1] },  // 12월 07:30/18:05 · 6월 06:35/20:15
+};
+const dayOfYear = (d: Date, timeZone: string) => {
+    const [y, m, dd] = new Intl.DateTimeFormat('en-CA', { timeZone, year: 'numeric', month: '2-digit', day: '2-digit' }).format(d).split('-').map(Number);
+    return Math.round((Date.UTC(y, m - 1, dd) - Date.UTC(y, 0, 1)) / 86400000) + 1;
+};
+const skyPhaseAt = (d: Date, timeZone: string): Phase => {
+    const h = hourIn(d, timeZone);
+    const sun = SUN[timeZone] || { rise: [6.5, 0], set: [18.5, 0] };
+    const season = Math.cos((2 * Math.PI * (dayOfYear(d, timeZone) - 172)) / 365); // 6월 +1 · 12월 -1
+    const sr = sun.rise[0] - sun.rise[1] * season;
+    const ss = sun.set[0] + sun.set[1] * season;
+    return h < sr - 0.8 ? 'night' : h < sr + 0.6 ? 'dawn' : h < sr + 3.5 ? 'morning' : h < ss - 2.5 ? 'day'
+        : h < ss - 0.6 ? 'golden' : h < ss + 0.5 ? 'sunset' : 'night';
+};
+const SKY: Record<Phase, { bg: string; ko: string; es: string }> = {
+    night:   { bg: 'linear-gradient(160deg,#0b1026 0%,#1b2559 55%,#2e3a7a 100%)', ko: '밤', es: 'Noche' },
+    dawn:    { bg: 'linear-gradient(170deg,#3b3f8f 0%,#9a6fb0 45%,#f7a88b 100%)', ko: '새벽', es: 'Amanecer' },
+    morning: { bg: 'linear-gradient(170deg,#4aa8e8 0%,#7cc4f0 55%,#ffd9a0 100%)', ko: '아침', es: 'Mañana' },
+    day:     { bg: 'linear-gradient(170deg,#1e88e5 0%,#42a5f5 55%,#90caf9 100%)', ko: '낮', es: 'Día' },
+    golden:  { bg: 'linear-gradient(170deg,#3f8fd6 0%,#f0b86a 70%,#f59e4a 100%)', ko: '오후', es: 'Tarde' },
+    sunset:  { bg: 'linear-gradient(170deg,#45357a 0%,#d4577a 50%,#f79d4d 100%)', ko: '노을', es: 'Atardecer' },
+};
+
+const SkyArt: React.FC<{ phase: Phase; cloudy: boolean }> = ({ phase, cloudy }) => {
+    const night = phase === 'night';
+    const sunPos: Record<Phase, [number, number]> = { night: [82, 26], dawn: [84, 34], morning: [82, 28], day: [80, 24], golden: [82, 30], sunset: [84, 34] };
+    const [cx, cy] = sunPos[phase];
+    return (
+        <svg className="absolute inset-0 w-full h-full pointer-events-none" viewBox="0 0 100 100" preserveAspectRatio="xMidYMid slice" aria-hidden>
+            <defs>
+                <radialGradient id={`glow-${phase}`}>
+                    <stop offset="0%" stopColor={night ? '#fff8dc' : '#fff3b0'} stopOpacity="0.9" />
+                    <stop offset="100%" stopColor={night ? '#fff8dc' : '#ffcc66'} stopOpacity="0" />
+                </radialGradient>
+            </defs>
+            {(night || phase === 'dawn') && [[12, 18], [28, 10], [44, 24], [60, 8], [20, 40], [52, 44], [8, 62], [38, 58], [66, 34], [90, 52]].map(([x, y], i) => (
+                <circle key={i} cx={x} cy={y} r={i % 3 === 0 ? 0.9 : 0.55} fill="#fff" opacity={phase === 'dawn' ? 0.35 : 0.8} />
+            ))}
+            <circle cx={cx} cy={cy} r={night ? 16 : 22} fill={`url(#glow-${phase})`} />
+            {night ? (
+                <g>
+                    <circle cx={cx} cy={cy} r="7" fill="#fdf6d8" />
+                    <circle cx={cx + 3.2} cy={cy - 2.2} r="6.2" fill="#1b2559" />
+                </g>
+            ) : (
+                <circle cx={cx} cy={cy} r="7.5" fill={phase === 'sunset' || phase === 'dawn' ? '#ffb15c' : '#ffe27a'} opacity="0.95" />
+            )}
+            {!night && <path d="M0 88 Q20 80 38 86 T72 84 T100 82 V100 H0Z" fill="#ffffff" opacity="0.08" />}
+            {cloudy && (
+                <g fill="#ffffff" opacity={night ? 0.18 : 0.45}>
+                    <ellipse cx="60" cy="34" rx="16" ry="6" /><ellipse cx="70" cy="30" rx="10" ry="6" />
+                    <ellipse cx="24" cy="70" rx="14" ry="5" /><ellipse cx="32" cy="67" rx="8" ry="5" />
+                </g>
+            )}
+        </svg>
+    );
 };
 const fmtTime = (d: Date, timeZone: string) => new Intl.DateTimeFormat('ko-KR', { hour: '2-digit', minute: '2-digit', hour12: false, timeZone }).format(d);
 const fmtDate = (d: Date, timeZone: string) => new Intl.DateTimeFormat('ko-KR', { month: 'long', day: 'numeric', weekday: 'short', timeZone }).format(d);
@@ -76,15 +148,33 @@ export const ClockRatesCard: React.FC<{ size?: 'pc' | 'mobile' }> = ({ size = 'p
         return () => { alive = false; clearInterval(wt); clearInterval(rt); clearInterval(ct); };
     }, [pc]);
 
-    const city = (label: string, color: string, tz: string, w: WeatherInfo['seoul'] | undefined, href: string) => (
-        <a href={href} target="_blank" rel="noopener noreferrer" className="min-w-0 block hover:opacity-80">
-            <p className={`text-[10px] sm:text-[11px] font-bold tracking-widest ${color} flex items-center gap-1 whitespace-nowrap`}>
-                {label}{w && <> · {weatherIcon(w.weather, 'w-3.5 h-3.5 inline')} {w.temp}°</>}
-            </p>
-            <p className={`${pc ? 'text-4xl xl:text-5xl' : 'text-[28px]'} font-black tabular-nums tracking-tight leading-tight text-gray-900`}>{fmtTime(now, tz)}</p>
-            <p className="text-[11px] text-gray-400">{fmtDate(now, tz)}</p>
-        </a>
-    );
+    const city = (label: string, tz: string, w: CityWeather | undefined, href: string) => {
+        const phase = skyPhaseAt(now, tz);
+        const sky = SKY[phase];
+        const cloudy = !!w && /구름|흐림|안개|비|눈|소나기|뇌우|cloud|overcast|rain|snow/i.test(w.weather);
+        return (
+            <a
+                href={href} target="_blank" rel="noopener noreferrer"
+                className={`relative flex flex-col justify-between min-w-0 min-h-0 overflow-clip rounded-2xl ${pc ? 'p-3.5 xl:p-4' : 'p-3'} text-white hover:brightness-105 transition`}
+                style={{ background: sky.bg }}
+            >
+                <SkyArt phase={phase} cloudy={cloudy} />
+                <p className="relative min-w-0 text-[10px] sm:text-[11px] font-black tracking-[0.12em] text-white/90 whitespace-nowrap">{label}</p>
+                <div className="relative">
+                    <div className="flex items-end justify-between gap-2">
+                        <p className={`${pc ? 'text-4xl xl:text-[44px]' : 'text-[28px]'} font-black tabular-nums tracking-tight leading-none drop-shadow-sm`}>{fmtTime(now, tz)}</p>
+                        {w && (
+                            <div className={`shrink-0 flex items-center gap-1 rounded-xl bg-white/20 backdrop-blur-sm ring-1 ring-white/25 ${pc ? 'px-2 py-1' : 'px-1.5 py-0.5'}`} title={w.weather}>
+                                {weatherIcon(w.weather, pc ? 'w-6 h-6' : 'w-5 h-5', true, phase === 'night')}
+                                <span className={`${pc ? 'text-lg' : 'text-[15px]'} font-black tabular-nums leading-none`}>{w.temp}°</span>
+                            </div>
+                        )}
+                    </div>
+                    <p className="mt-1 text-[11px] font-medium text-white/85 whitespace-nowrap truncate">{fmtDate(now, tz)} · {t(sky.ko, sky.es)}{w ? ` · ${w.weather}` : ''}</p>
+                </div>
+            </a>
+        );
+    };
     const items = rates ? [
         { top: '1 USD', value: fmtNum(rates.mxn, 2), unit: 'MXN' },
         { top: '1,000 KRW', value: fmtNum((rates.mxn / rates.krw) * 1000, 2), unit: 'MXN' },
@@ -93,12 +183,12 @@ export const ClockRatesCard: React.FC<{ size?: 'pc' | 'mobile' }> = ({ size = 'p
     const updated = rates ? new Date(rates.updated) : null;
 
     return (
-        <div className={`rounded-3xl bg-white shadow-sm ring-1 ring-black/[0.04] ${pc ? 'p-5 xl:p-6' : 'p-4'} flex flex-col justify-between min-h-0`}>
-            <div className="grid grid-cols-2 divide-x divide-gray-100">
-                {city('SEOUL', 'text-sky-600', 'Asia/Seoul', weather?.seoul, 'https://www.google.com/search?q=%EC%84%9C%EC%9A%B8+%EB%82%A0%EC%94%A8')}
-                <div className="pl-4 xl:pl-5 min-w-0">{city('MONTERREY', 'text-primary-700', 'America/Monterrey', weather?.monterrey, 'https://www.google.com/search?q=Monterrey+weather')}</div>
+        <div className={`rounded-3xl bg-white shadow-sm ring-1 ring-black/[0.04] ${pc ? 'p-3.5 xl:p-4' : 'p-3'} flex flex-col min-h-0`}>
+            <div className={`grid grid-cols-2 ${pc ? 'gap-2.5 flex-1 min-h-0' : 'gap-2'}`}>
+                {city('SEOUL', 'Asia/Seoul', weather?.seoul, 'https://www.google.com/search?q=%EC%84%9C%EC%9A%B8+%EB%82%A0%EC%94%A8')}
+                {city('MONTERREY', 'America/Monterrey', weather?.monterrey, 'https://www.google.com/search?q=Monterrey+weather')}
             </div>
-            <div className={`${pc ? 'mt-3 pt-3' : 'mt-2.5 pt-2.5'} border-t border-gray-100`}>
+            <div className={`${pc ? 'mt-2.5 px-1' : 'mt-2.5 px-1'} shrink-0`}>
                 <p className="text-[10px] font-bold text-gray-400 mb-1">{t('오늘의 환율', 'Tipo de cambio')}{updated && ` · ${updated.getMonth() + 1}/${updated.getDate()}`}</p>
                 <div className="grid grid-cols-3 text-center">
                     {(items || [null, null, null]).map((it, i) => (

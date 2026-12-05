@@ -1,0 +1,106 @@
+import React, { useEffect, useState } from 'react';
+import { getMarkets, readCachedMarkets, type Markets } from '../services/markets';
+import { useLang } from '../services/lang';
+
+// 주식 지수 · 암호화폐 시세 카드 (PC "몬테레이 생활" + 휴대폰 첫 화면)
+// 한국식 색: 오르면 빨강 ▲, 내리면 파랑 ▼
+
+const fmt = (n: number, digits = 2) => n.toLocaleString('en-US', { minimumFractionDigits: digits, maximumFractionDigits: digits });
+const fmtUsd = (n: number) => `$${n >= 100 ? fmt(n, 0) : n >= 1 ? fmt(n, 2) : fmt(n, 4)}`;
+const fmtKrw = (n: number) => n >= 1e8 ? `${fmt(n / 1e8, 2)}억원` : n >= 1e4 ? `${Math.round(n / 1e4).toLocaleString('en-US')}만원` : `${Math.round(n).toLocaleString('en-US')}원`;
+
+const Change: React.FC<{ v: number | null; className?: string }> = ({ v, className = '' }) => {
+    if (v === null || !isFinite(v)) return <span className={`text-gray-400 ${className}`}>-</span>;
+    const up = v > 0, flat = Math.abs(v) < 0.005;
+    return (
+        <span className={`font-bold tabular-nums whitespace-nowrap ${flat ? 'text-gray-500' : up ? 'text-rose-600' : 'text-blue-600'} ${className}`}>
+            {flat ? '' : up ? '▲' : '▼'} {Math.abs(v).toFixed(2)}%
+        </span>
+    );
+};
+
+const useMarkets = () => {
+    const [data, setData] = useState<Markets | null>(() => readCachedMarkets());
+    useEffect(() => {
+        let alive = true;
+        const load = () => getMarkets().then(d => { if (alive && d) setData(d); });
+        load();
+        const t = setInterval(load, 10 * 60 * 1000);
+        return () => { alive = false; clearInterval(t); };
+    }, []);
+    return data;
+};
+
+const updatedLabel = (ms: number) => new Intl.DateTimeFormat('ko-KR', { hour: '2-digit', minute: '2-digit', hour12: false, timeZone: 'America/Monterrey' }).format(new Date(ms));
+
+export const MarketsCard: React.FC<{ size?: 'pc' | 'mobile' }> = ({ size = 'pc' }) => {
+    const { lang } = useLang();
+    const t = (ko: string, es: string) => (lang === 'es' ? es : ko);
+    const data = useMarkets();
+    const pc = size === 'pc';
+
+    const header = (
+        <div className="flex items-center justify-between gap-2">
+            <p className="font-black text-gray-900 whitespace-nowrap">📈 {t('주식 · 코인 시세', 'Bolsa y cripto')}</p>
+            <span className="text-[11px] text-gray-400 truncate">
+                {data ? `${t('몬테레이', 'MTY')} ${updatedLabel(data.updated)} ${t('기준', '')}` : ''}{pc && ` · ${t('주식은 지연 시세', 'bolsa con retraso')}`}
+            </span>
+        </div>
+    );
+
+    if (!data) {
+        return (
+            <div className={`rounded-3xl bg-white shadow-sm ring-1 ring-black/[0.04] ${pc ? 'col-span-12 p-6' : 'p-4'}`}>
+                {header}
+                <div className={`mt-4 rounded-2xl bg-gray-50 animate-pulse ${pc ? 'h-24' : 'h-20'}`} />
+            </div>
+        );
+    }
+
+    const indexTiles = data.indexes.map(i => (
+        <div key={i.symbol} className={`rounded-2xl bg-gray-50 ${pc ? 'px-4 py-3' : 'px-3 py-2.5 w-32 shrink-0'}`}>
+            <p className="text-[11px] font-bold text-gray-500 whitespace-nowrap">{lang === 'es' ? i.es : i.ko}</p>
+            <p className={`${pc ? 'text-xl' : 'text-base'} font-black text-gray-900 tabular-nums leading-tight whitespace-nowrap`}>{fmt(i.price, 2)}</p>
+            <Change v={i.change} className="text-xs" />
+        </div>
+    ));
+    const coinTiles = data.coins.map(c => (
+        <div key={c.id} className={`rounded-2xl bg-amber-50 ${pc ? 'px-4 py-3' : 'px-3 py-2.5 w-36 shrink-0'}`}>
+            <p className="text-[11px] font-bold text-amber-700 whitespace-nowrap">{t(c.ko, c.symbol)} <span className="text-amber-500">{c.symbol}</span></p>
+            <p className={`${pc ? 'text-xl' : 'text-base'} font-black text-gray-900 tabular-nums leading-tight whitespace-nowrap`}>{fmtUsd(c.usd)}</p>
+            <p className="text-[11px] text-gray-500 tabular-nums whitespace-nowrap">{fmtKrw(c.krw)} · <Change v={c.change} /></p>
+        </div>
+    ));
+
+    if (pc) {
+        return (
+            <div className="rounded-3xl bg-white shadow-sm ring-1 ring-black/[0.04] p-6 col-span-12">
+                {header}
+                <div className="mt-4 grid grid-cols-8 gap-3">
+                    <div className="col-span-5">
+                        <p className="text-xs font-bold text-gray-400 mb-2">{t('주식 지수', 'Índices')}</p>
+                        <div className="grid grid-cols-5 gap-3">{indexTiles}</div>
+                    </div>
+                    <div className="col-span-3">
+                        <p className="text-xs font-bold text-gray-400 mb-2">{t('암호화폐 (24시간 변동)', 'Cripto (24 h)')}</p>
+                        <div className="grid grid-cols-3 gap-3">{coinTiles}</div>
+                    </div>
+                </div>
+                <p className="mt-3 text-[11px] text-gray-400">{t('참고용 시세입니다. 투자 판단은 거래소·증권사 앱에서 확인하세요.', 'Solo informativo.')}</p>
+            </div>
+        );
+    }
+
+    return (
+        <div className="rounded-3xl bg-white shadow-sm ring-1 ring-black/[0.04] p-4">
+            {header}
+            <div className="mt-3 -mx-4 px-4 flex gap-2 overflow-x-auto overflow-y-hidden no-scrollbar">
+                {coinTiles}
+                {indexTiles}
+            </div>
+            <p className="mt-2 text-[10px] text-gray-400">{t('옆으로 밀어서 더 보기 · 주식은 지연 시세 · 참고용', 'Desliza para ver más · solo informativo')}</p>
+        </div>
+    );
+};
+
+export default MarketsCard;

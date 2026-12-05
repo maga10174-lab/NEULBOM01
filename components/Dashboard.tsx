@@ -552,6 +552,7 @@ export const Introduction: React.FC<IntroductionProps> = ({
                         {/* ⑤ 오늘 식당 · 한국 통화 */}
                         <div className="mt-3"><TodayMiniCards onOpenRestaurant={() => setActiveModal('services')} /></div>
 
+
                         <div className="mt-3 grid grid-cols-2 gap-2">
                             <button
                                 onClick={handleOpenGallery}
