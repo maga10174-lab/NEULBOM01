@@ -661,7 +661,7 @@ const sendTelegram = async (env, text) => {
   const token = env.TELEGRAM_BOT_TOKEN;
   const chats = String(env.TELEGRAM_CHAT_ID || '').split(',').map(s => s.trim()).filter(Boolean);
   if (!token || !chats.length) return { ok: false, reason: 'not-configured' };
-  let sent = 0;
+  let sent = 0, error = '';
   for (const chat_id of chats) {
     const r = await fetch(`https://api.telegram.org/bot${token}/sendMessage`, {
       method: 'POST',
@@ -669,8 +669,9 @@ const sendTelegram = async (env, text) => {
       body: JSON.stringify({ chat_id, text, parse_mode: 'HTML', disable_web_page_preview: true }),
     });
     if (r.ok) sent++;
+    else error = (await r.json().catch(() => ({}))).description || `HTTP ${r.status}`;
   }
-  return { ok: sent > 0, sent };
+  return sent > 0 ? { ok: true, sent } : { ok: false, sent, reason: error || 'send-failed' };
 };
 
 // 같은 접속지에서 1시간에 6번까지만 (장난 알림 방지)
@@ -722,12 +723,15 @@ const handleTelegramChats = async (env) => {
   if (!env.TELEGRAM_BOT_TOKEN) return new Response('TELEGRAM_BOT_TOKEN 비밀값이 아직 없습니다.', { status: 200, headers: { 'Content-Type': 'text/plain; charset=utf-8' } });
   const r = await fetch(`https://api.telegram.org/bot${env.TELEGRAM_BOT_TOKEN}/getUpdates`);
   const d = await r.json().catch(() => ({}));
+  const me = await fetch(`https://api.telegram.org/bot${env.TELEGRAM_BOT_TOKEN}/getMe`).then(x => x.json()).catch(() => ({}));
+  const head = me.ok ? `봇: @${me.result.username}\n` : `봇 토큰 확인 실패: ${me.description || '알 수 없음'}\n`;
+  if (!d.ok) return new Response(`${head}메시지 확인 실패: ${d.description || '알 수 없음'}`, { headers: { 'Content-Type': 'text/plain; charset=utf-8', 'Cache-Control': 'no-store' } });
   const chats = new Map();
   (d.result || []).forEach(u => { const c = (u.message || u.my_chat_member || {}).chat; if (c) chats.set(c.id, c.title || [c.first_name, c.last_name].filter(Boolean).join(' ') || c.username || ''); });
   const lines = chats.size
     ? [...chats].map(([id, name]) => `${id}  (${name})`).join('\n')
-    : '아직 대화가 없습니다. 텔레그램에서 봇에게 아무 말이나 보낸 뒤 다시 열어 주세요.';
-  return new Response(lines, { headers: { 'Content-Type': 'text/plain; charset=utf-8', 'Cache-Control': 'no-store' } });
+    : `아직 대화가 없습니다 (받은 업데이트 ${(d.result || []).length}개: ${(d.result || []).map(u => Object.keys(u).filter(k => k !== 'update_id').join('/')).join(', ') || '없음'}). 텔레그램에서 봇에게 아무 말이나 보낸 뒤 다시 열어 주세요.`;
+  return new Response(head + lines, { headers: { "Content-Type": "text/plain; charset=utf-8", "Cache-Control": "no-store" } });
 };
 
 export default {
