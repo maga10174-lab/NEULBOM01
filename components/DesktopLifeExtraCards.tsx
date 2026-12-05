@@ -135,7 +135,7 @@ const TAG = {
 const CONTACTS = [
     { href: 'tel:911', label: '🚓 경찰·구급·소방', value: '911', tone: 'bg-rose-50 hover:bg-rose-100 border-rose-100 text-rose-700', big: true },
     { href: 'tel:+528132330975', label: '🏠 늘봄 사장님', value: '+52 813 233 0975', tone: 'bg-primary-50 hover:bg-primary-100 border-primary-100 text-primary-800' },
-    { href: 'tel:+82232100404', label: '📞 외교부 영사콜센터 (24시간)', value: '+82 2 3210 0404', tone: 'bg-gray-50 hover:bg-gray-100 border-gray-100 text-gray-800' },
+    { href: 'tel:+525585812808', label: '🏛 한국대사관 긴급 · 24시간', value: '+52 55 8581 2808', tone: 'bg-gray-50 hover:bg-gray-100 border-gray-100 text-gray-800' },
     { href: 'https://www.google.com/maps/search/hospital+cerca+de+Apodaca+N.L.', label: '🏥 가까운 병원·약국', value: '지도에서 찾기 ›', tone: 'bg-gray-50 hover:bg-gray-100 border-gray-100 text-gray-800', external: true },
 ];
 
