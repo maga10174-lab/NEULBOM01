@@ -3,10 +3,11 @@
 
 export interface MarketIndex { symbol: string; ko: string; es: string; price: number; change: number | null; currency: string; time: number }
 export interface MarketCoin { id: string; ko: string; symbol: string; usd: number; krw: number; change: number | null }
-export interface Markets { ok: boolean; updated: number; indexes: MarketIndex[]; coins: MarketCoin[] }
+/** stocks: 주요 종목 (한국·미국 대표 대형주 + 몬테레이 본사 기업, 추천 아님) · coins: 앞 3개는 큰 칸, 나머지는 '그 밖의 코인' */
+export interface Markets { ok: boolean; updated: number; indexes: MarketIndex[]; stocks?: MarketIndex[]; coins: MarketCoin[] }
 
 const MARKETS_URL = (import.meta as any).env?.VITE_MARKETS_URL || 'https://neulbom-news.neulbom001.workers.dev/markets';
-const CACHE_KEY = 'neulbom_markets_v1';
+const CACHE_KEY = 'neulbom_markets_v2'; // v2: 주요 종목·코인 추가
 const FRESH_MS = 10 * 60 * 1000;
 
 export const readCachedMarkets = (): Markets | null => {

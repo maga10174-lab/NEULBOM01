@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { getMarkets, readCachedMarkets, type Markets } from '../services/markets';
+import { getMarkets, readCachedMarkets, type Markets, type MarketIndex } from '../services/markets';
 import { useLang } from '../services/lang';
 
 // 주식 지수 · 암호화폐 시세 카드 (PC "몬테레이 생활" + 휴대폰 첫 화면)
@@ -64,7 +64,24 @@ export const MarketsCard: React.FC<{ size?: 'pc' | 'mobile' }> = ({ size = 'pc' 
             <Change v={i.change} className="text-xs" />
         </div>
     ));
-    const coinTiles = data.coins.map(c => (
+    // 주요 종목 · 그 밖의 코인: 이름 / 가격 / 변동 한 줄짜리 작은 칸
+    const fmtStock = (s: MarketIndex) => s.currency === 'KRW' ? `${Math.round(s.price).toLocaleString('en-US')}원`
+        : s.currency === 'USD' ? `$${fmt(s.price, 2)}` : `${fmt(s.price, 2)} ${s.currency === 'MXN' ? 'MXN' : s.currency}`;
+    const miniRow = (key: string, name: string, price: string, change: number | null, tone: string) => (
+        <div key={key} className={`rounded-xl ${tone} px-3 py-2 ${pc ? '' : 'w-36 shrink-0'}`}>
+            <div className="flex items-baseline justify-between gap-1.5">
+                <p className="text-[12px] font-bold text-gray-700 truncate">{name}</p>
+                <Change v={change} className="text-[11px]" />
+            </div>
+            <p className="text-[14px] font-black text-gray-900 tabular-nums whitespace-nowrap">{price}</p>
+        </div>
+    );
+    const stocks = data.stocks || [];
+    const stockRows = stocks.map(s => miniRow(s.symbol, lang === 'es' ? s.es : s.ko, fmtStock(s), s.change, 'bg-gray-50'));
+    const mainCoins = data.coins.slice(0, 3);
+    const moreCoins = data.coins.slice(3);
+    const coinRows = moreCoins.map(c => miniRow(c.id, t(c.ko, c.symbol), fmtUsd(c.usd), c.change, 'bg-amber-50/70'));
+    const coinTiles = mainCoins.map(c => (
         <div key={c.id} className={`rounded-2xl bg-amber-50 ${pc ? 'px-4 py-3' : 'px-3 py-2.5 w-36 shrink-0'}`}>
             <p className="text-[11px] font-bold text-amber-700 whitespace-nowrap">{t(c.ko, c.symbol)} <span className="text-amber-500">{c.symbol}</span></p>
             <p className={`${pc ? 'text-xl' : 'text-base'} font-black text-gray-900 tabular-nums leading-tight whitespace-nowrap`}>{fmtUsd(c.usd)}</p>
@@ -80,13 +97,25 @@ export const MarketsCard: React.FC<{ size?: 'pc' | 'mobile' }> = ({ size = 'pc' 
                     <div className="col-span-5">
                         <p className="text-xs font-bold text-gray-400 mb-2">{t('주식 지수', 'Índices')}</p>
                         <div className="grid grid-cols-5 gap-3">{indexTiles}</div>
+                        {stockRows.length > 0 && (
+                            <>
+                                <p className="text-xs font-bold text-gray-400 mt-4 mb-2">{t('주요 종목', 'Acciones destacadas')} <span className="font-medium">· {t('한국·미국 대표 대형주와 몬테레이 본사 기업', 'grandes empresas de Corea, EE. UU. y Monterrey')}</span></p>
+                                <div className="grid grid-cols-3 gap-2">{stockRows}</div>
+                            </>
+                        )}
                     </div>
                     <div className="col-span-3">
                         <p className="text-xs font-bold text-gray-400 mb-2">{t('암호화폐 (24시간 변동)', 'Cripto (24 h)')}</p>
                         <div className="grid grid-cols-3 gap-3">{coinTiles}</div>
+                        {coinRows.length > 0 && (
+                            <>
+                                <p className="text-xs font-bold text-gray-400 mt-4 mb-2">{t('그 밖의 코인', 'Otras cripto')} <span className="font-medium">· {t('시가총액 상위', 'mayor capitalización')}</span></p>
+                                <div className="grid grid-cols-3 gap-2">{coinRows}</div>
+                            </>
+                        )}
                     </div>
                 </div>
-                <p className="mt-3 text-[11px] text-gray-400">{t('참고용 시세입니다. 투자 판단은 거래소·증권사 앱에서 확인하세요.', 'Solo informativo.')}</p>
+                <p className="mt-3 text-[11px] text-gray-400">{t('참고용 시세이며 투자 추천이 아닙니다. 투자 판단은 거래소·증권사 앱에서 확인하세요.', 'Solo informativo, no es recomendación de inversión.')}</p>
             </div>
         );
     }
@@ -98,7 +127,16 @@ export const MarketsCard: React.FC<{ size?: 'pc' | 'mobile' }> = ({ size = 'pc' 
                 {coinTiles}
                 {indexTiles}
             </div>
-            <p className="mt-2 text-[10px] text-gray-400">{t('옆으로 밀어서 더 보기 · 주식은 지연 시세 · 참고용', 'Desliza para ver más · solo informativo')}</p>
+            {(stockRows.length > 0 || coinRows.length > 0) && (
+                <>
+                    <p className="mt-3 text-[11px] font-bold text-gray-400">{t('주요 종목 · 그 밖의 코인', 'Acciones y otras cripto')}</p>
+                    <div className="mt-1.5 -mx-4 px-4 flex gap-2 overflow-x-auto overflow-y-hidden no-scrollbar">
+                        {stockRows}
+                        {coinRows}
+                    </div>
+                </>
+            )}
+            <p className="mt-2 text-[10px] text-gray-400">{t('옆으로 밀어서 더 보기 · 주식은 지연 시세 · 참고용이며 투자 추천이 아닙니다', 'Desliza para ver más · solo informativo')}</p>
         </div>
     );
 };
