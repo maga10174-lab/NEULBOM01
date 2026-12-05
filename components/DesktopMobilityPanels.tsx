@@ -4,7 +4,7 @@ import { CloseIcon } from './icons';
 
 // PC 왼쪽 메뉴 "기름값" · "교통 정보" 창
 
-const HOME = { lat: 25.7781, lng: -100.1880, label: 'Av. Almería 302, Almería, 66626 Cdad. Apodaca, N.L.' };
+const HOME = { lat: 25.7549, lng: -100.1436, label: 'Av. Almería 302, Almería, 66626 Cdad. Apodaca, N.L.' };
 
 export const PanelModal: React.FC<{ title: string; sub?: string; onClose: () => void; children: React.ReactNode }> = ({ title, sub, onClose, children }) => {
     useEffect(() => {

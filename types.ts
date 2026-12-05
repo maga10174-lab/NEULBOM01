@@ -166,6 +166,9 @@ export interface RecommendationItem {
     tip?: string;               // 사장님 한마디
     situations?: string[];      // 상황별 묶음 키 (REC_SITUATIONS)
     phone?: string;             // 전화번호
+    hours?: string;             // 영업시간 (예: 월~토 11:00–22:00)
+    address?: string;           // 주소
+    website?: string;           // 홈페이지·예약 링크
 }
 
 export interface RecommendationCategoryConfig {

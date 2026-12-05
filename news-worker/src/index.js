@@ -800,7 +800,7 @@ const handleMarkets = async (request, origin, ctx) => {
 // ───────── 몬테레이 기름값 (/fuel) ─────────
 // 멕시코 에너지규제위원회(CRE) 공개 자료: 전국 주유소 위치(places) + 가격(prices)
 // 몬테레이 도시권 평균과 늘봄(아포다카) 근처 싼 주유소를 계산해 6시간 동안 같이 씀
-const FUEL_HOME = [25.7781, -100.1880];
+const FUEL_HOME = [25.7549, -100.1436]; // Av. Almería 302 (구글 지도 위치)
 const FUEL_MTY = [25.6866, -100.3161];
 const FUEL_TTL = 6 * 3600;
 const kmBetween = (a, b, c, d) => {
@@ -851,7 +851,7 @@ const buildFuel = async () => {
 const handleFuel = async (origin, ctx) => {
   if (!isAllowedOrigin(origin)) return json({ ok: false, reason: 'forbidden' }, origin, 403);
   const cache = caches.default;
-  const key = new Request('https://neulbom-fuel.internal/v1');
+  const key = new Request('https://neulbom-fuel.internal/v2');
   let body = null;
   const hit = await cache.match(key);
   if (hit) body = await hit.text();

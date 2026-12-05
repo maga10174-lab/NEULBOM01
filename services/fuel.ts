@@ -12,7 +12,7 @@ export interface FuelData {
 }
 
 const FUEL_URL = (import.meta as any).env?.VITE_FUEL_URL || 'https://neulbom-news.neulbom001.workers.dev/fuel';
-const CACHE_KEY = 'neulbom_fuel_v1';
+const CACHE_KEY = 'neulbom_fuel_v2';
 const FRESH_MS = 3 * 3600 * 1000;
 
 export const readCachedFuel = (): FuelData | null => {

@@ -75,6 +75,7 @@ const PlaceCard: React.FC<{ it: RecommendationItem; cat?: RecCategoryMeta; onOpe
             <p className="font-black text-[15px] md:text-lg text-gray-900 leading-tight line-clamp-1">{it.name}</p>
             <Meta it={it} cat={cat} />
             <p className="text-xs md:text-sm text-gray-600 mt-1 line-clamp-2">{it.description}</p>
+            {it.hours && <p className="mt-1 text-[11px] text-gray-500 truncate">🕒 {it.hours}</p>}
             {it.tip && <p className="mt-1.5 text-xs bg-amber-50 text-amber-800 rounded-lg px-2 py-1 w-fit max-w-full truncate">💬 {it.tip}</p>}
             <div className="mt-auto pt-2"><Actions it={it} /></div>
         </div>
@@ -92,6 +93,14 @@ const Detail: React.FC<{ it: RecommendationItem; cat?: RecCategoryMeta; onClose:
                 <p className="text-2xl font-black text-gray-900">{it.name}</p>
                 <Meta it={it} cat={cat} />
                 <p className="mt-3 text-[15px] text-gray-700 leading-relaxed">{it.description}</p>
+                {(it.address || it.hours || it.phone || it.website) && (
+                    <dl className="mt-4 space-y-1.5 text-sm text-gray-700">
+                        {it.address && <div className="flex gap-2"><dt className="shrink-0">📍</dt><dd>{it.address}</dd></div>}
+                        {it.hours && <div className="flex gap-2"><dt className="shrink-0">🕒</dt><dd>{it.hours}</dd></div>}
+                        {it.phone && <div className="flex gap-2"><dt className="shrink-0">📞</dt><dd><a href={telHref(it.phone)} className="text-primary-700 font-bold">{it.phone}</a></dd></div>}
+                        {it.website && <div className="flex gap-2"><dt className="shrink-0">🔗</dt><dd className="min-w-0 truncate"><a href={it.website} target="_blank" rel="noopener noreferrer" className="text-primary-700 font-bold">{it.website.replace(/^https?:\/\//, '')}</a></dd></div>}
+                    </dl>
+                )}
                 {it.tip && <p className="mt-3 text-sm bg-amber-50 text-amber-900 rounded-xl px-3 py-2">💬 <b>사장님 한마디</b> · {it.tip}</p>}
                 {it.tags?.length > 0 && <div className="mt-3 flex flex-wrap gap-1.5">{it.tags.map(tg => <span key={tg} className="text-[11px] bg-gray-100 text-gray-600 rounded-full px-2 py-0.5">#{tg}</span>)}</div>}
                 <div className="mt-5"><Actions it={it} big /></div>
@@ -125,7 +134,7 @@ export const RecommendationsView: React.FC<{
 
     const list = useMemo(() => {
         const kw = q.trim().toLowerCase();
-        let l = items.filter(i => (!tab || i.category === tab) && (!kw || `${i.name} ${i.description} ${(i.tags || []).join(' ')}`.toLowerCase().includes(kw)));
+        let l = items.filter(i => (!tab || i.category === tab) && (!kw || `${i.name} ${i.description} ${i.address || ''} ${(i.tags || []).join(' ')}`.toLowerCase().includes(kw)));
         if (sort === 'near') l = [...l].sort((a, b) => (a.driveMin || 999) - (b.driveMin || 999));
         if (sort === 'tip') l = l.filter(i => i.tip);
         return l;

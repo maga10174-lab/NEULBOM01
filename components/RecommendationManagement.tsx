@@ -5,6 +5,7 @@ import { Modal } from './Modal';
 import { PencilIcon, TrashIcon, ArrowLeftIcon, CameraIcon, PhotoIcon, ArrowUpTrayIcon, LinkIcon, AdjustmentsHorizontalIcon, HomeModernIcon, FireIcon, BuildingStorefrontIcon } from './icons';
 import { showToast } from '../services/toast';
 import { REC_SITUATIONS, defaultSituationsFor } from './RecommendationsView';
+import { RecSeedImport } from './RecSeedImport';
 
 interface RecommendationManagementProps {
     recommendations: RecommendationItem[];
@@ -53,6 +54,9 @@ const RecommendationFormModal: React.FC<{
         tip: string;
         phone: string;
         situations: string[];
+        hours: string;
+        address: string;
+        website: string;
     }>({
         category: 'food',
         name: '',
@@ -61,7 +65,7 @@ const RecommendationFormModal: React.FC<{
         mapUrl: '',
         imagePosition: 'object-center',
         imageUrlStr: '',
-        driveMin: '', priceLevel: '', tip: '', phone: '', situations: [],
+        driveMin: '', priceLevel: '', tip: '', phone: '', situations: [], hours: '', address: '', website: '',
     });
     
     const [imageSource, setImageSource] = useState<'file' | 'url'>('file');
@@ -86,6 +90,9 @@ const RecommendationFormModal: React.FC<{
                     tip: itemToEdit.tip || '',
                     phone: itemToEdit.phone || '',
                     situations: itemToEdit.situations ?? defaultSituationsFor(itemToEdit.name),
+                    hours: itemToEdit.hours || '',
+                    address: itemToEdit.address || '',
+                    website: itemToEdit.website || '',
                 });
                 setImagePreview(itemToEdit.imageUrl);
                 setImageSource('url'); // Default to URL view for editing if exists
@@ -98,7 +105,7 @@ const RecommendationFormModal: React.FC<{
                     mapUrl: '',
                     imagePosition: 'object-center',
                     imageUrlStr: '',
-                    driveMin: '', priceLevel: '', tip: '', phone: '', situations: [],
+                    driveMin: '', priceLevel: '', tip: '', phone: '', situations: [], hours: '', address: '', website: '',
                 });
                 setImagePreview(null);
                 setImageSource('file');
@@ -145,6 +152,9 @@ const RecommendationFormModal: React.FC<{
                 tip: formData.tip.trim(),
                 phone: formData.phone.trim(),
                 situations: formData.situations,
+                hours: formData.hours.trim(),
+                address: formData.address.trim(),
+                website: formData.website.trim(),
             }, 
             imageSource === 'file' && imageFile ? imageFile : undefined,
             imageSource === 'url' ? formData.imageUrlStr : undefined
@@ -267,6 +277,20 @@ const RecommendationFormModal: React.FC<{
                             <label className="block text-xs font-medium text-gray-600 mb-1">전화번호</label>
                             <input type="tel" name="phone" value={formData.phone} onChange={handleChange} placeholder="+52 81 ..." className="block w-full rounded-md border-gray-300 shadow-sm p-2 text-sm" />
                         </div>
+                    </div>
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <div>
+                            <label className="block text-xs font-medium text-gray-600 mb-1">🕒 영업시간</label>
+                            <input type="text" name="hours" value={formData.hours} onChange={handleChange} placeholder="예: 월~토 11:00–22:00" className="block w-full rounded-md border-gray-300 shadow-sm p-2 text-sm" />
+                        </div>
+                        <div>
+                            <label className="block text-xs font-medium text-gray-600 mb-1">🔗 홈페이지·예약 링크</label>
+                            <input type="url" name="website" value={formData.website} onChange={handleChange} placeholder="https://" className="block w-full rounded-md border-gray-300 shadow-sm p-2 text-sm" />
+                        </div>
+                    </div>
+                    <div>
+                        <label className="block text-xs font-medium text-gray-600 mb-1">📍 주소</label>
+                        <input type="text" name="address" value={formData.address} onChange={handleChange} className="block w-full rounded-md border-gray-300 shadow-sm p-2 text-sm" />
                     </div>
                     <div>
                         <label className="block text-xs font-medium text-gray-600 mb-1">💬 사장님 한마디</label>
@@ -452,6 +476,7 @@ export const RecommendationManagement: React.FC<RecommendationManagementProps> =
     
     // Category Config State
     const [isCategoryMode, setIsCategoryMode] = useState(false);
+    const [seedOpen, setSeedOpen] = useState(false);
     const [configModalOpen, setConfigModalOpen] = useState(false);
     const [categoryToConfig, setCategoryToConfig] = useState<{ id: RecommendationCategory; label: string } | null>(null);
 
@@ -603,6 +628,12 @@ export const RecommendationManagement: React.FC<RecommendationManagementProps> =
                          <AdjustmentsHorizontalIcon className="w-4 h-4"/> 메뉴 설정
                      </button>
                     <button
+                        onClick={() => setSeedOpen(true)}
+                        className="flex-1 sm:flex-none flex items-center justify-center gap-2 px-3 py-2 bg-emerald-600 text-white rounded-lg hover:bg-emerald-700 shadow-sm text-sm font-medium transition-colors"
+                    >
+                        📥 새 추천 장소 받기
+                    </button>
+                    <button
                         onClick={handleRemoveDuplicates}
                         className="flex-1 sm:flex-none flex items-center justify-center gap-2 px-3 py-2 bg-orange-600 text-white rounded-lg hover:bg-orange-700 shadow-sm text-sm font-medium transition-colors"
                     >
@@ -617,6 +648,10 @@ export const RecommendationManagement: React.FC<RecommendationManagementProps> =
                 </div>
             </header>
 
+            {seedOpen && (
+                <RecSeedImport isOpen={seedOpen} onClose={() => setSeedOpen(false)} recommendations={recommendations}
+                    addRecommendation={addRecommendation} updateRecommendation={updateRecommendation} />
+            )}
             <div className="p-4 border-b bg-white flex gap-2 overflow-x-auto whitespace-nowrap flex-shrink-0">
                 <button onClick={() => setFilterCategory('all')} className={`px-3 py-1.5 rounded-full text-sm font-medium transition-colors border ${filterCategory === 'all' ? 'bg-gray-800 text-white border-gray-800' : 'bg-white text-gray-600 border-gray-300 hover:bg-gray-50'}`}>전체 (Todos)</button>
                 {categories.map(c => (
