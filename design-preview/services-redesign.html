@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>서비스 화면 시안 A–D</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link href="https://fonts.googleapis.com/css2?family=Nanum+Pen+Script&display=swap" rel="stylesheet" />
+<style>
+  body { font-family: 'Pretendard', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif; }
+  .pen { font-family: 'Nanum Pen Script', cursive; }
+  .frame-pc { width: 1180px; height: 720px; }
+  .frame-m { width: 390px; height: 780px; }
+  .noscroll::-webkit-scrollbar { display: none; }
+  .noscroll { scrollbar-width: none; }
+</style>
+</head>
+<body class="bg-slate-200 min-h-screen">
+<div class="sticky top-0 z-50 bg-white/95 backdrop-blur border-b">
+  <div class="max-w-[1640px] mx-auto px-6 py-3 flex flex-wrap items-center gap-3">
+    <b class="text-lg mr-2">서비스 화면 시안</b>
+    <div id="tabs" class="flex gap-2"></div>
+    <p id="desc" class="text-sm text-gray-600 w-full"></p>
+  </div>
+</div>
+<div class="max-w-[1640px] mx-auto px-6 py-6 flex gap-6 items-start">
+  <div>
+    <p class="text-xs font-bold text-gray-500 mb-2">PC</p>
+    <div id="pc" class="frame-pc bg-gray-50 rounded-2xl shadow-xl overflow-y-auto noscroll ring-1 ring-black/10"></div>
+  </div>
+  <div>
+    <p class="text-xs font-bold text-gray-500 mb-2">휴대폰</p>
+    <div id="m" class="frame-m bg-gray-50 rounded-[2rem] shadow-xl overflow-y-auto noscroll ring-8 ring-gray-900"></div>
+  </div>
+</div>
+
+<script>
+const IMG = 'svc/';
+const INCLUDED = [
+  ['✈️', '공항 픽업', '도착하실 때 무료'],
+  ['🧹', '매일 청소·세탁', '객실 정리와 빨래'],
+  ['📶', '초고속 Wi-Fi', '집마다 공유기'],
+  ['🔥', '바베큐장', '공용 공간·그릴'],
+  ['🎉', '주말 바베큐 파티', '토요일 저녁'],
+  ['🛡', '안전한 단지', 'Almería 5단지 · 경비'],
+];
+const BIZ = [
+  ['🤝', '현지 업무 지원', '출장 일정·관공서 안내'],
+  ['🛠', '장비 렌트·업체 연결', '공구·차량·현지 업체'],
+  ['💱', '환전·귀국 선물', '대행해 드려요'],
+  ['🗣', '통역·가이드', '요청 시 주선'],
+];
+const MEAL = { b: ['조식', '06:00–08:00', '$150'], d: ['석식', '18:00–20:30', '$250'], sat: ['토요일 특식', '삼겹살 · 소고기(Carne Asada)', '$350'] };
+
+const closeBtn = `<div class="sticky bottom-4 flex justify-center pointer-events-none"><span class="pointer-events-auto bg-white/90 backdrop-blur shadow-xl ring-1 ring-black/10 rounded-full px-6 py-2.5 text-sm font-bold">✕ 닫기</span></div>`;
+
+/* ---------- A. 매거진형 (숙소 사진·뉴스 화면과 같은 느낌) ---------- */
+function A(m) {
+  return `
+  <div class="${m ? 'p-3' : 'p-6'}">
+    <p class="text-[11px] font-black tracking-[0.18em] text-rose-500">NEULBOM SERVICES</p>
+    <h2 class="${m ? 'text-2xl' : 'text-3xl'} font-black text-gray-900">늘봄에서 누리는 것들</h2>
+    <div class="mt-4 grid ${m ? 'grid-cols-2 auto-rows-[120px]' : 'grid-cols-4 auto-rows-[150px]'} gap-2 sm:gap-3">
+      <div class="relative col-span-2 row-span-2 rounded-2xl overflow-hidden">
+        <img src="${IMG}food4.jpg" class="absolute inset-0 w-full h-full object-cover" />
+        <div class="absolute inset-x-0 bottom-0 p-4 bg-gradient-to-t from-black/75 to-transparent text-white">
+          <span class="text-[11px] font-bold bg-rose-500 rounded-full px-2 py-0.5">매주 토요일</span>
+          <p class="mt-1 text-xl font-bold">주말 바베큐 파티</p>
+          <p class="text-sm opacity-85">삼겹살·소고기 특식 $350</p>
+        </div>
+      </div>
+      <div class="relative rounded-2xl overflow-hidden"><img src="${IMG}food3.jpg" class="absolute inset-0 w-full h-full object-cover"/><span class="absolute left-2 bottom-2 bg-white/95 rounded-full px-2 py-0.5 text-[11px] font-bold">🍚 한식 뷔페</span></div>
+      <div class="relative rounded-2xl overflow-hidden"><img src="${IMG}car1.jpg" class="absolute inset-0 w-full h-full object-cover"/><span class="absolute left-2 bottom-2 bg-white/95 rounded-full px-2 py-0.5 text-[11px] font-bold">✈️ 공항 픽업</span></div>
+      <div class="relative rounded-2xl overflow-hidden"><img src="${IMG}house4.jpg" class="absolute inset-0 w-full h-full object-cover"/><span class="absolute left-2 bottom-2 bg-white/95 rounded-full px-2 py-0.5 text-[11px] font-bold">🧹 매일 청소</span></div>
+      <div class="relative rounded-2xl overflow-hidden"><img src="${IMG}house1.jpg" class="absolute inset-0 w-full h-full object-cover"/><span class="absolute left-2 bottom-2 bg-white/95 rounded-full px-2 py-0.5 text-[11px] font-bold">🔥 바베큐장</span></div>
+    </div>
+
+    <div class="mt-5 grid ${m ? 'grid-cols-1' : 'grid-cols-3'} gap-3">
+      <div class="${m ? '' : 'col-span-2'} rounded-2xl bg-white ring-1 ring-black/5 p-4">
+        <p class="text-[11px] font-black tracking-wider text-emerald-600">INCLUDED</p>
+        <p class="font-bold text-gray-900">숙박에 모두 포함</p>
+        <div class="mt-3 grid ${m ? 'grid-cols-2' : 'grid-cols-3'} gap-2">
+          ${INCLUDED.map(([i, t, s]) => `<div class="rounded-xl bg-emerald-50 px-3 py-2"><p class="text-sm font-bold text-gray-900">${i} ${t}</p><p class="text-[11px] text-gray-500">${s}</p></div>`).join('')}
+        </div>
+      </div>
+      <div class="rounded-2xl bg-white ring-1 ring-black/5 overflow-hidden">
+        <div class="h-24 relative"><img src="${IMG}food5.jpg" class="absolute inset-0 w-full h-full object-cover"/><div class="absolute inset-0 bg-black/40"></div><p class="absolute left-4 bottom-2 text-white font-bold">🍚 늘봄 식당</p></div>
+        <div class="p-4 space-y-1.5 text-sm">
+          ${[MEAL.b, MEAL.d].map(([a, b, c]) => `<div class="flex justify-between"><span><b>${a}</b> <span class="text-gray-500">${b}</span></span><b>${c}</b></div>`).join('')}
+          <div class="flex justify-between rounded-lg bg-rose-50 text-rose-700 px-2 py-1"><b>★ ${MEAL.sat[0]}</b><b>${MEAL.sat[2]}</b></div>
+          <p class="text-[11px] text-gray-400">일요일 석식은 20:00까지</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="mt-3 rounded-2xl bg-white ring-1 ring-black/5 p-4">
+      <p class="text-[11px] font-black tracking-wider text-blue-600">BUSINESS</p>
+      <p class="font-bold text-gray-900">출장자를 위한 도움</p>
+      <div class="mt-3 grid ${m ? 'grid-cols-2' : 'grid-cols-4'} gap-2">
+        ${BIZ.map(([i, t, s]) => `<div class="rounded-xl bg-blue-50 px-3 py-2"><p class="text-sm font-bold text-gray-900">${i} ${t}</p><p class="text-[11px] text-gray-500">${s}</p></div>`).join('')}
+      </div>
+    </div>
+  </div>${closeBtn}`;
+}
+
+/* ---------- B. 포함 체크리스트 + 요청 버튼 (앱에서 바로 신청) ---------- */
+function B(m) {
+  const req = [
+    ['car1.jpg', '✈️ 공항 픽업 예약', '도착 항공편만 알려 주세요', '무료'],
+    ['food3.jpg', '🍚 식사 신청', '조식 $150 · 석식 $250', '오늘 신청'],
+    ['food0.jpg', '🥩 토요일 특식', '삼겹살·소고기', '$350'],
+    ['house3.jpg', '🛠 장비·업체 연결', '공구·차량·현지 업체', '문의'],
+    ['house2.jpg', '🗣 통역·가이드', '관공서·병원·쇼핑 동행', '문의'],
+    ['food7.jpg', '💱 환전·귀국 선물', '대행해 드려요', '문의'],
+  ];
+  return `
+  <div class="bg-gradient-to-br from-emerald-600 to-teal-600 text-white ${m ? 'px-4 pt-6 pb-10' : 'px-8 pt-8 pb-14'}">
+    <p class="text-xs font-bold opacity-80">SERVICIOS</p>
+    <h2 class="${m ? 'text-2xl' : 'text-3xl'} font-black">필요한 건 여기서 바로 신청하세요</h2>
+    <p class="text-sm opacity-90 mt-1">신청하면 관리자에게 바로 알림이 가요</p>
+  </div>
+  <div class="${m ? 'px-3' : 'px-8'} -mt-6">
+    <div class="rounded-2xl bg-white shadow-sm ring-1 ring-black/5 p-4">
+      <p class="font-bold text-gray-900">✅ 숙박에 포함된 것</p>
+      <div class="mt-2 grid ${m ? 'grid-cols-2' : 'grid-cols-6'} gap-2">
+        ${INCLUDED.map(([i, t]) => `<div class="flex items-center gap-2 rounded-xl bg-gray-50 px-2.5 py-2 text-sm"><span class="text-lg">${i}</span><span class="font-semibold text-gray-800 leading-tight">${t}</span></div>`).join('')}
+      </div>
+    </div>
+    <p class="mt-5 mb-2 font-bold text-gray-900">🙋 신청할 수 있는 서비스</p>
+    <div class="grid ${m ? 'grid-cols-1' : 'grid-cols-3'} gap-3">
+      ${req.map(([img, t, s, p]) => `
+        <div class="rounded-2xl bg-white ring-1 ring-black/5 overflow-hidden flex ${m ? 'h-24' : 'flex-col'}">
+          <img src="${IMG}${img}" class="${m ? 'w-24 h-full' : 'w-full h-28'} object-cover shrink-0" />
+          <div class="flex-1 p-3 flex ${m ? 'items-center' : 'flex-col'} gap-2">
+            <div class="flex-1 min-w-0"><p class="font-bold text-gray-900 text-sm">${t}</p><p class="text-xs text-gray-500 truncate">${s}</p></div>
+            <div class="flex items-center gap-2 ${m ? 'flex-col' : 'justify-between'}">
+              <span class="text-xs font-bold text-emerald-700">${p}</span>
+              <span class="rounded-lg bg-emerald-600 text-white text-xs font-bold px-3 py-1.5 whitespace-nowrap">신청하기</span>
+            </div>
+          </div>
+        </div>`).join('')}
+    </div>
+    <div class="mt-4 rounded-2xl bg-orange-50 ring-1 ring-orange-100 p-4 text-sm flex ${m ? 'flex-col gap-2' : 'items-center justify-between'}">
+      <p class="font-bold text-orange-800">🕒 식당 시간</p>
+      <p class="text-gray-700">조식 06:00–08:00 · 석식 18:00–20:30 <span class="text-gray-400">(일 ~20:00)</span></p>
+    </div>
+    <div class="h-6"></div>
+  </div>${closeBtn}`;
+}
+
+/* ---------- C. 늘봄의 하루 (시간 흐름으로 보여주기) ---------- */
+function C(m) {
+  const steps = [
+    ['06:00', '든든한 한식 조식', '밥·국·반찬 뷔페 $150', 'food3.jpg', 'amber'],
+    ['07:30', '출근 · 공항 이동', '도착하는 날은 공항 픽업 무료', 'car1.jpg', 'sky'],
+    ['낮', '객실 청소 · 세탁', '매일 정리해 드려요 (무료)', 'house4.jpg', 'emerald'],
+    ['낮', '업무 도움', '업체 연결 · 통역 · 환전 대행', 'house3.jpg', 'blue'],
+    ['18:00', '집밥 같은 석식', '18:00–20:30 · $250', 'food6.jpg', 'orange'],
+    ['토요일', '바베큐 파티', '삼겹살·소고기 특식 $350', 'food4.jpg', 'rose'],
+  ];
+  return `
+  <div class="${m ? 'p-4' : 'p-8'}">
+    <p class="pen ${m ? 'text-4xl' : 'text-5xl'} text-emerald-700 leading-none">늘봄의 하루</p>
+    <p class="text-sm text-gray-500 mt-1">아침부터 저녁까지, 출장 생활을 편하게</p>
+    <div class="mt-6 relative ${m ? 'pl-6' : ''}">
+      ${m ? '<div class="absolute left-2 top-2 bottom-2 w-0.5 bg-emerald-200"></div>' : ''}
+      <div class="${m ? 'space-y-4' : 'grid grid-cols-3 gap-5'}">
+        ${steps.map(([time, t, s, img, c]) => `
+          <div class="relative">
+            ${m ? `<span class="absolute -left-[22px] top-3 w-3 h-3 rounded-full bg-${c}-500 ring-4 ring-white"></span>` : ''}
+            <div class="rounded-2xl bg-white ring-1 ring-black/5 overflow-hidden ${m ? 'flex h-24' : ''}">
+              <div class="relative ${m ? 'w-28 shrink-0' : 'h-36'}"><img src="${IMG}${img}" class="absolute inset-0 w-full h-full object-cover"/>
+                <span class="absolute left-2 top-2 rounded-full bg-${c}-500 text-white text-[11px] font-black px-2 py-0.5">${time}</span></div>
+              <div class="p-3"><p class="font-bold text-gray-900">${t}</p><p class="text-xs text-gray-500 mt-0.5">${s}</p></div>
+            </div>
+          </div>`).join('')}
+      </div>
+    </div>
+    <div class="mt-5 rounded-2xl bg-emerald-50 p-4 text-sm text-emerald-900">
+      <b>숙박에 포함</b> · 공항 픽업(도착 시) · 매일 청소·세탁 · Wi-Fi · 바베큐장 · 안전한 단지
+    </div>
+  </div>${closeBtn}`;
+}
+
+/* ---------- D. 요금표형 (호텔 안내판처럼 깔끔하게) ---------- */
+function D(m) {
+  const row = (i, t, s, p, hl) => `<div class="flex items-center gap-3 py-2.5 border-b border-dashed border-stone-200 last:border-0">
+    <span class="text-xl w-7 text-center">${i}</span>
+    <div class="flex-1 min-w-0"><p class="font-semibold text-stone-900">${t}</p>${s ? `<p class="text-xs text-stone-500">${s}</p>` : ''}</div>
+    <span class="font-black ${hl ? 'text-rose-600' : p === '무료' ? 'text-emerald-600' : 'text-stone-800'}">${p}</span></div>`;
+  const box = (title, en, body) => `<div class="rounded-2xl bg-white ring-1 ring-stone-200 p-5">
+    <p class="text-[11px] font-black tracking-[0.2em] text-stone-400">${en}</p><p class="text-lg font-black text-stone-900 mb-1">${title}</p>${body}</div>`;
+  return `
+  <div class="bg-stone-50 min-h-full">
+    <div class="relative ${m ? 'h-40' : 'h-52'}">
+      <img src="${IMG}food5.jpg" class="absolute inset-0 w-full h-full object-cover" />
+      <div class="absolute inset-0 bg-gradient-to-t from-stone-900/80 via-stone-900/30 to-transparent"></div>
+      <div class="absolute ${m ? 'left-4 bottom-4' : 'left-8 bottom-6'} text-white">
+        <p class="text-xs tracking-[0.3em] opacity-80">SERVICES & PRICES</p>
+        <h2 class="${m ? 'text-2xl' : 'text-4xl'} font-black">서비스 · 요금 안내</h2>
+      </div>
+    </div>
+    <div class="${m ? 'p-3 space-y-3' : 'p-6 grid grid-cols-3 gap-4'}">
+      ${box('숙박 포함', 'INCLUDED', INCLUDED.map(([i, t, s]) => row(i, t, s, '무료')).join(''))}
+      ${box('식사', 'RESTAURANT',
+        row('🌅', '조식 뷔페', '매일 06:00–08:00', '$150') +
+        row('🌙', '석식 뷔페', '18:00–20:30 · 일 ~20:00', '$250') +
+        row('🥩', '토요일 특식', '삼겹살 · 소고기', '$350', true) +
+        `<div class="mt-3 grid grid-cols-3 gap-1.5">${['food3', 'food6', 'food0'].map(f => `<img src="${IMG}${f}.jpg" class="h-16 w-full object-cover rounded-lg"/>`).join('')}</div>`)}
+      ${box('비즈니스 지원', 'BUSINESS', BIZ.map(([i, t, s]) => row(i, t, s, '문의')).join('') +
+        `<div class="mt-3 rounded-xl bg-yellow-300 text-stone-900 text-center py-2.5 font-bold text-sm">💬 카카오톡으로 문의하기</div>`)}
+    </div>
+  </div>${closeBtn}`;
+}
+
+const OPTS = {
+  A: ['A 매거진형', '숙소 사진·뉴스 화면처럼 큰 사진 모자이크로 시작해요. 앱 전체 분위기가 통일돼요.', A],
+  B: ['B 바로 신청형', '"포함된 것"은 한눈에 보고, 유료·요청 서비스는 카드마다 [신청하기] 버튼이 있어요. 카톡 대신 앱에서 일이 처리되는 방향이에요.', B],
+  C: ['C 늘봄의 하루', '조식 → 출근·픽업 → 청소 → 석식 → 토요일 바베큐처럼 시간 순서로 보여줘요. 처음 오는 손님이 생활을 그려보기 좋아요.', C],
+  D: ['D 요금표형', '호텔 안내판처럼 포함·식사·비즈니스를 3칸 요금표로 정리해요. 가격 확인이 가장 빨라요.', D],
+};
+let cur = location.hash.slice(1) || 'A';
+function render() {
+  document.getElementById('tabs').innerHTML = Object.entries(OPTS).map(([k, [label]]) =>
+    `<button onclick="location.hash='${k}'" class="px-3.5 py-1.5 rounded-full text-sm font-bold ${k === cur ? 'bg-gray-900 text-white' : 'bg-gray-100 text-gray-600 hover:bg-gray-200'}">${label}</button>`).join('');
+  const [, desc, fn] = OPTS[cur];
+  document.getElementById('desc').textContent = desc;
+  document.getElementById('pc').innerHTML = fn(false);
+  document.getElementById('m').innerHTML = fn(true);
+  document.getElementById('pc').scrollTop = 0; document.getElementById('m').scrollTop = 0;
+}
+addEventListener('hashchange', () => { cur = location.hash.slice(1) || 'A'; render(); });
+render();
+</script>
+</body>
+</html>

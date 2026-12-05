@@ -232,6 +232,7 @@ const modules = [
         category: '예약 및 입실 (Reservas)',
         items: [
             { label: '신규 예약', subLabel: 'Solicitudes', view: 'pendingList', icon: BellIcon, colorClass: 'bg-red-100 text-red-600', badge: 0 },
+            { label: '식사·단체 예약', subLabel: 'Comida / Grupos', view: 'reservationRequests', icon: BellIcon, colorClass: 'bg-orange-100 text-orange-600' },
             { label: '예약 확정', subLabel: 'Confirmadas', view: 'confirmedList', icon: CheckCircleIcon, colorClass: 'bg-green-100 text-green-600' },
             { label: '예약 대기', subLabel: 'Reservas Futuras', view: 'reservedList', icon: CalendarIcon, colorClass: 'bg-indigo-100 text-indigo-600' }
         ]
@@ -272,7 +273,8 @@ export const IntegratedManagement: React.FC<{
     airbnbCount: number;
     carCount: number;
     reservedHouseCount: number;
-}> = ({ setAdminView, onBack, pendingCount, houseCount, occupiedCount, vacantCount, confirmedCount, airbnbCount, carCount, reservedHouseCount }) => {
+    reservationPendingCount?: number;
+}> = ({ setAdminView, onBack, pendingCount, houseCount, occupiedCount, vacantCount, confirmedCount, airbnbCount, carCount, reservedHouseCount, reservationPendingCount = 0 }) => {
 
     return (
         <div className="flex flex-col h-full bg-gray-50">
@@ -297,6 +299,7 @@ export const IntegratedManagement: React.FC<{
                                     let badge = 0;
 
                                     if (item.view === 'pendingList') badge = pendingCount;
+                                    else if (item.view === 'reservationRequests') badge = reservationPendingCount;
                                     else if (item.view === 'confirmedList') displayValue = confirmedCount;
                                     else if (item.view === 'reservedList') displayValue = reservedHouseCount;
 

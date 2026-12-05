@@ -14,6 +14,7 @@ import type { AdminView, PublicView, Notification as NotificationType, Booking a
 import { streetLabelWithEn } from './services/streets';
 import { showToast } from './services/toast';
 import { isCheckedInNow } from './services/checkin';
+import { useReservations } from './services/reservations';
 
 // 관리자 화면은 로그인한 관리자만 쓰므로 필요할 때 따로 불러옴 (손님 첫 화면이 빨리 뜨도록)
 const named = <T extends Record<string, any>, K extends keyof T>(loader: () => Promise<T>, key: K) =>
@@ -35,6 +36,7 @@ const RecycleBin = named(() => import('./components/RecycleBin'), 'RecycleBin');
 const HouseSettings = named(() => import('./components/HouseSettings'), 'HouseSettings');
 const GuestHistory = named(() => import('./components/GuestHistory'), 'GuestHistory');
 const StatsReport = named(() => import('./components/StatsReport'), 'StatsReport');
+const ReservationRequests = named(() => import('./components/ReservationRequests'), 'ReservationRequests');
 
 const AdminLoading = () => (
   <div className="flex items-center justify-center py-24 text-gray-400 text-sm gap-2">
@@ -125,6 +127,9 @@ const App: React.FC = () => {
       onNewBookingCallbackRef.current?.(booking);
     }, [])
   );
+  // 식사 · 단체 예약 신청 (관리자 로그인 때만 불러옴)
+  const reservations = useReservations(data.isAuthenticated);
+  const reservationPendingCount = reservations.filter(r => r.status === 'pending').length;
 
   // Global listener for messages from pop-up windows
   useEffect(() => {
@@ -506,7 +511,10 @@ const App: React.FC = () => {
           airbnbCount={airbnbCount}
           carCount={data.cars.length}
           reservedHouseCount={reservedHouseCount}
+          reservationPendingCount={reservationPendingCount}
       />;
+      case 'reservationRequests':
+        return <ReservationRequests reservations={reservations} onBack={() => setAdminView('integratedManagement')} />;
       case 'management': return <Management
         houses={data.houses}
         cars={data.cars}

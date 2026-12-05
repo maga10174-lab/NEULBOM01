@@ -54,6 +54,23 @@ service cloud.firestore {
         && !exists(/databases/$(database)/documents/booking_status/$(id));
     }
 
+    // 6. 식사 예약 · 단체 예약: 방문자(익명 로그인)는 '새 신청 생성'만 가능. 읽기/수정/삭제는 관리자만 (1번 규칙)
+    match /reservations/{id} {
+      allow create: if request.auth != null
+        && request.resource.data.keys().hasOnly(['kind', 'status', 'createdAt', 'name', 'phone', 'kakaoId', 'people', 'date', 'endDate', 'meal', 'staying', 'groupType', 'company', 'email', 'meals', 'invoice', 'note', 'lang'])
+        && request.resource.data.status == 'pending'
+        && request.resource.data.createdAt == request.time
+        && request.resource.data.kind in ['meal', 'group']
+        && request.resource.data.name is string && request.resource.data.name.size() > 0 && request.resource.data.name.size() <= 60
+        && request.resource.data.phone is string && request.resource.data.phone.size() > 0 && request.resource.data.phone.size() <= 40
+        && request.resource.data.people is int && request.resource.data.people >= 1 && request.resource.data.people <= 300
+        && request.resource.data.date is string && request.resource.data.date.size() == 10
+        && (!('note' in request.resource.data) || (request.resource.data.note is string && request.resource.data.note.size() <= 500))
+        && (!('company' in request.resource.data) || (request.resource.data.company is string && request.resource.data.company.size() <= 80))
+        && (!('email' in request.resource.data) || (request.resource.data.email is string && request.resource.data.email.size() <= 80))
+        && (!('kakaoId' in request.resource.data) || (request.resource.data.kakaoId is string && request.resource.data.kakaoId.size() <= 40));
+    }
+
     // 4. 예약 신청: 방문자(익명 로그인)는 '새 신청 생성'만 가능. 읽기/수정/삭제 불가.
     match /bookings/{id} {
       allow create: if request.auth != null

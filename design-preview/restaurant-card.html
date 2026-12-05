@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>늘봄 식당 카드 시안</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link href="https://fonts.googleapis.com/css2?family=Nanum+Pen+Script&display=swap" rel="stylesheet" />
+<style>
+  body { font-family: 'Pretendard', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif; background: #F3F5F2; }
+  .pen { font-family: 'Nanum Pen Script', cursive; }
+  .card-frame { width: 470px; height: 250px; }
+  .dots { flex: 1; border-bottom: 2px dotted rgba(255,255,255,.35); margin: 0 8px 5px; }
+</style>
+</head>
+<body class="p-8">
+<h1 class="text-2xl font-black text-gray-900">늘봄 식당 (운영시간) 카드 시안</h1>
+<p class="text-sm text-gray-600 mt-1">PC 첫 화면 오른쪽 가운데 카드 실제 크기(약 470×250)예요. 위쪽 시계 카드·아래 뉴스 카드와 함께 보이도록 옆에 놓았어요. 시간은 <b>토요일 오후 3시(석식 전)</b> 기준.</p>
+
+<div id="grid" class="mt-6 grid grid-cols-[repeat(auto-fill,minmax(470px,1fr))] gap-x-10 gap-y-10"></div>
+
+<script>
+const IMG = 'svc/food5.jpg';
+const FOOD = 'svc/food3.jpg';
+const STATUS = '오늘 저녁 토요일 특식 · 18:00부터';
+const reserveBtn = (cls) => `<span class="${cls} inline-flex items-center justify-center rounded-full px-3 py-1 text-[12px] font-bold whitespace-nowrap">식사 예약 ›</span>`;
+
+const OPTIONS = [
+['현재', '지금 사이트 그대로 (주황 배경 + 3칸)', `
+<div class="h-full rounded-3xl bg-orange-50 ring-1 ring-orange-100 p-5 flex flex-col">
+  <div class="flex items-center justify-between gap-2">
+    <p class="font-black text-gray-900 whitespace-nowrap">🍚 늘봄 식당 (운영시간)</p>
+    <div class="flex items-center gap-1.5"><span class="text-[11px] font-bold px-2.5 py-1 rounded-full bg-white text-gray-600 ring-1 ring-orange-100 whitespace-nowrap truncate max-w-[150px]">${STATUS}</span>${reserveBtn('bg-orange-500 text-white !text-[11px] !px-2.5')}</div>
+  </div>
+  <div class="mt-3 flex-1 grid grid-cols-3 gap-2 text-center">
+    <div class="rounded-2xl bg-white flex flex-col items-center justify-center"><p class="text-[11px] text-gray-500">조식</p><p class="font-black">06:00–08:00</p><p class="text-sm font-bold text-orange-600">$150</p></div>
+    <div class="rounded-2xl bg-white flex flex-col items-center justify-center"><p class="text-[11px] text-gray-500">석식</p><p class="font-black">18:00–20:30</p><p class="text-sm font-bold text-orange-600">$250</p></div>
+    <div class="rounded-2xl bg-rose-500 text-white flex flex-col items-center justify-center"><p class="text-[11px] font-bold">★ 토요일 특식</p><p class="font-black">삼겹살·소고기</p><p class="text-sm font-bold">$350</p></div>
+  </div>
+</div>`],
+
+['A 사진형', '왼쪽에 식당 사진, 오른쪽에 시간표. 아래 위치 카드(지도 왼쪽 + 정보 오른쪽)와 같은 짜임이라 홈 화면이 정돈돼 보여요.', `
+<div class="h-full rounded-3xl bg-white ring-1 ring-black/5 shadow-sm overflow-hidden flex">
+  <div class="relative w-[42%] shrink-0">
+    <img src="${IMG}" class="absolute inset-0 w-full h-full object-cover" />
+    <div class="absolute inset-0 bg-gradient-to-t from-black/70 via-black/10 to-transparent"></div>
+    <span class="absolute left-3 top-3 rounded-full bg-white/95 px-2.5 py-1 text-[11px] font-bold text-gray-800">🍚 늘봄 식당</span>
+    <p class="absolute left-3 right-3 bottom-3 text-white text-[12px] font-bold leading-snug">⏰ ${STATUS}</p>
+  </div>
+  <div class="flex-1 p-4 flex flex-col">
+    <p class="text-[11px] font-black tracking-wider text-orange-500">RESTAURANT · 운영시간</p>
+    <div class="mt-2 space-y-1.5 text-[13px]">
+      <div class="flex justify-between rounded-lg bg-slate-50 px-2.5 py-1.5"><span class="text-gray-600">🌅 조식 <b class="text-gray-900">06:00–08:00</b></span><b>$150</b></div>
+      <div class="flex justify-between rounded-lg bg-slate-50 px-2.5 py-1.5"><span class="text-gray-600">🌙 석식 <b class="text-gray-900">18:00–20:30</b></span><b>$250</b></div>
+      <div class="flex justify-between rounded-lg bg-rose-50 text-rose-700 px-2.5 py-1.5"><span>★ 토요일 특식 <b>삼겹살·소고기</b></span><b>$350</b></div>
+    </div>
+    <div class="mt-auto pt-2 flex items-center justify-between">
+      <p class="text-[11px] text-gray-400">일요일 석식 20:00까지</p>
+      ${reserveBtn('bg-orange-500 text-white h-9 !px-4 !rounded-xl')}
+    </div>
+  </div>
+</div>`],
+
+['B 하루 시간 막대', '하얀 카드에 하루 시간 막대(05~22시)를 그려 조식·석식 시간과 "지금" 위치를 한눈에 보여줘요. 뉴스 카드와 같은 톤이에요.', `
+<div class="h-full rounded-3xl bg-white ring-1 ring-black/5 shadow-sm p-5 flex flex-col">
+  <div class="flex items-center justify-between">
+    <p class="font-black text-gray-900">🍚 늘봄 식당 <span class="text-gray-400 font-bold text-sm">운영시간</span></p>
+    ${reserveBtn('bg-orange-500 text-white')}
+  </div>
+  <p class="mt-1 text-[13px] font-bold text-orange-600">⏰ ${STATUS}</p>
+  <div class="mt-4 relative">
+    <div class="h-9 rounded-xl bg-slate-100 relative overflow-hidden">
+      <div class="absolute top-0 bottom-0 bg-amber-300/90 rounded-lg flex items-center justify-center text-[11px] font-black text-amber-900" style="left:5.9%;width:11.8%">조식</div>
+      <div class="absolute top-0 bottom-0 bg-orange-500 rounded-lg flex items-center justify-center text-[11px] font-black text-white" style="left:76.5%;width:14.7%">석식</div>
+    </div>
+    <div class="absolute -top-1.5 -bottom-1.5 w-0.5 bg-gray-900" style="left:58.8%"><span class="absolute -top-5 -translate-x-1/2 rounded bg-gray-900 text-white text-[10px] font-bold px-1.5 whitespace-nowrap">지금</span></div>
+    <div class="mt-1 flex justify-between text-[10px] text-gray-400 tabular-nums"><span>05</span><span>08</span><span>12</span><span>15</span><span>18</span><span>22시</span></div>
+  </div>
+  <div class="mt-auto grid grid-cols-3 gap-2 text-center text-[12px]">
+    <div class="rounded-xl bg-amber-50 py-1.5"><b>조식</b> 06:00–08:00 · <b class="text-orange-600">$150</b></div>
+    <div class="rounded-xl bg-orange-50 py-1.5"><b>석식</b> 18:00–20:30 · <b class="text-orange-600">$250</b></div>
+    <div class="rounded-xl bg-rose-500 text-white py-1.5"><b>★ 토 특식</b> · <b>$350</b></div>
+  </div>
+</div>`],
+
+['C 칠판 메뉴판', '진한 초록 칠판에 메인 제목과 같은 손글씨 글꼴. "봄처럼 따뜻한 쉼" 분위기와 잘 맞고 식당 느낌이 가장 강해요.', `
+<div class="h-full rounded-3xl p-5 flex flex-col text-white shadow-sm" style="background:radial-gradient(120% 120% at 20% 0%,#2f5a44 0%,#1d3a2c 60%,#16301f 100%)">
+  <div class="flex items-center justify-between">
+    <p class="pen text-[34px] leading-none">늘봄 식당 <span class="text-[22px] opacity-75">운영시간</span></p>
+    ${reserveBtn('bg-[#F6E7C8] text-[#1d3a2c]')}
+  </div>
+  <p class="mt-1 text-[12px] text-amber-200 font-bold">● ${STATUS}</p>
+  <div class="mt-3 space-y-2 text-[15px]">
+    <div class="flex items-end"><span class="font-bold">조식</span><span class="text-white/70 text-[13px] ml-2">06:00–08:00</span><span class="dots"></span><b>$150</b></div>
+    <div class="flex items-end"><span class="font-bold">석식</span><span class="text-white/70 text-[13px] ml-2">18:00–20:30</span><span class="dots"></span><b>$250</b></div>
+    <div class="flex items-end text-pink-200"><span class="font-bold">★ 토요일 특식</span><span class="text-pink-200/80 text-[13px] ml-2">삼겹살·소고기</span><span class="dots" style="border-color:rgba(251,207,232,.4)"></span><b>$350</b></div>
+  </div>
+  <p class="mt-auto text-[11px] text-white/50">일요일 석식은 20:00까지 · 월~토 같은 시간</p>
+</div>`],
+
+['D 사진 배경 + 유리 카드', '식당 사진을 카드 전체 배경으로 깔고, 시간표를 반투명 유리판에 올렸어요. 큰 메인 사진과 이어지는 느낌이에요.', `
+<div class="relative h-full rounded-3xl overflow-hidden shadow-sm">
+  <img src="${FOOD}" class="absolute inset-0 w-full h-full object-cover" />
+  <div class="absolute inset-0 bg-gradient-to-r from-black/70 via-black/45 to-black/10"></div>
+  <div class="relative h-full p-5 flex flex-col text-white">
+    <div class="flex items-center justify-between">
+      <p class="font-black text-lg">🍚 늘봄 식당 <span class="text-white/70 text-sm font-bold">운영시간</span></p>
+      ${reserveBtn('bg-white text-gray-900')}
+    </div>
+    <p class="text-[12px] font-bold text-amber-200">⏰ ${STATUS}</p>
+    <div class="mt-auto grid grid-cols-3 gap-2 text-center">
+      <div class="rounded-2xl bg-white/15 backdrop-blur-md ring-1 ring-white/20 py-2"><p class="text-[11px] opacity-80">조식</p><p class="font-black text-[13px]">06:00–08:00</p><p class="text-sm font-bold text-amber-200">$150</p></div>
+      <div class="rounded-2xl bg-white/15 backdrop-blur-md ring-1 ring-white/20 py-2"><p class="text-[11px] opacity-80">석식</p><p class="font-black text-[13px]">18:00–20:30</p><p class="text-sm font-bold text-amber-200">$250</p></div>
+      <div class="rounded-2xl bg-rose-500/90 ring-1 ring-white/20 py-2"><p class="text-[11px] font-bold">★ 토요일 특식</p><p class="font-black text-[13px]">삼겹살·소고기</p><p class="text-sm font-bold">$350</p></div>
+    </div>
+  </div>
+</div>`],
+];
+
+const clock = `<div class="h-[120px] rounded-3xl bg-white ring-1 ring-black/5 p-3 grid grid-cols-2 gap-3 mb-4 opacity-60">
+  <div class="rounded-2xl bg-gradient-to-br from-indigo-900 to-indigo-700"></div><div class="rounded-2xl bg-gradient-to-br from-sky-500 to-blue-400"></div></div>`;
+const news = `<div class="h-[70px] rounded-3xl bg-white ring-1 ring-black/5 mt-4 p-4 opacity-60"><div class="h-3 w-24 bg-gray-200 rounded"></div><div class="h-3 w-64 bg-gray-100 rounded mt-3"></div></div>`;
+
+document.getElementById('grid').innerHTML = OPTIONS.map(([name, desc, html]) => `
+  <section>
+    <p class="text-lg font-black text-gray-900">${name}</p>
+    <p class="text-sm text-gray-600 mb-3 max-w-[470px]">${desc}</p>
+    <div class="w-[470px]">${clock}<div class="card-frame">${html}</div>${news}</div>
+  </section>`).join('');
+</script>
+</body>
+</html>

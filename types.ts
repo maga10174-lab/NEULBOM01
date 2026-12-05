@@ -3,7 +3,7 @@
 // (기본 거리: Arteal, Retamar, Tahal, Ubedas, Ragol, Vera, PRIVADA3, PRIVADA6)
 export type StreetName = string;
 export type PublicView = 'intro' | 'booking';
-export type AdminView = 'home' | 'dashboard' | 'integratedManagement' | 'management' | 'vacantList' | 'occupiedList' | 'gallery' | 'allHousesStatus' | 'confirmedList' | 'carManagement' | 'airbnbList' | 'reservedList' | 'utilities' | 'recommendationManagement' | 'pendingList' | 'invoice' | 'reservationCert' | 'recycleBin' | 'houseSettings' | 'guestHistory' | 'stats' | 'homeContent';
+export type AdminView = 'home' | 'dashboard' | 'integratedManagement' | 'management' | 'vacantList' | 'occupiedList' | 'gallery' | 'allHousesStatus' | 'confirmedList' | 'carManagement' | 'airbnbList' | 'reservedList' | 'utilities' | 'recommendationManagement' | 'pendingList' | 'invoice' | 'reservationCert' | 'recycleBin' | 'houseSettings' | 'guestHistory' | 'stats' | 'homeContent' | 'reservationRequests';
 export type HouseType = 'guesthouse' | 'airbnb';
 
 export interface Guest {

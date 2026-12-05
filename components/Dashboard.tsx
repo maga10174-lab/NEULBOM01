@@ -7,82 +7,19 @@ import { CalendarIcon, BuildingIcon, InfoIcon, CloseIcon, PaperAirplaneIcon, Use
 import { Modal } from './Modal';
 import { NewsPaper } from './NewsHeadlines';
 import { DesktopHome } from './DesktopHome';
-import { PerkChips, ClockRatesCard, TodayMiniCards, useMixedPhotos, useTicker, FadePhoto, FALLBACK_HERO } from './HomeBits';
+import { PerkChips, ClockRatesCard, TodayMiniCards, RestaurantCard, useMixedPhotos, useTicker, FadePhoto, FALLBACK_HERO } from './HomeBits';
 import { ComplexMap } from './ComplexMap';
 import { LocationCard } from './LocationCard';
 import { GalleryView, galleryImages } from './GalleryView';
 import { useLang } from '../services/lang';
 import { MyBookingStatus } from './MyBookingStatus';
+import { ReserveModal } from './ReserveModal';
+import { ServicesView } from './ServicesView';
+import type { ReservationKind } from '../services/reservations';
 import { RecommendationsView } from './RecommendationsView';
 
 const REC_EMOJI: Record<string, string> = { korean: '🍚', food: '🌮', shopping: '🛍', tour: '⛰' };
 import { getMyBookings } from '../services/myBookings';
-
-const CompactServiceCard: React.FC<{
-    className?: string;
-    icon: React.ReactNode;
-    title: string;
-    subtitle: string;
-    items: string[];
-    colorTheme: 'emerald' | 'amber' | 'blue';
-    delay?: string;
-}> = ({ className, icon, title, subtitle, items, colorTheme, delay }) => {
-    const themeStyles = {
-        emerald: {
-            border: 'border-emerald-100',
-            bgIcon: 'bg-emerald-50',
-            textIcon: 'text-emerald-600',
-            textTitle: 'text-emerald-900',
-            textSub: 'text-emerald-600/70',
-            bullet: 'bg-emerald-400'
-        },
-        amber: {
-            border: 'border-amber-100',
-            bgIcon: 'bg-amber-50',
-            textIcon: 'text-amber-600',
-            textTitle: 'text-amber-900',
-            textSub: 'text-amber-600/70',
-            bullet: 'bg-amber-400'
-        },
-        blue: {
-            border: 'border-blue-100',
-            bgIcon: 'bg-blue-50',
-            textIcon: 'text-blue-600',
-            textTitle: 'text-blue-900',
-            textSub: 'text-blue-600/70',
-            bullet: 'bg-blue-400'
-        }
-    };
-
-    const theme = themeStyles[colorTheme];
-
-    return (
-        <div
-            className={`bg-white rounded-2xl shadow-sm border ${theme.border} p-5 flex flex-col animate-fade-in-up-delay hover:shadow-md transition-shadow ${className}`}
-            style={{ animationDelay: delay }}
-        >
-            <div className="flex items-center gap-3 mb-4">
-                <div className={`p-2.5 rounded-xl ${theme.bgIcon} ${theme.textIcon}`}>
-                    <div className="w-6 h-6 child-svg-full">
-                        {React.cloneElement(icon as React.ReactElement<{ className?: string }>, { className: 'w-full h-full' })}
-                    </div>
-                </div>
-                <div>
-                    <h3 className={`font-bold text-lg leading-tight ${theme.textTitle}`}>{title}</h3>
-                    <p className={`text-xs font-medium uppercase tracking-wider ${theme.textSub}`}>{subtitle}</p>
-                </div>
-            </div>
-            <ul className="space-y-2 flex-1">
-                {items.map((item, idx) => (
-                    <li key={idx} className="flex items-start gap-2 text-sm text-gray-600 leading-snug">
-                        <span className={`w-1.5 h-1.5 rounded-full mt-1.5 shrink-0 ${theme.bullet}`} />
-                        <span>{item}</span>
-                    </li>
-                ))}
-            </ul>
-        </div>
-    );
-};
 
 interface IntroductionProps {
     activeModal: string | null;
@@ -111,6 +48,8 @@ export const Introduction: React.FC<IntroductionProps> = ({
     const [kakaoIdCopied, setKakaoIdCopied] = useState(false);
     const { lang, t, bi } = useLang();
     const [isMyBookingOpen, setIsMyBookingOpen] = useState(false);
+    const [reserveKind, setReserveKind] = useState<ReservationKind | null>(null); // 식사 예약 · 단체 예약 창
+    const closeReserve = React.useCallback(() => setReserveKind(null), []);
     const [hasMyBookings, setHasMyBookings] = useState(() => getMyBookings().length > 0);
     useEffect(() => {
         const h = () => setHasMyBookings(getMyBookings().length > 0);
@@ -173,8 +112,13 @@ export const Introduction: React.FC<IntroductionProps> = ({
         const isRecSubPage = activeModal === 'recommendations' && selectedRecCategory !== null;
         const isNewsModalOpen = activeModal === 'headlines';
 
-        if ((isGalleryOpen || isRecSubPage || isNewsModalOpen) && registerBackHandler) {
+        if ((isGalleryOpen || isRecSubPage || isNewsModalOpen || reserveKind) && registerBackHandler) {
             registerBackHandler(() => {
+                // 0. 식사·단체 예약 창
+                if (reserveKind) {
+                    setReserveKind(null);
+                    return true;
+                }
                 // 1. Gallery Lightbox (Deepest)
                 if (selectedMediaIndex !== null) {
                     setSelectedMediaIndex(null);
@@ -209,7 +153,7 @@ export const Introduction: React.FC<IntroductionProps> = ({
         } else if (unregisterBackHandler) {
             unregisterBackHandler();
         }
-    }, [isGalleryOpen, selectedCategory, isLocationOpen, locationFromHome, selectedMediaIndex, activeModal, selectedRecCategory, registerBackHandler, unregisterBackHandler]);
+    }, [isGalleryOpen, selectedCategory, isLocationOpen, locationFromHome, selectedMediaIndex, activeModal, selectedRecCategory, reserveKind, registerBackHandler, unregisterBackHandler]);
 
     const visibleMedia = galleryMedia.filter(m => m.isVisible !== false);
     // 첫 화면 사진: 숙소·식당 사진을 번갈아 6초마다 바꿈 (누를 수 없음)
@@ -474,6 +418,7 @@ export const Introduction: React.FC<IntroductionProps> = ({
                 onOpenLocation={handleOpenLocation}
                 onOpenRecommendations={(c) => { setActiveModal('recommendations'); setSelectedRecCategory(c); }}
                 onOpenMyBooking={() => setIsMyBookingOpen(true)}
+                onReserve={setReserveKind}
                 onBook={onBook}
             />
 
@@ -496,6 +441,16 @@ export const Introduction: React.FC<IntroductionProps> = ({
                     </div>
 
                     <div className="px-4 animate-fade-in-up-delay" style={{ animationDelay: '0.3s' }}>
+                        {/* ②-2 식사 예약 */}
+                        <button onClick={() => setReserveKind('meal')} className="mt-4 w-full relative overflow-hidden rounded-2xl bg-gradient-to-br from-orange-500 to-amber-500 text-white text-left px-4 py-3.5 shadow-md shadow-orange-900/10 active:scale-[0.98] transition-transform flex items-center gap-3">
+                            <span className="absolute right-20 -bottom-4 text-6xl opacity-20 select-none">🍚</span>
+                            <div className="flex-1 min-w-0">
+                                <p className="text-[17px] font-black">🍚 {t1('식사 예약', 'Reservar comida')}</p>
+                                <p className="text-[12px] text-white/90 mt-0.5">{t1('조식 · 석식 · 토요일 특식 미리 예약', 'Desayuno · cena · especial del sábado')}</p>
+                            </div>
+                            <span className="shrink-0 rounded-full bg-white/25 px-3 py-1 text-[12px] font-bold">{t1('예약하기 ›', 'Reservar ›')}</span>
+                        </button>
+
                         {/* ③ 숙소 사진 줄 */}
                         {guestPhotos.length > 1 && (
                             <div className="pt-4">
@@ -520,7 +475,8 @@ export const Introduction: React.FC<IntroductionProps> = ({
                         <div className="mt-3"><LocationCard onOpenMap={handleOpenLocation} onOpenRoutes={() => setActiveModal('directions')} /></div>
 
                         {/* ⑤ 오늘 식당 · 한국 통화 */}
-                        <div className="mt-3"><TodayMiniCards onOpenRestaurant={() => setActiveModal('services')} /></div>
+                        <div className="mt-3 h-52 sm:h-56 grid"><RestaurantCard onOpen={() => setActiveModal('services')} onReserve={() => setReserveKind('meal')} /></div>
+                        <div className="mt-3"><TodayMiniCards hideRestaurant /></div>
 
 
                         <div className="mt-3 grid grid-cols-2 gap-2">
@@ -580,6 +536,7 @@ export const Introduction: React.FC<IntroductionProps> = ({
             </div>
 
             <MyBookingStatus isOpen={isMyBookingOpen} onClose={() => setIsMyBookingOpen(false)} />
+            <ReserveModal kind={reserveKind} onClose={closeReserve} />
 
             {/* Modals remain unchanged ... */}
             <Modal isOpen={activeModal === 'info'} onClose={() => setActiveModal(null)} title="기본 정보 (Información Básica)">
@@ -727,235 +684,7 @@ export const Introduction: React.FC<IntroductionProps> = ({
             <NewsPaper isOpen={activeModal === 'headlines'} onClose={() => setActiveModal(null)} />
 
             <Modal isOpen={activeModal === 'services'} onClose={() => setActiveModal(null)} title="서비스 안내 (Servicios)" size="fullscreen" hideHeader={true}>
-                 <div className={`flex flex-col bg-gray-50 font-sans ${activeModal === 'services' ? 'md:h-full' : ''}`}>
-                    <div className="relative h-28 md:h-36 shrink-0 shadow-sm z-10 bg-gradient-to-r from-green-100 via-emerald-50 to-teal-100 overflow-hidden">
-                         <div
-                            className="absolute inset-0 opacity-10"
-                            style={{
-                                backgroundImage: 'radial-gradient(#22c55e 1.5px, transparent 1.5px)',
-                                backgroundSize: '20px 20px'
-                            }}
-                         ></div>
-                         <div className="relative z-10 h-full flex flex-col items-center justify-center text-center px-4">
-                             <h2 className="text-3xl md:text-4xl font-bold font-pen tracking-wide text-emerald-800 drop-shadow-sm animate-fade-in-up-delay" style={{animationDelay: '0s'}}>
-                                 Premium Services
-                             </h2>
-                             <p className="text-sm text-emerald-700 mt-1 font-medium tracking-wider bg-white/70 backdrop-blur-sm px-4 py-1.5 rounded-full shadow-sm animate-fade-in-up-delay" style={{animationDelay: '0.1s'}}>
-                                 편안한 쉼과 최고의 맛, 합리적인 가격
-                             </p>
-                         </div>
-                    </div>
-                    <div className="hidden md:flex flex-1 flex-col overflow-hidden p-3 gap-3 w-full relative z-0 pb-24">
-                        <div className="flex-1 grid grid-cols-3 gap-4 min-h-0">
-                             <CompactServiceCard
-                                className="h-full"
-                                icon={<HomeModernIcon />}
-                                title="편안한 공간"
-                                subtitle="Relax Space"
-                                items={[
-                                    "안전하고 쾌적한 Almeria 5단지",
-                                    "넓은 공용 공간과 휴식 시설",
-                                    "바베큐 및 삼겹살 파티 지원"
-                                ]}
-                                colorTheme="emerald"
-                                delay="0.1s"
-                             />
-                             <CompactServiceCard
-                                className="h-full"
-                                icon={<SparkleIcon />}
-                                title="무료 혜택"
-                                subtitle="Complimentary"
-                                items={[
-                                    "공항 픽업 서비스 (도착 시)",
-                                    "매일 객실 청소 및 세탁",
-                                    "한식 뷔페 (조식/석식)",
-                                    "주말 특별 바베큐 파티",
-                                    "초고속 인터넷 (Wi-Fi)"
-                                ]}
-                                colorTheme="amber"
-                                delay="0.2s"
-                             />
-                             <CompactServiceCard
-                                className="h-full"
-                                icon={<BuildingIcon />}
-                                title="비즈니스 지원"
-                                subtitle="Business"
-                                items={[
-                                    "출장 관련 현지 업무 지원",
-                                    "장비 렌트 및 업체 연결",
-                                    "환전 및 귀국 선물 대행",
-                                    "통역/가이드 주선 (요청 시)"
-                                ]}
-                                colorTheme="blue"
-                                delay="0.3s"
-                             />
-                        </div>
-                        <div className="shrink-0 w-full grid grid-cols-1 gap-4 animate-fade-in-up-delay" style={{ animationDelay: '0.4s' }}>
-                            <div className="bg-white rounded-2xl shadow-sm border border-orange-100 overflow-hidden flex flex-col h-72 group hover:shadow-md transition-all relative">
-                                 <div className="absolute bottom-0 left-0 p-3 opacity-5">
-                                    <BuildingStorefrontIcon className="w-40 h-40 text-orange-900" />
-                                 </div>
-                                 <div className="bg-orange-500 text-white px-6 py-4 flex items-center justify-between shadow-sm shrink-0 relative overflow-hidden">
-                                     <div className="flex items-center gap-3 relative z-10">
-                                         <div className="p-2 bg-white/20 rounded-lg">
-                                            <BuildingStorefrontIcon className="w-6 h-6 text-white" />
-                                         </div>
-                                         <div>
-                                            <span className="font-bold text-xl tracking-wide block">식당 안내 (Restaurante)</span>
-                                            <span className="text-xs text-orange-100 font-medium">건강하고 맛있는 한식 뷔페</span>
-                                         </div>
-                                     </div>
-                                 </div>
-                                 <div className="p-6 flex-1 grid grid-cols-2 gap-8 text-gray-800 items-center relative z-10">
-                                     <div className="flex flex-col justify-center h-full pl-4 border-r border-orange-100">
-                                         <div className="font-bold text-orange-600 mb-4 flex items-center gap-2 text-lg">
-                                            <ClockIcon className="w-6 h-6"/> 영업시간 (Horario)
-                                         </div>
-                                         <ul className="space-y-3">
-                                            <li className="flex flex-col">
-                                                <span className="font-bold text-gray-700 text-sm">월~토 (Lunes - Sábado)</span>
-                                                <span className="text-lg text-gray-600">06:00-08:00 / 18:00-20:30</span>
-                                            </li>
-                                            <li className="flex flex-col">
-                                                <span className="font-bold text-gray-700 text-sm">일요일 (Domingo)</span>
-                                                <span className="text-lg text-gray-600">06:00-08:00 / 18:00-20:00</span>
-                                            </li>
-                                         </ul>
-                                     </div>
-                                     <div className="flex flex-col justify-center h-full pl-4 group-hover:translate-x-1 transition-transform">
-                                         <div className="font-bold text-orange-600 mb-4 flex items-center gap-2 text-lg">
-                                            <FireIcon className="w-6 h-6"/> 뷔페 가격 (Precios)
-                                         </div>
-                                         <div className="space-y-3">
-                                             <div className="flex items-baseline justify-between border-b border-gray-100 pb-2">
-                                                 <span className="text-gray-600 font-medium">조식/석식</span>
-                                                 <span className="text-2xl font-bold text-gray-800">$150 / $250</span>
-                                             </div>
-                                             <div className="bg-rose-50 p-3 rounded-lg border border-rose-100">
-                                                 <div className="flex justify-between items-center text-rose-700">
-                                                     <span className="font-bold">★ 토요일 특식</span>
-                                                     <span className="font-bold text-2xl">$350</span>
-                                                 </div>
-                                                 <p className="text-xs text-rose-500 mt-1 font-medium">삼겹살/소고기 (Carne Asada)</p>
-                                             </div>
-                                         </div>
-                                     </div>
-                                 </div>
-                            </div>
-                        </div>
-                    </div>
-                    <div className="md:hidden p-3 space-y-4 pb-28">
-                         <div className="space-y-4">
-                             <CompactServiceCard
-                                className="h-64"
-                                icon={<HomeModernIcon />}
-                                title="편안한 공간"
-                                subtitle="Relax Space"
-                                items={[
-                                    "안전하고 쾌적한 Almeria 5단지",
-                                    "넓은 공용 공간과 휴식 시설",
-                                    "바베큐 및 삼겹살 파티 지원"
-                                ]}
-                                colorTheme="emerald"
-                                delay="0.1s"
-                             />
-                             <CompactServiceCard
-                                className="h-64"
-                                icon={<SparkleIcon />}
-                                title="무료 혜택"
-                                subtitle="Complimentary"
-                                items={[
-                                    "공항 픽업 서비스 (도착 시)",
-                                    "매일 객실 청소 및 세탁",
-                                    "한식 뷔페 (조식/석식)",
-                                    "주말 특별 바베큐 파티",
-                                    "초고속 인터넷 (Wi-Fi)"
-                                ]}
-                                colorTheme="amber"
-                                delay="0.2s"
-                             />
-                             <CompactServiceCard
-                                className="h-64"
-                                icon={<BuildingIcon />}
-                                title="비즈니스 지원"
-                                subtitle="Business"
-                                items={[
-                                    "출장 관련 현지 업무 지원",
-                                    "장비 렌트 및 업체 연결",
-                                    "환전 및 귀국 선물 대행",
-                                    "통역/가이드 주선 (요청 시)"
-                                ]}
-                                colorTheme="blue"
-                                delay="0.3s"
-                             />
-                             <div
-                                className="bg-white rounded-2xl shadow-sm border border-orange-100 animate-fade-in-up-delay overflow-hidden"
-                                style={{ animationDelay: '0.35s' }}
-                            >
-                                <div className="bg-orange-500 text-white px-4 py-3 flex items-center gap-3 relative overflow-hidden">
-                                    <div className="absolute inset-0 opacity-10" style={{ backgroundImage: 'radial-gradient(circle, #fff 1px, transparent 1px)', backgroundSize: '8px 8px' }}></div>
-                                    <div className="p-1.5 bg-white/20 rounded-lg relative z-10">
-                                        <BuildingStorefrontIcon className="w-6 h-6" />
-                                    </div>
-                                    <div className="relative z-10">
-                                        <h3 className="font-bold text-lg leading-none">식당 운영 안내</h3>
-                                        <p className="text-[10px] opacity-90 mt-0.5">Horario y Precios del Restaurante</p>
-                                    </div>
-                                </div>
-                                <div className="p-4 text-gray-800 space-y-4 text-sm bg-white">
-                                    <div>
-                                        <div className="flex items-center gap-2 text-orange-700 font-bold mb-1 border-b border-orange-100 pb-1">
-                                            <ClockIcon className="w-4 h-4" />
-                                            영업 시간 (Horario)
-                                        </div>
-                                        <div className="pl-2 space-y-1">
-                                            <div className="flex justify-between">
-                                                <span className="font-semibold text-gray-600">월~토 (Lun-Sab):</span>
-                                                <span>06:00~08:00 / 18:00~20:30</span>
-                                            </div>
-                                            <div className="flex justify-between">
-                                                <span className="font-semibold text-gray-600">일요일 (Domingo):</span>
-                                                <span>06:00~08:00 / 18:00-20:00</span>
-                                            </div>
-                                        </div>
-                                    </div>
-                                    <div>
-                                        <div className="flex items-center gap-2 text-orange-700 font-bold mb-1 border-b border-orange-100 pb-1">
-                                            <FireIcon className="w-4 h-4" />
-                                            뷔페 가격 (Precios Buffet)
-                                        </div>
-                                        <div className="pl-2 space-y-1">
-                                            <div className="flex justify-between items-center">
-                                                <span className="font-semibold text-gray-600">조식 (Desayuno):</span>
-                                                <span className="font-bold text-lg text-orange-800">$150</span>
-                                            </div>
-                                            <div className="flex justify-between items-center">
-                                                <span className="font-semibold text-gray-600">석식 (Cena):</span>
-                                                <span className="font-bold text-lg text-orange-800">$250</span>
-                                            </div>
-                                            <div className="mt-2 bg-rose-50 p-2 rounded border border-rose-100 shadow-sm">
-                                                <div className="flex justify-between items-center text-rose-700">
-                                                    <span className="font-bold">★ 토요일 특식 (Sábado)</span>
-                                                    <span className="font-bold text-xl">$350</span>
-                                                </div>
-                                                <p className="text-xs text-rose-600 mt-0.5 text-right font-medium">삼겹살 또는 소고기 (Carne Asada)</p>
-                                            </div>
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                    <div className="fixed bottom-6 left-0 right-0 flex justify-center z-50 pointer-events-none">
-                        <button
-                            onClick={() => setActiveModal(null)}
-                            className="pointer-events-auto bg-white/90 backdrop-blur-md text-gray-800 shadow-2xl border border-gray-200 rounded-full px-8 py-3 flex items-center gap-2 hover:bg-gray-50 transition-transform active:scale-95"
-                        >
-                            <CloseIcon className="w-6 h-6" />
-                            <span className="font-bold text-lg">닫기 (Cerrar)</span>
-                        </button>
-                    </div>
-                </div>
+                <ServicesView onClose={() => setActiveModal(null)} onReserve={setReserveKind} />
             </Modal>
 
             {isGalleryOpen && (

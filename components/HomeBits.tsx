@@ -72,7 +72,7 @@ const useT = () => {
 const PERKS: [string, string, string][] = [
     ['✈️', '공항 픽업', 'Recogida aeropuerto'],
     ['🍚', '한식 뷔페', 'Buffet coreano'],
-    ['🧺', '매일 청소·세탁', 'Limpieza diaria'],
+    ['🧺', '청소·세탁 주 5일', 'Limpieza 5 días'],
     ['🔥', '주말 바베큐', 'BBQ fin de semana'],
     ['📶', 'Wi-Fi', 'Wi-Fi'],
 ];
@@ -297,34 +297,46 @@ const useNow = (ms = 60000) => {
     return now;
 };
 
-export const RestaurantCard: React.FC<{ onOpen?: () => void }> = ({ onOpen }) => {
+// PC 첫 화면 식당 카드 (사진형): 왼쪽 식당 사진 + 지금 상태, 오른쪽 운영시간·가격 + 식사 예약
+// 아래 위치 카드(지도 왼쪽 + 정보 오른쪽)와 같은 짜임
+export const RestaurantCard: React.FC<{ onOpen?: () => void; onReserve?: () => void }> = ({ onOpen, onReserve }) => {
     const { t } = useT();
     const now = useNow();
     const s = restaurantStatus(now);
     const isSun = mtyNow(now).wd === 'Sun';
+    const row = 'flex items-center justify-between gap-2 rounded-lg px-2 xl:px-2.5 py-1.5 xl:py-2 text-[12px] xl:text-[13px] whitespace-nowrap';
     return (
-        <div className="rounded-3xl bg-orange-50 ring-1 ring-orange-100 p-5 xl:p-6 flex flex-col min-h-0">
-            <div className="flex items-center justify-between gap-2">
-                <button type="button" onClick={onOpen} className="font-black text-gray-900 hover:underline whitespace-nowrap">🍚 {t('오늘의 늘봄 식당', 'Restaurante Neulbom')}</button>
-                <span className={`text-[11px] font-bold px-2.5 py-1 rounded-full whitespace-nowrap truncate ${s.open ? 'bg-primary-600 text-white' : 'bg-white text-gray-600 ring-1 ring-orange-100'}`}>
-                    {s.open ? '● ' : ''}{t(s.ko, s.es)}
-                </span>
-            </div>
-            <div className="mt-3 flex-1 grid grid-cols-3 gap-2 xl:gap-3 text-center min-h-0">
-                <div className="rounded-2xl bg-white flex flex-col items-center justify-center py-2">
-                    <p className="text-[11px] text-gray-500">{t('조식', 'Desayuno')}</p>
-                    <p className="font-black text-gray-900 tabular-nums text-sm xl:text-base">06:00–08:00</p>
-                    <p className="text-sm font-bold text-orange-600">{PRICES.breakfast}</p>
+        <div className="rounded-3xl bg-white ring-1 ring-black/5 shadow-sm overflow-hidden flex min-h-0">
+            <button type="button" onClick={onOpen} className="relative w-[32%] xl:w-[42%] shrink-0 bg-gray-200 text-left" aria-label={t('늘봄 식당 안내', 'Restaurante Neulbom')}>
+                <img src="/services/restaurant.jpg" alt="" loading="lazy" className="absolute inset-0 w-full h-full object-cover" />
+                <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/10 to-transparent" />
+                <span className="absolute left-3 top-3 rounded-full bg-white/95 px-2.5 py-1 text-[11px] font-bold text-gray-800 shadow-sm whitespace-nowrap">🍚 {t('늘봄 식당', 'Restaurante')}</span>
+                <p className="absolute left-3 right-3 bottom-3 text-white text-[12px] xl:text-[13px] font-bold leading-snug">
+                    {s.open ? <span className="inline-block w-2 h-2 rounded-full bg-emerald-400 mr-1.5 align-middle animate-pulse" /> : '⏰ '}{t(s.ko, s.es)}
+                </p>
+            </button>
+            <div className="flex-1 min-w-0 p-3 xl:p-5 flex flex-col">
+                <button type="button" onClick={onOpen} className="text-left text-[11px] font-black tracking-wider text-orange-500 hover:underline">
+                    {t('늘봄 식당 (운영시간)', 'RESTAURANTE · HORARIO')}
+                </button>
+                <div className="mt-2 space-y-1.5 min-h-0">
+                    <div className={`${row} bg-slate-50`}>
+                        <span className="text-gray-600 truncate"><span className="hidden xl:inline">🌅 </span>{t('조식', 'Desayuno')} <b className="text-gray-900 tabular-nums">06:00–08:00</b></span><b>{PRICES.breakfast}</b>
+                    </div>
+                    <div className={`${row} bg-slate-50`}>
+                        <span className="text-gray-600 truncate"><span className="hidden xl:inline">🌙 </span>{t('석식', 'Cena')} <b className="text-gray-900 tabular-nums">18:00–{isSun ? '20:00' : '20:30'}</b></span><b>{PRICES.dinner}</b>
+                    </div>
+                    <div className={`${row} ${s.sat ? 'bg-rose-500 text-white' : 'bg-rose-50 text-rose-700'}`}>
+                        <span className="truncate">★ {t('토요일 특식', 'Sábado')} <b className="hidden xl:inline">{t('삼겹살·소고기', 'carne asada')}</b></span><b>{PRICES.special}</b>
+                    </div>
                 </div>
-                <div className="rounded-2xl bg-white flex flex-col items-center justify-center py-2">
-                    <p className="text-[11px] text-gray-500">{t('석식', 'Cena')}</p>
-                    <p className="font-black text-gray-900 tabular-nums text-sm xl:text-base">18:00–{isSun ? '20:00' : '20:30'}</p>
-                    <p className="text-sm font-bold text-orange-600">{PRICES.dinner}</p>
-                </div>
-                <div className={`rounded-2xl flex flex-col items-center justify-center py-2 ${s.sat ? 'bg-rose-500 text-white' : 'bg-rose-50 text-rose-700'}`}>
-                    <p className="text-[11px] font-bold opacity-90">★ {t('토요일 특식', 'Sábado especial')}</p>
-                    <p className="font-black text-sm xl:text-base">{t('삼겹살·소고기', 'Carne asada')}</p>
-                    <p className="text-sm font-bold">{PRICES.special}</p>
+                <div className="mt-auto pt-2 flex items-center justify-between gap-2">
+                    <p className="text-[11px] text-gray-400 truncate">{t('일요일 석식 20:00까지', 'Domingo: cena hasta 20:00')}</p>
+                    {onReserve && (
+                        <button type="button" onClick={onReserve} className="shrink-0 h-9 px-4 rounded-xl bg-orange-500 hover:bg-orange-600 text-white text-[13px] font-bold whitespace-nowrap">
+                            {t('식사 예약 ›', 'Reservar ›')}
+                        </button>
+                    )}
                 </div>
             </div>
         </div>
@@ -332,19 +344,19 @@ export const RestaurantCard: React.FC<{ onOpen?: () => void }> = ({ onOpen }) =>
 };
 
 // ───────── 오늘 상태 (식당 · 한국 통화 · 다음 휴일) ─────────
-export const TodayMiniCards: React.FC<{ onOpenRestaurant?: () => void }> = ({ onOpenRestaurant }) => {
+export const TodayMiniCards: React.FC<{ onOpenRestaurant?: () => void; hideRestaurant?: boolean }> = ({ onOpenRestaurant, hideRestaurant }) => {
     const { t } = useT();
     const now = useNow();
     const s = restaurantStatus(now);
     const call = koreaCallShort(now);
     const h = nextHoliday();
     return (
-        <div className="grid grid-cols-2 gap-2">
-            <button type="button" onClick={onOpenRestaurant} className="rounded-2xl bg-orange-50 ring-1 ring-orange-100 p-3 text-left min-w-0">
-                <p className="text-[11px] font-bold text-orange-600">🍚 {t('오늘 식당', 'Restaurante')}</p>
+        <div className={`grid gap-2 ${hideRestaurant ? 'grid-cols-1' : 'grid-cols-2'}`}>
+            {!hideRestaurant && <button type="button" onClick={onOpenRestaurant} className="rounded-2xl bg-orange-50 ring-1 ring-orange-100 p-3 text-left min-w-0">
+                <p className="text-[11px] font-bold text-orange-600">🍚 {t('늘봄 식당', 'Restaurante')}</p>
                 <p className={`text-[13px] font-black mt-0.5 leading-snug ${s.open ? 'text-primary-700' : 'text-gray-900'}`}>{s.open ? '● ' : ''}{t(s.ko, s.es)}</p>
                 <p className="text-[11px] text-gray-500 mt-0.5">{t('조식', 'Desayuno')} {PRICES.breakfast} · {t('석식', 'Cena')} {PRICES.dinner}</p>
-            </button>
+            </button>}
             <div className={`rounded-2xl p-3 ring-1 ring-black/5 min-w-0 ${call.tone}`}>
                 <p className="text-[11px] font-bold opacity-80">📞 {t('한국 통화', 'Llamar a Corea')}</p>
                 <p className="text-[13px] font-black mt-0.5 leading-snug text-gray-900">{call.icon} {t(call.ko, call.es)}</p>
