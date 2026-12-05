@@ -764,7 +764,7 @@ const fetchIndex = async ([symbol, ko, es]) => {
   } catch { return null; }
 };
 
-const fetchCoins = async () => {
+const fetchCoinGecko = async () => {
   try {
     const ids = MARKET_COINS.map(c => c[0]).join(',');
     const r = await fetch(`https://api.coingecko.com/api/v3/simple/price?ids=${ids}&vs_currencies=usd,krw&include_24hr_change=true`, {
@@ -776,10 +776,35 @@ const fetchCoins = async () => {
   } catch { return []; }
 };
 
+// CoinGecko 가 Cloudflare 서버 요청을 막을 때: 달러 시세는 Kraken, 원화 시세는 업비트
+const KRAKEN_PAIR = { BTC: 'XXBTZUSD', ETH: 'XETHZUSD', XRP: 'XXRPZUSD' };
+const fetchCoinsFallback = async () => {
+  const get = async (url) => { try { const r = await fetch(url, { headers: { Accept: 'application/json' } }); return r.ok ? await r.json() : null; } catch { return null; } };
+  const [kr, up] = await Promise.all([
+    get('https://api.kraken.com/0/public/Ticker?pair=XBTUSD,ETHUSD,XRPUSD'),
+    get('https://api.upbit.com/v1/ticker?markets=KRW-BTC,KRW-ETH,KRW-XRP'),
+  ]);
+  return MARKET_COINS.map(([id, ko, sym]) => {
+    const k = kr?.result?.[KRAKEN_PAIR[sym]];
+    const u = Array.isArray(up) ? up.find(x => x.market === `KRW-${sym}`) : null;
+    const usd = k ? Number(k.c?.[0]) : null;
+    const open = k ? Number(k.o) : null;
+    const krw = u ? Number(u.trade_price) : null;
+    const change = usd && open ? ((usd - open) / open) * 100 : (u ? Number(u.signed_change_rate) * 100 : null);
+    if (!usd && !krw) return null;
+    return { id, ko, symbol: sym, usd: usd || 0, krw: krw || 0, change };
+  }).filter(Boolean);
+};
+
+const fetchCoins = async () => {
+  const cg = await fetchCoinGecko();
+  return cg.length ? cg : fetchCoinsFallback();
+};
+
 const handleMarkets = async (request, origin, ctx) => {
   if (!isAllowedOrigin(origin)) return json({ ok: false, reason: 'forbidden' }, origin, 403);
   const cache = caches.default;
-  const key = new Request('https://neulbom-markets.internal/v2');
+  const key = new Request('https://neulbom-markets.internal/v3');
   let body = null;
   const hit = await cache.match(key);
   if (hit) body = await hit.text();
