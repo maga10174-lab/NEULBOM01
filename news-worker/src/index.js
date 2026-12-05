@@ -920,18 +920,24 @@ const KRAKEN_KEYS = { BTC: ['XXBTZUSD'], ETH: ['XETHZUSD'], XRP: ['XXRPZUSD'], D
 const fetchCoinsFallback = async () => {
   const get = async (url) => { try { const r = await fetch(url, { headers: { Accept: 'application/json' } }); return r.ok ? await r.json() : null; } catch { return null; } };
   const syms = MARKET_COINS.map(c => c[2]);
-  const [kr, up] = await Promise.all([
+  // Kraken 도 Cloudflare 서버 요청을 막는 일이 있어 Coinbase 환율표(한 번에 모든 코인)도 함께 받음
+  const [kr, up, cb] = await Promise.all([
     get(`https://api.kraken.com/0/public/Ticker?pair=${syms.map(s => KRAKEN_PAIR[s]).join(',')}`),
-    get(`https://api.upbit.com/v1/ticker?markets=${syms.map(s => `KRW-${s}`).join(',')}`),
+    get(`https://api.upbit.com/v1/ticker?markets=${[...syms, 'USDT'].map(s => `KRW-${s}`).join(',')}`),
+    get('https://api.coinbase.com/v2/exchange-rates?currency=USD'),
   ]);
+  const upOf = (sym) => (Array.isArray(up) ? up.find(x => x.market === `KRW-${sym}`) : null);
+  const usdtKrw = Number(upOf('USDT')?.trade_price) || 0; // 업비트 테더 가격 ≈ 원/달러 환율
   return MARKET_COINS.map(([id, ko, sym]) => {
     const keys = [...(KRAKEN_KEYS[sym] || []), KRAKEN_PAIR[sym]];
     const k = keys.map(x => kr?.result?.[x]).find(Boolean);
-    const u = Array.isArray(up) ? up.find(x => x.market === `KRW-${sym}`) : null;
-    const usd = k ? Number(k.c?.[0]) : null;
-    const open = k ? Number(k.o) : null;
+    const u = upOf(sym);
+    const cbRate = Number(cb?.data?.rates?.[sym]);
     const krw = u ? Number(u.trade_price) : null;
-    const change = usd && open ? ((usd - open) / open) * 100 : (u ? Number(u.signed_change_rate) * 100 : null);
+    // 달러 가격: Kraken → Coinbase → 업비트 원화 ÷ 테더 원화
+    const usd = (k && Number(k.c?.[0])) || (cbRate > 0 ? 1 / cbRate : 0) || (krw && usdtKrw ? krw / usdtKrw : 0);
+    const open = k ? Number(k.o) : null;
+    const change = k && open ? ((Number(k.c?.[0]) - open) / open) * 100 : (u ? Number(u.signed_change_rate) * 100 : null);
     if (!usd && !krw) return null;
     return { id, ko, symbol: sym, usd: usd || 0, krw: krw || 0, change };
   }).filter(Boolean);
@@ -945,7 +951,7 @@ const fetchCoins = async () => {
 const handleMarkets = async (request, origin, ctx) => {
   if (!isAllowedOrigin(origin)) return json({ ok: false, reason: 'forbidden' }, origin, 403);
   const cache = caches.default;
-  const key = new Request('https://neulbom-markets.internal/v4');
+  const key = new Request('https://neulbom-markets.internal/v5');
   let body = null;
   const hit = await cache.match(key);
   if (hit) body = await hit.text();
@@ -959,7 +965,9 @@ const handleMarkets = async (request, origin, ctx) => {
     body = JSON.stringify(data);
     if (data.indexes.length || data.coins.length) {
       // 한쪽이라도 비었으면 1분만 보관하고 다시 시도
-      const ttl = data.indexes.length && data.coins.length ? MARKET_TTL : 60;
+      // 코인 달러 가격이 비어도(0) 1분만 보관
+      const coinsOk = data.coins.length && data.coins.every(c => c.usd > 0);
+      const ttl = data.indexes.length && coinsOk ? MARKET_TTL : 60;
       const put = cache.put(key, new Response(body, { headers: { 'Content-Type': 'application/json', 'Cache-Control': `public, max-age=${ttl}` } }));
       if (ctx?.waitUntil) ctx.waitUntil(put); else await put;
     }

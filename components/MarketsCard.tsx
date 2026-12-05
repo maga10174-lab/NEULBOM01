@@ -80,11 +80,11 @@ export const MarketsCard: React.FC<{ size?: 'pc' | 'mobile' }> = ({ size = 'pc' 
     const stockRows = stocks.map(s => miniRow(s.symbol, lang === 'es' ? s.es : s.ko, fmtStock(s), s.change, 'bg-gray-50'));
     const mainCoins = data.coins.slice(0, 3);
     const moreCoins = data.coins.slice(3);
-    const coinRows = moreCoins.map(c => miniRow(c.id, t(c.ko, c.symbol), fmtUsd(c.usd), c.change, 'bg-amber-50/70'));
+    const coinRows = moreCoins.map(c => miniRow(c.id, t(c.ko, c.symbol), c.usd > 0 ? fmtUsd(c.usd) : fmtKrw(c.krw), c.change, 'bg-amber-50/70'));
     const coinTiles = mainCoins.map(c => (
         <div key={c.id} className={`rounded-2xl bg-amber-50 ${pc ? 'px-4 py-3' : 'px-3 py-2.5 w-36 shrink-0'}`}>
             <p className="text-[11px] font-bold text-amber-700 whitespace-nowrap">{t(c.ko, c.symbol)} <span className="text-amber-500">{c.symbol}</span></p>
-            <p className={`${pc ? 'text-xl' : 'text-base'} font-black text-gray-900 tabular-nums leading-tight whitespace-nowrap`}>{fmtUsd(c.usd)}</p>
+            <p className={`${pc ? 'text-xl' : 'text-base'} font-black text-gray-900 tabular-nums leading-tight whitespace-nowrap`}>{c.usd > 0 ? fmtUsd(c.usd) : fmtKrw(c.krw)}</p>
             <p className="text-[11px] text-gray-500 tabular-nums whitespace-nowrap">{fmtKrw(c.krw)} · <Change v={c.change} /></p>
         </div>
     ));
