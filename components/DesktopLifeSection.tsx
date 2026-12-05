@@ -86,6 +86,15 @@ const SpanishCard: React.FC = () => {
 };
 
 // ---------- ② 환율 계산기 ----------
+// 숫자에 1,000 단위 콤마 (소수점 아래는 2자리까지)
+const withCommas = (v: string) => {
+    const clean = v.replace(/[^\d.]/g, '');
+    const [int, ...rest] = clean.split('.');
+    const intPart = int.replace(/^0+(?=\d)/, '').replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+    return rest.length ? `${intPart || '0'}.${rest.join('').slice(0, 2)}` : intPart;
+};
+const fmtCalc = (n: number, digits: number) => n.toLocaleString('en-US', { minimumFractionDigits: 0, maximumFractionDigits: digits });
+
 const CalcCard: React.FC = () => {
     const [rates, setRates] = useState<Rates | null>(() => readCachedRates());
     const [mxn, setMxn] = useState<number | null>(500);
@@ -96,13 +105,14 @@ const CalcCard: React.FC = () => {
     const toVal = (k: 'mxn' | 'krw' | 'usd') => {
         if (edit?.k === k) return edit.v;
         if (mxn === null || !rates) return '';
-        if (k === 'mxn') return String(Math.round(mxn * 100) / 100);
-        if (k === 'krw') return String(Math.round((mxn / rates.mxn) * rates.krw));
-        return ((mxn / rates.mxn)).toFixed(2);
+        if (k === 'mxn') return fmtCalc(mxn, 2);
+        if (k === 'krw') return fmtCalc(Math.round((mxn / rates.mxn) * rates.krw), 0);
+        return (mxn / rates.mxn).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
     };
     const onChange = (k: 'mxn' | 'krw' | 'usd', v: string) => {
-        setEdit({ k, v });
-        const n = parseFloat(v.replace(/,/g, ''));
+        const shown = withCommas(v);
+        setEdit({ k, v: shown });
+        const n = parseFloat(shown.replace(/,/g, ''));
         if (!rates || !isFinite(n)) { setMxn(null); return; }
         setMxn(k === 'mxn' ? n : k === 'krw' ? (n / rates.krw) * rates.mxn : n * rates.mxn);
     };
@@ -110,7 +120,7 @@ const CalcCard: React.FC = () => {
         <label className="flex items-center gap-3 rounded-2xl bg-gray-50 focus-within:ring-2 focus-within:ring-primary-300 px-4 py-3">
             <span className="w-24 shrink-0 font-bold text-gray-500 whitespace-nowrap">{label}</span>
             <input
-                type="number" inputMode="decimal" min="0"
+                type="text" inputMode="decimal"
                 value={toVal(k)}
                 onChange={e => onChange(k, e.target.value)}
                 onBlur={() => setEdit(null)}
