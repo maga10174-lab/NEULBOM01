@@ -2,6 +2,7 @@ import React, { useMemo, useState } from 'react';
 import type { House, StayRecord } from '../types';
 import { ArrowLeftIcon, ArrowDownTrayIcon } from './icons';
 import { streetLabel } from '../services/streets';
+import { isCheckedInNow } from '../services/checkin';
 
 // 고객 방문 내역 (Historial de huéspedes)
 // - 연간 표(엑셀형): 고객 × 1~12월, 칸 = 그 달 숙박일수, 오른쪽에 방문 횟수·총 숙박
@@ -111,7 +112,7 @@ export const GuestHistory: React.FC<{
             checkOut: isDate(g.checkOutDate) ? g.checkOutDate.slice(0, 10) : today,
             house: `${streetLabel(house.street)} ${house.number}`,
             people: Number(g.numberOfGuests) || 1,
-            status: g.isCheckedIn ? '입실 중' : '예약',
+            status: isCheckedInNow(g) ? '입실 중' : '예약',
         })));
 
         // 회사명이 빈 기록은 같은 이름의 다른 기록에서 채움 (2026-11-30 이전 이력엔 회사명이 없음)

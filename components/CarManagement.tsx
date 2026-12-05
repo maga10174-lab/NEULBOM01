@@ -5,6 +5,7 @@ import { Modal } from './Modal';
 import { PencilIcon, TrashIcon, ArrowLeftIcon, CarIcon, CameraIcon, PhotoIcon, ArrowUpTrayIcon, UserIcon, HomeModernIcon } from './icons';
 import { streetLabel } from '../services/streets';
 import { showToast } from '../services/toast';
+import { isCheckedInNow } from '../services/checkin';
 
 interface CarManagementProps {
     cars: Car[];
@@ -105,7 +106,7 @@ const CarFormModal: React.FC<{
     // List of active guests
     const guestOptions = useMemo(() => {
         return houses.flatMap(h => h.guests
-            .filter(g => g.isCheckedIn)
+            .filter(g => isCheckedInNow(g))
             .map(g => ({
                 ...g,
                 houseStreet: streetLabel(h.street),
@@ -367,7 +368,7 @@ export const CarManagement: React.FC<CarManagementProps> = ({ cars, houses, addC
         if (car.status !== 'rented' || !car.currentGuest) return null;
         
         // Find guest by name (Case sensitive match for now, could be improved)
-        const foundHouse = houses.find(h => h.guests.some(g => g.guestName === car.currentGuest && g.isCheckedIn));
+        const foundHouse = houses.find(h => h.guests.some(g => g.guestName === car.currentGuest && isCheckedInNow(g)));
         
         if (foundHouse) {
             return `${streetLabel(foundHouse.street)} ${foundHouse.number}`;

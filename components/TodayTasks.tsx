@@ -4,6 +4,7 @@ import { streetLabel } from '../services/streets';
 import { BellIcon, ChartIcon, LoginIcon, LogoutIcon, CalendarIcon } from './icons';
 import { sendTestNotification } from '../services/bookingNotify';
 import { showToast } from '../services/toast';
+import { isCheckedInNow } from '../services/checkin';
 
 // 관리자 첫 화면 맨 위: 오늘 할 일 한눈에 보기
 // - 확인 안 한 예약 신청 / 오늘 입실 / 입실 처리 안 된 지난 입실 / 오늘 퇴실 / 내일 입실
@@ -29,10 +30,10 @@ export const TodayTasks: React.FC<{
         houses.forEach(h => h.guests.forEach(g => {
             const row: Row = {
                 houseId: h.id, guestId: g.id, name: g.guestName || '(이름 없음)', people: Number(g.numberOfGuests) || 1,
-                house: `${streetLabel(h.street)} ${h.number}`, checkedIn: !!g.isCheckedIn, flight: g.flightNumber,
+                house: `${streetLabel(h.street)} ${h.number}`, checkedIn: !!isCheckedInNow(g), flight: g.flightNumber,
             };
             if (g.checkInDate === today) arrivals.push(row);
-            else if (g.checkInDate && g.checkInDate < today && !g.isCheckedIn && (!g.checkOutDate || g.checkOutDate > today)) late.push(row);
+            else if (g.checkInDate && g.checkInDate < today && !isCheckedInNow(g) && (!g.checkOutDate || g.checkOutDate > today)) late.push(row);
             if (g.checkOutDate === today) departures.push(row);
             if (g.checkInDate === tomorrow) tomorrowArr.push(row);
         }));

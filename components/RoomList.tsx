@@ -4,6 +4,7 @@ import { ArrowLeftIcon, UserIcon, TrashIcon, PencilIcon, HomeModernIcon, CheckCi
 import { Modal } from './Modal';
 import { streetLabel, compareHousesByType, getStreetList } from '../services/streets';
 import { showToast } from '../services/toast';
+import { isCheckedInNow, isEarlyCheckedIn } from '../services/checkin';
 
 // Placeholder components
 const HeaderClock: React.FC = () => {
@@ -123,7 +124,7 @@ const HouseCard: React.FC<{
     onMove?: (house: House, guest: Guest) => void;
 }> = ({ house, onEdit, onCheckIn, onMove }) => {
     const isOccupied = house.guests.length > 0;
-    const hasCheckedIn = house.guests.some(g => g.isCheckedIn);
+    const hasCheckedIn = house.guests.some(g => isCheckedInNow(g));
     const isAirbnb = house.houseType === 'airbnb';
 
     const totalPeople = house.guests.reduce((sum, g) => sum + (Number(g.numberOfGuests) || 1), 0);
@@ -190,7 +191,7 @@ const HouseCard: React.FC<{
             {isOccupied ? (
                 <div className="space-y-1.5 mt-auto">
                     {sortedGuests.slice(0, 3).map((guest, i) => {
-                        const isPending = !guest.isCheckedIn;
+                        const isPending = !isCheckedInNow(guest);
                         return (
                             <div key={i} className={`p-1.5 rounded border ${isPending ? 'bg-amber-100 border-amber-300' : 'bg-white/60 border-gray-100'}`}>
                                 {isPending ? (
@@ -689,7 +690,7 @@ export const ManageHouseModal: React.FC<{
                                                 <div className="flex items-center gap-2">
                                                     <span className="font-bold text-gray-800">{guest.guestName}</span>
                                                     <span className="text-xs text-gray-500">({guest.guestCompany || '소속없음'})</span>
-                                                    {!guest.isCheckedIn && <span className="bg-amber-100 text-amber-800 text-[10px] px-1.5 py-0.5 rounded font-bold">입실 예정</span>}
+                                                    {!isCheckedInNow(guest) && <span className="bg-amber-100 text-amber-800 text-[10px] px-1.5 py-0.5 rounded font-bold">입실 예정</span>}
                                                     <span className="text-[10px] font-bold text-gray-600 bg-gray-100 px-1.5 py-0.5 rounded">{guest.numberOfGuests || 1}명</span>
                                                     {guest.partyId && <span className="text-[10px] font-bold text-rose-700 bg-rose-50 border border-rose-200 px-1.5 py-0.5 rounded">일행</span>}
                                                 </div>
@@ -716,6 +717,15 @@ export const ManageHouseModal: React.FC<{
                                         </div>
 
                                         <div className="flex flex-wrap gap-2 mt-3 pt-3 border-t border-gray-100">
+                                            {isEarlyCheckedIn(guest) && (
+                                                <span className="flex items-center gap-1 bg-gray-50 text-gray-600 px-2 py-1 rounded border border-gray-200 text-[11px]">
+                                                    입실 확인됨 · {guest.checkInDate.slice(5).replace('-', '/')}부터 입실 중으로 표시
+                                                    <button
+                                                        onClick={() => onSave(house.id, { guests: house.guests.map(g => g.id === guest.id ? { ...g, isCheckedIn: false } : g) })}
+                                                        className="ml-1 font-bold text-rose-600 hover:underline"
+                                                    >취소</button>
+                                                </span>
+                                            )}
                                             {!guest.isCheckedIn && (
                                                 <button
                                                     onClick={() => checkInGuest(house.id, guest.id)}

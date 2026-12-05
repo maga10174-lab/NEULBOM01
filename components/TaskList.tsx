@@ -11,6 +11,7 @@ import InvoiceGenerator from './InvoiceGenerator';
 import { streetLabel, compareHousesByType } from '../services/streets';
 import { showToast } from '../services/toast';
 import { TodayTasks } from './TodayTasks';
+import { isCheckedInNow } from '../services/checkin';
 
 const ModuleCard: React.FC<{
     icon: React.FC<{ className?: string }>;
@@ -391,7 +392,7 @@ const SHEET_CHECKOUT_BG = '#FDE3DC';
 type SheetBarStay = { key: string; guests: Guest[]; people: number; pending: boolean; start: string; end: string; lane: number };
 // 현황표에 보일 손님: 입실 날짜가 지난 미입실 예약, 이미 출국한 손님은 제외
 const isGuestShownOnSheet = (g: Guest, today: string) => {
-    if (!g.isCheckedIn && g.checkInDate < today) return false;
+    if (!isCheckedInNow(g) && g.checkInDate < today) return false;
     if (g.checkOutDate && g.checkOutDate < today) return false;
     return true;
 };
@@ -583,10 +584,10 @@ export const OccupancySheetModal: React.FC<{
             const groups = new Map<string, SheetBarStay>();
             house.guests.filter(g => isGuestShownOnSheet(g, today)).forEach(g => {
                 const end = g.checkOutDate || '';
-                const k = `${g.checkInDate}|${end}|${g.isCheckedIn ? 1 : 0}`;
+                const k = `${g.checkInDate}|${end}|${isCheckedInNow(g) ? 1 : 0}`;
                 const cur = groups.get(k);
                 if (cur) { cur.guests.push(g); cur.people += Number(g.numberOfGuests); }
-                else groups.set(k, { key: k, guests: [g], people: Number(g.numberOfGuests), pending: !g.isCheckedIn, start: g.checkInDate, end, lane: 0 });
+                else groups.set(k, { key: k, guests: [g], people: Number(g.numberOfGuests), pending: !isCheckedInNow(g), start: g.checkInDate, end, lane: 0 });
             });
             const stays = [...groups.values()].sort((a, b) => a.start.localeCompare(b.start));
             const laneEnds: string[] = [];
@@ -1002,8 +1003,8 @@ export const OccupancySheetModal: React.FC<{
                                             {(() => {
                                                 const todayStr = dates[0].dateStr;
                                                 const activeGuests = house.guests.filter(guest => {
-                                                    const isResident = guest.isCheckedIn && (!guest.checkOutDate || guest.checkOutDate > todayStr);
-                                                    const isArriving = !guest.isCheckedIn && guest.checkInDate === todayStr;
+                                                    const isResident = isCheckedInNow(guest) && (!guest.checkOutDate || guest.checkOutDate > todayStr);
+                                                    const isArriving = !isCheckedInNow(guest) && guest.checkInDate === todayStr;
                                                     return isResident || isArriving;
                                                 });
 
@@ -1300,7 +1301,7 @@ export const Admin: React.FC<{
 
     // 입실 중인 게스트하우스 (에어비앤비 제외)
     const occupiedGuesthouses = useMemo(
-        () => houses.filter(h => h.houseType !== 'airbnb' && h.guests.some(g => g.isCheckedIn)),
+        () => houses.filter(h => h.houseType !== 'airbnb' && h.guests.some(g => isCheckedInNow(g))),
         [houses]
     );
 
@@ -1407,7 +1408,7 @@ export const Admin: React.FC<{
             h.guests.forEach(g => {
                 const guests = Number(g.numberOfGuests) || 1;
                 // Currently checked in
-                if (g.isCheckedIn) {
+                if (isCheckedInNow(g)) {
                     totalOccupants += guests;
                 }
                 // Scheduled Check-in Today
@@ -1643,9 +1644,9 @@ export const Admin: React.FC<{
                   <p className="font-bold text-gray-800">{streetLabel(house.street)} {house.number}호</p>
                   <ul className="pl-4 mt-1 space-y-1 text-gray-600">
                     {house.guests.map((guest) => (
-                      <li key={guest.id} className={!guest.isCheckedIn ? 'text-amber-600' : ''}>
+                      <li key={guest.id} className={!isCheckedInNow(guest) ? 'text-amber-600' : ''}>
                         - {guest.guestName || guest.guestCompany || '정보 없음'} ({guest.numberOfGuests}명)
-                        {!guest.isCheckedIn && <span className="text-[10px] bg-amber-100 text-amber-700 px-1 rounded ml-1 font-bold">대기</span>}
+                        {!isCheckedInNow(guest) && <span className="text-[10px] bg-amber-100 text-amber-700 px-1 rounded ml-1 font-bold">대기</span>}
                       </li>
                     ))}
                   </ul>

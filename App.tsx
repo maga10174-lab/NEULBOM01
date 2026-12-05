@@ -13,6 +13,7 @@ import { useLang } from './services/lang';
 import type { AdminView, PublicView, Notification as NotificationType, Booking as BookingType, House, Guest } from './types';
 import { streetLabelWithEn } from './services/streets';
 import { showToast } from './services/toast';
+import { isCheckedInNow } from './services/checkin';
 
 // 관리자 화면은 로그인한 관리자만 쓰므로 필요할 때 따로 불러옴 (손님 첫 화면이 빨리 뜨도록)
 const named = <T extends Record<string, any>, K extends keyof T>(loader: () => Promise<T>, key: K) =>
@@ -446,12 +447,12 @@ const App: React.FC = () => {
 
   const renderAdminView = () => {
     const isOccupied = (house: House) => {
-        return house.guests.some(g => g.isCheckedIn);
+        return house.guests.some(g => isCheckedInNow(g));
     };
 
     const hasFutureReservation = (house: House) => {
         // Updated Logic: Count as "Reserved" if there is ANY guest not checked in.
-        return house.guests.some(g => !g.isCheckedIn);
+        return house.guests.some(g => !isCheckedInNow(g));
     };
 
     const pendingCount = data.bookings.filter(b => b.status === 'pending').length;
@@ -462,7 +463,7 @@ const App: React.FC = () => {
 
     // Updated Logic for count
     const reservedHouseCount = data.houses.filter(h =>
-        h.guests.some(g => !g.isCheckedIn)
+        h.guests.some(g => !isCheckedInNow(g))
     ).length;
 
     switch (adminView) {
