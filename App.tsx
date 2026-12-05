@@ -170,7 +170,7 @@ const App: React.FC = () => {
 
   // Dynamic Title Update based on View State
   useEffect(() => {
-      let title = "늘봄 게스트하우스 | 몬테레이 한인 민박";
+      let title = "늘봄 게스트하우스 | 멕시코 몬테레이 한인 민박 · 한식 조식 · 공항 픽업";
       if (data.isAuthenticated) {
           title = `관리자 모드 - ${adminView === 'home' ? '홈' : '대시보드'} | 늘봄`;
       } else {
