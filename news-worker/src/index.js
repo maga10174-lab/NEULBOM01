@@ -70,6 +70,8 @@ const CACHE_SECONDS = 30 * 60; // 30분
 const ALLOWED_ORIGINS = [
   'https://gen-lang-client-0912692873.web.app',
   'https://gen-lang-client-0912692873.firebaseapp.com',
+  'https://neulbom-monterrey.com',
+  'https://www.neulbom-monterrey.com',
 ];
 const isAllowedOrigin = (origin) =>
   ALLOWED_ORIGINS.includes(origin) || /^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(origin || '');

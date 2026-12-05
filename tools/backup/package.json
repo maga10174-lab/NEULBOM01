@@ -1,0 +1,8 @@
+{
+  "name": "neulbom-backup",
+  "private": true,
+  "type": "module",
+  "description": "늘봄 Firestore 데이터와 사진 파일을 매주 컴퓨터로 백업",
+  "scripts": { "backup": "node backup.mjs" },
+  "dependencies": { "firebase-admin": "13.10.0" }
+}
