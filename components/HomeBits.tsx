@@ -160,6 +160,22 @@ export const ClockRatesCard: React.FC<{ size?: 'pc' | 'mobile' }> = ({ size = 'p
             >
                 <SkyArt phase={phase} cloudy={cloudy} />
                 <p className="relative min-w-0 text-[10px] sm:text-[11px] font-black tracking-[0.12em] text-white/90 whitespace-nowrap">{label}</p>
+                {!pc ? (
+                    // 휴대폰: 칸이 좁아 시간 → 날씨 → 날짜를 한 줄씩 아래로
+                    <div className="relative mt-3 min-w-0">
+                        <p className="text-[30px] font-black tabular-nums tracking-tight leading-none drop-shadow-sm">{fmtTime(now, tz)}</p>
+                        {w && (
+                            <div className="mt-2 flex items-center gap-1.5 min-w-0" title={w.weather}>
+                                <span className="shrink-0 flex items-center gap-1 rounded-lg bg-white/20 backdrop-blur-sm ring-1 ring-white/25 px-1.5 py-0.5">
+                                    {weatherIcon(w.weather, 'w-4 h-4', true, phase === 'night')}
+                                    <span className="text-[13px] font-black tabular-nums leading-none">{w.temp}°</span>
+                                </span>
+                                <span className="text-[11px] font-bold text-white/90 truncate">{w.weather}</span>
+                            </div>
+                        )}
+                        <p className="mt-1.5 text-[10.5px] font-medium text-white/80 truncate">{fmtDate(now, tz)} · {t(sky.ko, sky.es)}</p>
+                    </div>
+                ) : (
                 <div className="relative">
                     <div className="flex items-end justify-between gap-2">
                         <p className={`${pc ? 'text-4xl xl:text-[44px]' : 'text-[28px]'} font-black tabular-nums tracking-tight leading-none drop-shadow-sm`}>{fmtTime(now, tz)}</p>
@@ -172,6 +188,7 @@ export const ClockRatesCard: React.FC<{ size?: 'pc' | 'mobile' }> = ({ size = 'p
                     </div>
                     <p className="mt-1 text-[11px] font-medium text-white/85 whitespace-nowrap truncate">{fmtDate(now, tz)} · {t(sky.ko, sky.es)}{w ? ` · ${w.weather}` : ''}</p>
                 </div>
+                )}
             </a>
         );
     };
