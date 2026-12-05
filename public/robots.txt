@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://gen-lang-client-0912692873.web.app/sitemap.xml
+Sitemap: https://neulbom-monterrey.com/sitemap.xml
