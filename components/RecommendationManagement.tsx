@@ -4,6 +4,7 @@ import type { RecommendationItem, RecommendationCategory, RecommendationCategory
 import { Modal } from './Modal';
 import { PencilIcon, TrashIcon, ArrowLeftIcon, CameraIcon, PhotoIcon, ArrowUpTrayIcon, LinkIcon, AdjustmentsHorizontalIcon, HomeModernIcon, FireIcon, BuildingStorefrontIcon } from './icons';
 import { showToast } from '../services/toast';
+import { REC_SITUATIONS, defaultSituationsFor } from './RecommendationsView';
 
 interface RecommendationManagementProps {
     recommendations: RecommendationItem[];
@@ -47,6 +48,11 @@ const RecommendationFormModal: React.FC<{
         mapUrl: string;
         imagePosition: string;
         imageUrlStr: string;
+        driveMin: string;
+        priceLevel: string;
+        tip: string;
+        phone: string;
+        situations: string[];
     }>({
         category: 'food',
         name: '',
@@ -55,6 +61,7 @@ const RecommendationFormModal: React.FC<{
         mapUrl: '',
         imagePosition: 'object-center',
         imageUrlStr: '',
+        driveMin: '', priceLevel: '', tip: '', phone: '', situations: [],
     });
     
     const [imageSource, setImageSource] = useState<'file' | 'url'>('file');
@@ -74,6 +81,11 @@ const RecommendationFormModal: React.FC<{
                     mapUrl: itemToEdit.mapUrl,
                     imagePosition: itemToEdit.imagePosition || 'object-center',
                     imageUrlStr: itemToEdit.imageUrl || '',
+                    driveMin: itemToEdit.driveMin ? String(itemToEdit.driveMin) : '',
+                    priceLevel: itemToEdit.priceLevel || '',
+                    tip: itemToEdit.tip || '',
+                    phone: itemToEdit.phone || '',
+                    situations: itemToEdit.situations ?? defaultSituationsFor(itemToEdit.name),
                 });
                 setImagePreview(itemToEdit.imageUrl);
                 setImageSource('url'); // Default to URL view for editing if exists
@@ -86,6 +98,7 @@ const RecommendationFormModal: React.FC<{
                     mapUrl: '',
                     imagePosition: 'object-center',
                     imageUrlStr: '',
+                    driveMin: '', priceLevel: '', tip: '', phone: '', situations: [],
                 });
                 setImagePreview(null);
                 setImageSource('file');
@@ -127,6 +140,11 @@ const RecommendationFormModal: React.FC<{
                 tags: tagsArray,
                 mapUrl: formData.mapUrl,
                 imagePosition: formData.imagePosition as any,
+                driveMin: Number(formData.driveMin) > 0 ? Math.round(Number(formData.driveMin)) : null,
+                priceLevel: formData.priceLevel,
+                tip: formData.tip.trim(),
+                phone: formData.phone.trim(),
+                situations: formData.situations,
             }, 
             imageSource === 'file' && imageFile ? imageFile : undefined,
             imageSource === 'url' ? formData.imageUrlStr : undefined
@@ -224,6 +242,49 @@ const RecommendationFormModal: React.FC<{
                 <div>
                     <label className="block text-sm font-medium text-gray-700 mb-1">구글맵 링크 (Enlace Mapa)</label>
                     <input type="text" name="mapUrl" value={formData.mapUrl} onChange={handleChange} className="block w-full rounded-md border-gray-300 shadow-sm focus:border-primary-500 focus:ring-primary-500 p-2 text-sm" required />
+                </div>
+
+
+                <div className="rounded-xl bg-emerald-50/60 ring-1 ring-emerald-100 p-4 space-y-3">
+                    <p className="text-sm font-bold text-emerald-900">손님 화면에 보이는 추가 정보 (선택)</p>
+                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                        <div>
+                            <label className="block text-xs font-medium text-gray-600 mb-1">늘봄에서 차로 (분)</label>
+                            <input type="number" min={1} max={300} name="driveMin" value={formData.driveMin} onChange={handleChange} placeholder="예: 15" className="block w-full rounded-md border-gray-300 shadow-sm p-2 text-sm" />
+                        </div>
+                        <div>
+                            <label className="block text-xs font-medium text-gray-600 mb-1">가격대</label>
+                            <select name="priceLevel" value={formData.priceLevel} onChange={handleChange} className="block w-full rounded-md border-gray-300 shadow-sm p-2 text-sm">
+                                <option value="">표시 안 함</option>
+                                <option value="무료">무료</option>
+                                <option value="$">$ (저렴)</option>
+                                <option value="$$">$$ (보통)</option>
+                                <option value="$$$">$$$ (조금 비쌈)</option>
+                                <option value="$$$$">$$$$ (고급)</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label className="block text-xs font-medium text-gray-600 mb-1">전화번호</label>
+                            <input type="tel" name="phone" value={formData.phone} onChange={handleChange} placeholder="+52 81 ..." className="block w-full rounded-md border-gray-300 shadow-sm p-2 text-sm" />
+                        </div>
+                    </div>
+                    <div>
+                        <label className="block text-xs font-medium text-gray-600 mb-1">💬 사장님 한마디</label>
+                        <input type="text" name="tip" maxLength={60} value={formData.tip} onChange={handleChange} placeholder="예: 짬뽕 국물이 한국 맛 그대로예요" className="block w-full rounded-md border-gray-300 shadow-sm p-2 text-sm" />
+                    </div>
+                    <div>
+                        <label className="block text-xs font-medium text-gray-600 mb-1">상황별 추천 줄에 넣기</label>
+                        <div className="flex flex-wrap gap-2">
+                            {REC_SITUATIONS.map(st => {
+                                const on = formData.situations.includes(st.key);
+                                return (
+                                    <button type="button" key={st.key}
+                                        onClick={() => setFormData(prev => ({ ...prev, situations: on ? prev.situations.filter(k => k !== st.key) : [...prev.situations, st.key] }))}
+                                        className={`px-2.5 py-1 rounded-full text-xs font-bold ring-1 ${on ? 'bg-emerald-600 text-white ring-emerald-600' : 'bg-white text-gray-600 ring-gray-200'}`}>{st.ko}</button>
+                                );
+                            })}
+                        </div>
+                    </div>
                 </div>
 
                 <div className="flex justify-end gap-3 pt-4 border-t mt-4">

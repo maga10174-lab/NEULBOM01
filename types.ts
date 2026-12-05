@@ -160,6 +160,12 @@ export interface RecommendationItem {
     imagePath?: string; // For storage cleanup
     mapUrl: string;
     imagePosition?: 'object-center' | 'object-top' | 'object-bottom' | 'object-left' | 'object-right';
+    // 추천 화면 개편 (2026-12) — 모두 선택 입력
+    driveMin?: number | null;   // 늘봄에서 차로 몇 분
+    priceLevel?: string;        // '$' ~ '$$$$' 또는 '무료'
+    tip?: string;               // 사장님 한마디
+    situations?: string[];      // 상황별 묶음 키 (REC_SITUATIONS)
+    phone?: string;             // 전화번호
 }
 
 export interface RecommendationCategoryConfig {

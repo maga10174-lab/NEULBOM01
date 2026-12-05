@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta name="referrer" content="no-referrer" />
+<title>추천 페이지 디자인 시안</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&family=Noto+Serif+KR:wght@500;700;900&family=Nanum+Pen+Script&display=swap" rel="stylesheet">
+<style>
+  body { font-family: 'Noto Sans KR', sans-serif; }
+  .serif { font-family: 'Noto Serif KR', serif; }
+  .pen { font-family: 'Nanum Pen Script', cursive; }
+  .no-scrollbar::-webkit-scrollbar { display: none; } .no-scrollbar { scrollbar-width: none; }
+  .frame-pc { width: 1280px; height: 800px; }
+  .frame-m { width: 390px; height: 800px; }
+  .clamp2 { display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; }
+</style>
+</head>
+<body class="bg-stone-200 min-h-screen">
+
+<!-- 위쪽 시안 고르기 -->
+<header class="sticky top-0 z-50 bg-white/95 backdrop-blur border-b">
+  <div class="max-w-[1320px] mx-auto px-5 py-3 flex items-center gap-4 flex-wrap">
+    <p class="font-black text-gray-900">🌿 추천 페이지 디자인 시안</p>
+    <div id="optTabs" class="flex gap-1.5"></div>
+    <div class="ml-auto flex gap-1 bg-gray-100 rounded-full p-1">
+      <button data-dev="pc" class="dev px-4 py-1.5 rounded-full text-sm font-bold">PC</button>
+      <button data-dev="m" class="dev px-4 py-1.5 rounded-full text-sm font-bold">휴대폰</button>
+    </div>
+  </div>
+  <p id="optDesc" class="max-w-[1320px] mx-auto px-5 pb-3 text-sm text-gray-600"></p>
+</header>
+
+<main class="py-8 flex justify-center">
+  <div id="frame" class="bg-white rounded-[28px] shadow-2xl overflow-hidden ring-8 ring-gray-900/90 relative"></div>
+</main>
+<p class="text-center text-xs text-gray-500 pb-10">사진·이름·설명은 지금 앱에 등록된 실제 자료입니다. ‘차로 몇 분’, ‘가격대’, ‘사장님 한마디’ 같은 값은 <b>예시</b>이며, 고르시면 관리자 화면에서 입력할 칸을 만들어 드립니다.</p>
+
+<script>
+const CATS = [
+  { id:'korean', ko:'한인 식당·마트', es:'Coreano', emoji:'🍚', color:'#B4532A', img:'https://ak-d.tripcdn.com/images/1mi3h224x8ucyvvu6BF94_W_640_0_R5_Q80.jpg?proc=source/trip' },
+  { id:'food', ko:'현지 맛집', es:'Restaurantes', emoji:'🌮', color:'#C2410C', img:'https://dynamic-media-cdn.tripadvisor.com/media/photo-o/29/a6/23/9a/de-norte-a-sur-iven-a.jpg' },
+  { id:'shopping', ko:'쇼핑·여가', es:'Compras', emoji:'🛍', color:'#7C3AED', img:'https://dynamic-media-cdn.tripadvisor.com/media/photo-o/11/05/b6/ed/at-the-entrance.jpg?w=500&h=500&s=1' },
+  { id:'tour', ko:'관광 명소', es:'Turismo', emoji:'⛰', color:'#0F766E', img:'https://dynamic-media-cdn.tripadvisor.com/media/photo-o/2b/c2/ae/34/caption.jpg?w=1200&h=-1&s=1' },
+];
+const FS = 'https://firebasestorage.googleapis.com/v0/b/gen-lang-client-0912692873.firebasestorage.app/o/recommendations%2F';
+const U = id => `https://images.unsplash.com/photo-${id}?q=80&w=800&auto=format&fit=crop`;
+const R = {
+ korean: [
+  ["갈비스 (Galbi's)", FS+"1795940541425-unnamed00.webp?alt=media&token=b20f6bc3-a332-4b71-9f4a-7bd3b9c823e7","깔끔한 인테리어와 퀄리티 높은 고기를 제공하는 프리미엄 한식 바베큐 레스토랑입니다.",12,'$$$'],
+  ["중국성 (Jung Guk Seong)","https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRGeZdpdmqfbDZ-5ra9UR94Uv6mUmeYu-46-rdOOIXrz6j0-plJqI5hRx7_JIJxIDs28pU&usqp=CAU","아포다카에 위치한 한국식 중화요리 전문점. 짜장면, 짬뽕, 탕수육 세트 메뉴가 인기입니다.",8,'$$'],
+  ["꼬꼬리꼬 (Kkokko Rico)",U("1569058242253-92a9c755a0ec"),"바삭하고 다양한 맛의 한국식 치킨 전문점입니다. 양념치킨과 간장치킨이 인기입니다. (배달 가능)",10,'$$'],
+  ["오마트 (O Mart)","https://mblogthumb-phinf.pstatic.net/MjAxOTEyMDFfMjMz/MDAxNTc1MTM4NjY1OTU1.ToRuXMohAGM1G8dgXdDs5HN1L-XmLr5hc2iqbNiuuKAg.kb76VZU5GEY00gmg5n7POmGsqocntDgIPvQ2RTdHKnUg.JPEG.canadastudy7/1575138663051.jpg?type=w800","다양한 한국 식료품과 생필품을 구매할 수 있는 대형 한인 마트입니다.",9,'$$'],
+  ["M-MART",FS+"1795940404079-unnamed%20(1).jpg?alt=media&token=d84d9b4c-3990-4ca2-a612-4f7127df6ba5","다양한 한국 식재료와 신선한 정육, 반찬류를 판매하는 한인 마트입니다.",7,'$$'],
+  ["골목식당 (Golmok Sikdang)",U("1553163147-622ab57be1c7"),"다양한 찌개류와 덮밥 등 가정식 백반을 즐길 수 있는 편안한 분위기의 한식당입니다.",11,'$$'],
+  ["이자카야 한 (Izakaya Han)",U("1579871494447-9811cf80d66c"),"다양한 안주와 주류를 즐길 수 있는 퓨전 이자카야. 퇴근 후 술 한잔하기 좋은 분위기입니다.",14,'$$$'],
+  ["민속촌 (Minsokchon)","https://pdbig.com/files/attach/images/2021/09/18/ed6d9d0aa9bb816739a3ce30e1c56fce.jpg","몬테레이 대표 한식당. 삼겹살, 갈비 등 숯불구이와 다양한 한식 메뉴를 즐길 수 있습니다.",18,'$$$'],
+  ["명가 (Myungga)",U("1580651315530-69c8e0026377"),"정갈한 반찬과 깊은 맛의 찌개류가 일품인 한식 맛집. 가족 식사 장소로 추천합니다.",16,'$$'],
+  ["킴스마트",FS+"1796195623777-unnamed%20(3).jpg?alt=media&token=d9472c04-aa1f-41c5-92bd-a351a62a5264","주차 공간도 많고 진열된 상품도 다양 합니다.",9,'$$'],
+  ["우리 식당",FS+"1796195312841-unnamed%20(2).jpg?alt=media&token=4e983a11-9790-4984-a3e7-efc253344d76","중식 전문 한식도 많이 있어요,",8,'$$'],
+ ],
+ food: [
+  ["Gallo 71",U("1504674900247-0877df9cc836"),"산 페드로 지역의 핫플레이스. 훌륭한 타코와 스테이크, 활기찬 분위기를 자랑합니다.",35,'$$$'],
+  ["La Nacional",FS+"1795940587884-unnamed001.webp?alt=media&token=5fd238ed-e4da-4e61-9afe-0463e81f2db1","고급스러운 분위기에서 최상급 립아이 스테이크와 멕시코 전통 요리를 즐길 수 있습니다.",33,'$$$$'],
+  ["Sonora Grill Prime",FS+"1795940446912-sonoragrill-md-btn2.webp?alt=media&token=1c6e2554-1e61-47df-829a-a809fefe5fc9","세련된 분위기의 스테이크 하우스. DJ 음악과 함께 트렌디한 식사를 즐길 수 있습니다.",30,'$$$$'],
+  ["El Gran Pastor",U("1544025162-d76694265947"),"몬테레이 전통 요리인 '카브리토(새끼 염소 구이)'를 맛볼 수 있는 가장 유명한 식당입니다.",25,'$$'],
+  ["Tacos Orinoco",U("1551504734-5ee1c4a1479b"),"북부 스타일의 치차론 타코가 유명한 힙한 타코 가게. 늦은 시간까지 운영합니다.",28,'$'],
+  ["Los Arcos",U("1534080564583-6be75777b70a"),"신선한 해산물 요리로 유명한 멕시코 대표 레스토랑 체인. 새우 요리와 타코가 일품입니다.",22,'$$$'],
+  ["Prime Steak Club",U("1544148103-0773bf10d330"),"테라스 뷰가 멋진 현대적인 스테이크 하우스. 최상급 고기와 세련된 분위기로 인기 있는 곳입니다.",34,'$$$$'],
+  ["Mochomos Monterrey","https://costeno.com/wp-content/uploads/2022/10/A4B0242-1653x823.jpg","소노라 스타일의 고급 요리와 칵테일. 새우 부뉴엘로가 시그니처 메뉴입니다.",32,'$$$$'],
+  ["El Rey del Cabrito",U("1560781290-7dc94c0f8f4f"),"몬테레이의 상징적인 카브리토 맛집. 현지 분위기를 제대로 느낄 수 있는 곳입니다.",27,'$$$'],
+  ["La Casa Grande","https://dynamic-media-cdn.tripadvisor.com/media/photo-o/19/67/cd/c7/20190920-195033-largejpg.jpg?w=900&h=500&s=1","전통적인 멕시코 분위기와 역사를 느낄 수 있는 박물관 같은 레스토랑. 정통 멕시코 요리를 맛보세요.",26,'$$$'],
+ ],
+ shopping: [
+  ["Paseo La Fe",FS+"1795940511459-MISR2017_Book_Ch5_Spotlight-3_Paseo-La-Fe_IMG_3968A-1024x576.jpg?alt=media&token=eb8e7bad-128c-4b5b-8df1-94ada5a3a20a","게스트하우스에서 가장 가까운 대형 쇼핑몰. 다양한 브랜드와 식당가, 영화관이 있어 편리합니다.",10,'$$'],
+  ["Topgolf Monterrey",U("1535131749006-b7f58c99034b"),"골프와 파티를 동시에 즐길 수 있는 스포츠 엔터테인먼트 공간. 친구, 동료와 함께하기 좋습니다.",24,'$$$'],
+  ["Punto Valle","https://images.prismic.io/puntovalle/29b1ae33-989c-43a9-bd36-ed3da0b15376_Principal-de-home-%282400-x-1200-pi%CC%81xeles%29.jpg?auto=compress,format&rect=57,0,2286,1200&w=2400&h=1260","산 페드로 지역의 현대적인 럭셔리 쇼핑 센터. 고급 브랜드와 세련된 레스토랑이 즐비합니다.",33,'$$$$'],
+  ["Citadel (Plaza Citadel)",U("1567958451986-2de427a4a0be"),"아포다카 지역의 접근성 좋은 쇼핑몰. 대형 마트와 다양한 편의시설이 갖춰져 있습니다.",8,'$$'],
+  ["Pueblo Serena","https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcR_8Esezfk5OGAR-DmZNocxqbqbvlFg9acTkQ&s","아름다운 조경과 스페인풍 건축이 어우러진 야외 쇼핑몰. 산책하며 쇼핑하기 좋습니다.",38,'$$$'],
+  ["Vivento Casino (Apodaca)","https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQGg4ZqJ_zdAjFrVOx53OEJ5NoPY3QNcFCz5Q&s","아포다카에 위치한 카지노. 화려한 분위기 속에서 다양한 게임과 주말 공연을 즐길수 있습니다.",9,'$$'],
+  ["Fashion Drive",U("1483985988355-763728e1935b"),"몬테레이 최고의 쇼핑 & 엔터테인먼트 복합 시설. 트렌디한 브랜드와 맛집이 모여있습니다.",34,'$$$'],
+  ["Galerías Monterrey",U("1534349762230-e0cadf78f5da"),"오랜 전통을 자랑하는 몬테레이의 대표적인 대형 쇼핑몰. 가족 단위 방문객에게 인기입니다.",28,'$$'],
+ ],
+ tour: [
+  ["Bioparque Estrella",FS+"1795940257986-unnamed02.webp?alt=media&token=8cc37bb6-a5a8-4992-b41e-1db42125eeaf","사파리 투어를 즐길 수 있는 동물원 테마파크. 가족 단위 여행객에게 강력 추천합니다.",75,'$$'],
+  ["Chipinque","https://dynamic-media-cdn.tripadvisor.com/media/photo-o/2b/c2/ae/34/caption.jpg?w=1200&h=-1&s=1","몬테레이 시내를 한눈에 내려다볼 수 있는 생태 공원. 야생동물을 만날 수도 있습니다.",45,'$'],
+  ["Grutas de García","https://as1.ftcdn.net/jpg/02/84/70/16/1000_F_284701625_BfGGqiv8m0xkcF2T2d0M02A9wxiHVMsW.jpg","케이블카를 타고 올라가는 신비로운 석회암 동굴. 웅장한 종유석과 석순을 감상하세요.",55,'$$'],
+  ["Macroplaza","https://upload.wikimedia.org/wikipedia/commons/thumb/0/03/Macroplaza_de_Monterrey_y_alrededores_-_6.jpg/640px-Macroplaza_de_Monterrey_y_alrededores_-_6.jpg","중남미 최대 규모의 광장. 정부 청사, 성당, 박물관 등이 모여 있는 몬테레이의 중심입니다.",25,'무료'],
+  ["Cola de Caballo","https://media.tacdn.com/media/attractions-splice-spp-674x446/06/8d/52/09.jpg","말 꼬리 모양을 닮은 웅장한 폭포. 자연 속에서 힐링할 수 있는 최고의 명소입니다.",70,'$'],
+  ["Paseo Santa Lucía",FS+"1795940135152-unnamed92.webp?alt=media&token=21a7e951-0c62-4a70-8256-f577541e14b0","푼디도라 공원까지 이어지는 아름다운 인공 수로. 보트를 타며 야경을 즐기기 좋습니다.",22,'$'],
+  ["Museo de Historia Mexicana",U("1554907984-15263bfd63bd"),"멕시코의 역사를 한눈에 볼 수 있는 박물관. 현대적인 건축물과 다양한 전시가 인상적입니다.",25,'$'],
+  ["Parque Fundidora","https://traveler.marriott.com/es/wp-content/uploads/sites/2/2018/10/GI-183543030-Parque_Fundidora.jpg","과거 제철소를 개조한 몬테레이 최대 규모의 공원. 산책, 자전거, 박물관 등 볼거리가 가득합니다.",20,'무료'],
+  ["Hot Springs",FS+"1795940085510-unnamed.jpg?alt=media&token=64e15cf2-be8b-4f58-86a6-3411922593d1","유황 온천, 레스토랑, 야외 수영장, 숙박 등이 가능한 몬테레이 유일의 유황온천입니다.",50,'$$'],
+  ["Mirador del Obispado (국기 전망대)","https://www.shutterstock.com/shutterstock/videos/1079313560/thumb/12.jpg?ip=x480","초대형 멕시코 국기가 있는 전망대입니다. 몬테레이 전경을 감상할 수 있습니다.",30,'무료'],
+ ],
+};
+const items = c => R[c].map(([name,img,desc,min,price],i)=>({name,img,desc,min,price,cat:c,i}));
+const ALL = CATS.flatMap(c => items(c.id));
+const TIP = ['고기 질이 좋아서 손님들 반응이 제일 좋아요','짬뽕 국물이 한국 맛 그대로예요','출장 오신 분들 회식 장소로 많이 가세요','라면·김치 떨어지면 여기로!','주말 저녁엔 예약하고 가세요'];
+const tip = it => TIP[(it.i + it.name.length) % TIP.length];
+const esc = s => s.replace(/&/g,'&amp;').replace(/</g,'&lt;');
+const img = (src, cls='') => `<img src="${src}" referrerpolicy="no-referrer" loading="lazy" class="${cls}" onerror="this.style.background='#e7e5e4';this.removeAttribute('src')">`;
+
+let dev = 'pc', opt = 'A', catSel = 'korean', sel = 0;
+
+/* ───────── A. 매거진 가이드북 ───────── */
+function A() {
+  const pc = dev === 'pc';
+  const cat = CATS.find(c=>c.id===catSel); const list = items(catSel); const hero = list[0];
+  const tabs = CATS.map(c=>`<button onclick="setCat('${c.id}')" class="pb-2 border-b-2 ${c.id===catSel?'border-gray-900 text-gray-900':'border-transparent text-gray-400'} font-bold whitespace-nowrap">${c.emoji} ${c.ko}</button>`).join('');
+  const rows = list.slice(1).map((it,k)=>`
+    <article class="${pc?'flex gap-6 items-center':'flex gap-3'} ${pc&&k%2?'flex-row-reverse':''} py-5 border-b border-stone-200">
+      <div class="${pc?'w-[46%] h-56':'w-28 h-28'} shrink-0 rounded-2xl overflow-hidden bg-stone-200">${img(it.img,'w-full h-full object-cover')}</div>
+      <div class="flex-1 min-w-0">
+        <p class="text-[11px] tracking-[0.25em] font-bold" style="color:${cat.color}">No. ${String(k+2).padStart(2,'0')}</p>
+        <h3 class="serif ${pc?'text-3xl':'text-lg'} font-black text-gray-900 leading-tight mt-1">${esc(it.name)}</h3>
+        <p class="${pc?'text-[15px] mt-3':'text-xs mt-1 clamp2'} text-stone-600 leading-relaxed">${esc(it.desc)}</p>
+        <p class="${pc?'mt-4':'mt-2'} text-xs font-bold text-stone-500">🚗 차로 ${it.min}분 · ${it.price} · <span class="underline" style="color:${cat.color}">지도 보기</span></p>
+      </div>
+    </article>`).join('');
+  return `<div class="h-full overflow-y-auto no-scrollbar bg-[#FAF7F2]">
+    <div class="sticky top-0 z-10 bg-[#FAF7F2]/95 backdrop-blur ${pc?'px-14 pt-8':'px-5 pt-5'}">
+      <div class="flex items-end justify-between">
+        <div><p class="pen ${pc?'text-3xl':'text-2xl'} text-stone-500 leading-none">늘봄이 직접 다녀온</p><h1 class="serif ${pc?'text-5xl':'text-3xl'} font-black text-gray-900">몬테레이 가이드</h1></div>
+        <span class="text-2xl text-stone-400">✕</span>
+      </div>
+      <nav class="mt-5 flex gap-6 overflow-x-auto no-scrollbar text-sm">${tabs}</nav>
+    </div>
+    <div class="${pc?'px-14':'px-5'} pb-16">
+      <section class="relative mt-5 ${pc?'h-[420px]':'h-64'} rounded-3xl overflow-hidden">
+        ${img(hero.img,'absolute inset-0 w-full h-full object-cover')}
+        <div class="absolute inset-0 bg-gradient-to-t from-black/80 via-black/10 to-transparent"></div>
+        <div class="absolute ${pc?'left-10 bottom-10 right-1/3':'left-5 bottom-5 right-5'} text-white">
+          <span class="text-[11px] font-black tracking-[0.25em] bg-white text-gray-900 px-2.5 py-1 rounded-full">EDITOR'S PICK</span>
+          <h2 class="serif ${pc?'text-5xl':'text-3xl'} font-black mt-3">${esc(hero.name)}</h2>
+          <p class="${pc?'text-base mt-3':'text-xs mt-2 clamp2'} text-white/85">${esc(hero.desc)}</p>
+          <p class="pen ${pc?'text-2xl mt-3':'text-xl mt-1'} text-amber-200">“${tip(hero)}” — 늘봄 사장님</p>
+        </div>
+      </section>
+      ${rows}
+    </div></div>`;
+}
+
+/* ───────── B. 지도 + 목록 ───────── */
+function B() {
+  const pc = dev === 'pc';
+  const list = items(catSel); const cur = list[Math.min(sel, list.length-1)];
+  const chips = CATS.map(c=>`<button onclick="setCat('${c.id}')" class="px-3.5 py-1.5 rounded-full text-sm font-bold whitespace-nowrap ${c.id===catSel?'bg-gray-900 text-white':'bg-white text-gray-700 ring-1 ring-gray-200'}">${c.emoji} ${c.ko} <span class="opacity-60">${R[c.id].length}</span></button>`).join('');
+  // 지도 위 핀 (위치는 예시 배치)
+  const pins = list.map((it,k)=>{ const a=(k*137.5)*Math.PI/180, r=14+ (it.min%30); const x=50+Math.cos(a)*r*0.9, y=48+Math.sin(a)*r*0.75;
+    return `<button onclick="setSel(${k})" style="left:${x}%;top:${y}%" class="absolute -translate-x-1/2 -translate-y-full ${k===sel?'z-20 scale-110':'z-10'}">
+      <span class="block px-2 py-1 rounded-full text-[11px] font-black shadow-md whitespace-nowrap ${k===sel?'bg-gray-900 text-white':'bg-white text-gray-800'}">${pc?esc(it.name.split(' (')[0]):k+1}</span></button>`; }).join('');
+  const map = `<div class="relative w-full h-full bg-[#E8EEE6] overflow-hidden">
+      <iframe src="https://www.google.com/maps?q=Monterrey,NL&z=11&output=embed" class="absolute inset-0 w-full h-full border-0 opacity-90" loading="lazy"></iframe>
+      <div class="absolute inset-0">${pins}
+        <div style="left:63%;top:30%" class="absolute -translate-x-1/2 -translate-y-1/2 z-30"><span class="flex items-center gap-1 px-2.5 py-1.5 rounded-full bg-emerald-600 text-white text-xs font-black shadow-lg ring-4 ring-emerald-600/25">🏡 늘봄</span></div>
+      </div></div>`;
+  const row = (it,k) => `<button onclick="setSel(${k})" class="w-full text-left flex gap-3 p-3 rounded-2xl ${k===sel?'bg-emerald-50 ring-2 ring-emerald-500':'hover:bg-gray-50'}">
+      <div class="w-20 h-20 rounded-xl overflow-hidden bg-gray-100 shrink-0">${img(it.img,'w-full h-full object-cover')}</div>
+      <div class="min-w-0 flex-1"><p class="font-black text-gray-900 truncate">${k+1}. ${esc(it.name)}</p>
+        <p class="text-xs text-gray-500 clamp2 mt-0.5">${esc(it.desc)}</p>
+        <p class="text-[11px] font-bold text-emerald-700 mt-1">늘봄에서 차로 ${it.min}분 · ${it.price}</p></div></button>`;
+  if (pc) return `<div class="h-full flex flex-col bg-white">
+      <div class="px-6 py-4 border-b flex items-center gap-4"><h1 class="text-xl font-black">📍 늘봄 주변 추천</h1><div class="flex gap-2">${chips}</div><span class="ml-auto text-xl text-gray-400">✕</span></div>
+      <div class="flex-1 min-h-0 flex">
+        <aside class="w-[400px] shrink-0 overflow-y-auto no-scrollbar p-3 space-y-1 border-r">${list.map(row).join('')}</aside>
+        <div class="flex-1 relative">${map}
+          <div class="absolute left-5 bottom-5 w-[360px] bg-white rounded-2xl shadow-2xl overflow-hidden z-40">
+            <div class="h-36">${img(cur.img,'w-full h-full object-cover')}</div>
+            <div class="p-4"><p class="font-black text-lg">${esc(cur.name)}</p><p class="text-sm text-gray-600 mt-1">${esc(cur.desc)}</p>
+              <div class="mt-3 grid grid-cols-2 gap-2"><span class="text-center py-2 rounded-xl bg-gray-900 text-white text-sm font-bold">🚗 길찾기 (${cur.min}분)</span><span class="text-center py-2 rounded-xl bg-gray-100 text-sm font-bold">📞 전화</span></div></div>
+          </div></div></div></div>`;
+  return `<div class="h-full flex flex-col bg-white relative">
+      <div class="absolute top-0 inset-x-0 z-40 p-3 space-y-2"><div class="flex items-center gap-2 bg-white rounded-full shadow-lg px-4 py-2.5"><span class="font-black">📍 늘봄 주변 추천</span><span class="ml-auto text-gray-400">✕</span></div><div class="flex gap-2 overflow-x-auto no-scrollbar">${chips}</div></div>
+      <div class="h-[46%] shrink-0">${map}</div>
+      <div class="flex-1 min-h-0 -mt-5 relative z-30 bg-white rounded-t-3xl shadow-[0_-8px_24px_rgba(0,0,0,.08)] flex flex-col">
+        <div class="mx-auto mt-2 w-10 h-1.5 rounded-full bg-gray-300"></div>
+        <div class="flex-1 overflow-y-auto no-scrollbar p-2">${list.map(row).join('')}</div></div></div>`;
+}
+
+/* ───────── C. 한 화면 탭 + 정보 카드 (네이버 플레이스형) ───────── */
+let cFilter = '전체';
+function C() {
+  const pc = dev === 'pc';
+  const cat = CATS.find(c=>c.id===catSel); const list = items(catSel);
+  const filters = ['전체','가까운 순','한국어 OK','가족 추천','늦게까지'];
+  const tabs = CATS.map(c=>`<button onclick="setCat('${c.id}')" class="flex-1 ${pc?'py-3':'py-2.5'} text-center font-bold text-sm border-b-2 ${c.id===catSel?'border-emerald-600 text-emerald-700':'border-transparent text-gray-500'}">${c.emoji} ${c.ko}</button>`).join('');
+  const card = it => `<div class="bg-white rounded-2xl ${pc?'p-4 flex gap-4':'p-3 flex gap-3'} ring-1 ring-gray-100 shadow-sm">
+      <div class="${pc?'w-40 h-40':'w-24 h-24'} shrink-0 rounded-xl overflow-hidden bg-gray-100 relative">${img(it.img,'w-full h-full object-cover')}
+        <span class="absolute top-1.5 left-1.5 text-[10px] font-black bg-white/95 rounded-md px-1.5 py-0.5">${it.price}</span></div>
+      <div class="min-w-0 flex-1 flex flex-col">
+        <div class="flex items-start justify-between gap-2"><p class="font-black ${pc?'text-lg':'text-[15px]'} text-gray-900 leading-tight">${esc(it.name)}</p><span class="text-lg text-gray-300">♡</span></div>
+        <p class="text-[11px] text-gray-500 mt-0.5">${cat.ko} · 🚗 ${it.min}분 · <span class="text-emerald-600 font-bold">영업 중</span></p>
+        <p class="${pc?'text-sm':'text-xs'} text-gray-600 mt-1.5 clamp2">${esc(it.desc)}</p>
+        <p class="mt-1.5 text-xs bg-amber-50 text-amber-800 rounded-lg px-2 py-1 w-fit max-w-full truncate">💬 ${tip(it)}</p>
+        <div class="mt-auto pt-2 flex gap-1.5">
+          <span class="flex-1 text-center py-1.5 rounded-lg bg-emerald-600 text-white text-xs font-bold">길찾기</span>
+          <span class="flex-1 text-center py-1.5 rounded-lg bg-gray-100 text-gray-700 text-xs font-bold">전화</span>
+          <span class="flex-1 text-center py-1.5 rounded-lg bg-gray-100 text-gray-700 text-xs font-bold">공유</span></div>
+      </div></div>`;
+  return `<div class="h-full flex flex-col bg-gray-50">
+      <div class="bg-white ${pc?'px-8 pt-5':'px-4 pt-4'}">
+        <div class="flex items-center justify-between"><div><h1 class="${pc?'text-2xl':'text-xl'} font-black">주변 추천</h1><p class="text-xs text-gray-500">늘봄 손님들이 실제로 많이 가는 곳 ${ALL.length}곳</p></div><span class="text-xl text-gray-400">✕</span></div>
+        <div class="mt-3 flex items-center gap-2 bg-gray-100 rounded-xl px-3 py-2.5 text-sm text-gray-400">🔍 식당·마트·관광지 이름으로 찾기</div>
+        <div class="mt-2 flex">${tabs}</div></div>
+      <div class="${pc?'px-8':'px-4'} py-3 flex gap-2 overflow-x-auto no-scrollbar">${filters.map(f=>`<button onclick="cFilter='${f}';render()" class="px-3 py-1.5 rounded-full text-xs font-bold whitespace-nowrap ${cFilter===f?'bg-gray-900 text-white':'bg-white ring-1 ring-gray-200 text-gray-600'}">${f}</button>`).join('')}</div>
+      <div class="flex-1 overflow-y-auto no-scrollbar ${pc?'px-8 pb-8 grid grid-cols-2 gap-4 content-start':'px-4 pb-8 space-y-3'}">${(cFilter==='가까운 순'?[...list].sort((a,b)=>a.min-b.min):list).map(card).join('')}</div></div>`;
+}
+
+/* ───────── D. 상황별 큐레이션 (넷플릭스형 가로 줄) ───────── */
+function D() {
+  const pc = dev === 'pc';
+  const pick = names => names.map(n => ALL.find(x=>x.name.startsWith(n))).filter(Boolean);
+  const shelves = [
+    { t:'🍲 한국 음식이 그리울 때', s:'출장 3일째, 김치찌개 생각날 때', l:pick(['골목식당','명가','민속촌','중국성','꼬꼬리꼬','갈비스']) },
+    { t:'🤝 출장 회식 · 접대', s:'협력사 분들과 분위기 있게', l:pick(['La Nacional','Sonora Grill','Prime Steak','Mochomos','갈비스','이자카야']) },
+    { t:'🌮 몬테레이에 왔으면 꼭', s:'현지 사람들이 추천하는 맛', l:pick(['El Gran Pastor','El Rey del Cabrito','Tacos Orinoco','La Casa Grande','Los Arcos','Gallo 71']) },
+    { t:'👨‍👩‍👧 주말 가족 나들이', s:'아이와 함께 하루 코스', l:pick(['Bioparque','Parque Fundidora','Paseo Santa','Chipinque','Grutas','Hot Springs']) },
+    { t:'🛒 장 보러 가기', s:'한국 식재료 · 생필품', l:pick(['오마트','M-MART','킴스마트','Citadel','Paseo La Fe']) },
+    { t:'🏞 하루 시간이 난다면', s:'차로 1시간 안쪽 자연 명소', l:pick(['Cola de Caballo','Grutas','Chipinque','Mirador','Macroplaza']) },
+  ];
+  const w = pc ? 'w-60' : 'w-40';
+  const tile = it => `<div class="${w} shrink-0"><div class="${pc?'h-40':'h-28'} rounded-2xl overflow-hidden bg-stone-700 relative">${img(it.img,'w-full h-full object-cover')}
+      <span class="absolute bottom-1.5 left-1.5 text-[10px] font-bold text-white bg-black/55 rounded-md px-1.5 py-0.5">🚗 ${it.min}분</span></div>
+      <p class="mt-2 font-bold text-white ${pc?'text-[15px]':'text-sm'} truncate">${esc(it.name)}</p><p class="text-[11px] text-stone-400 truncate">${esc(it.desc)}</p></div>`;
+  const hero = ALL.find(x=>x.name.startsWith('Paseo Santa'));
+  return `<div class="h-full overflow-y-auto no-scrollbar bg-[#141414] text-white">
+      <section class="relative ${pc?'h-[380px]':'h-[300px]'}">${img(hero.img,'absolute inset-0 w-full h-full object-cover')}
+        <div class="absolute inset-0 bg-gradient-to-t from-[#141414] via-black/30 to-black/40"></div>
+        <div class="absolute top-0 inset-x-0 ${pc?'px-10 py-5':'px-4 py-3'} flex items-center justify-between"><p class="font-black text-lg">늘봄 <span class="text-emerald-400">추천</span></p><span class="text-xl">✕</span></div>
+        <div class="absolute ${pc?'left-10 bottom-10 w-[520px]':'left-4 right-4 bottom-6'}">
+          <p class="text-xs font-bold text-emerald-300">이번 주 사장님 추천</p>
+          <h2 class="${pc?'text-5xl':'text-3xl'} font-black mt-1">${esc(hero.name)}</h2>
+          <p class="${pc?'text-base':'text-sm'} text-white/80 mt-2">${esc(hero.desc)}</p>
+          <div class="mt-4 flex gap-2"><span class="px-5 py-2.5 rounded-lg bg-white text-gray-900 font-black text-sm">🚗 길찾기</span><span class="px-5 py-2.5 rounded-lg bg-white/20 font-bold text-sm">자세히</span></div></div></section>
+      <div class="${pc?'px-10':'px-4'} pb-12 space-y-7 -mt-2 relative">
+        ${shelves.map(s=>`<section><div class="flex items-baseline gap-2"><h3 class="${pc?'text-xl':'text-base'} font-black">${s.t}</h3><p class="text-xs text-stone-400">${s.s}</p></div>
+          <div class="mt-3 flex gap-3 overflow-x-auto no-scrollbar">${s.l.map(tile).join('')}</div></section>`).join('')}
+      </div></div>`;
+}
+
+const OPTS = {
+  A: { name:'A · 매거진 가이드북', fn:A, desc:'여행 잡지처럼 큰 사진과 명조체 제목으로 한 곳씩 소개합니다. 맨 위는 “사장님 추천” 표지, 아래는 사진과 글이 번갈아 나오는 기사 형식. 감성·브랜드 느낌이 가장 강합니다.' },
+  B: { name:'B · 지도 + 목록', fn:B, desc:'에어비앤비·구글 지도처럼 지도 위에 추천 장소와 🏡 늘봄 위치를 함께 보여 줍니다. 목록을 누르면 지도 카드가 바뀌고 바로 길찾기. “늘봄에서 얼마나 먼지”가 한눈에 보입니다. (핀 위치는 예시 배치)' },
+  C: { name:'C · 플레이스 정보형', fn:C, desc:'네이버 플레이스·배달앱처럼 한 화면에서 탭으로 분류를 바꾸고, 검색·필터(가까운 순 등)를 씁니다. 카드마다 거리·가격대·사장님 한마디·길찾기/전화/공유 버튼. 실용성이 가장 높습니다.' },
+  D: { name:'D · 상황별 큐레이션', fn:D, desc:'넷플릭스처럼 “한국 음식이 그리울 때”, “출장 회식·접대”, “주말 가족 나들이” 같은 상황별 줄로 묶어 보여 줍니다. 처음 온 손님도 고르기 쉽고, 어두운 화면이라 사진이 돋보입니다.' },
+};
+function setCat(c){ catSel=c; sel=0; render(); }
+function setSel(k){ sel=k; render(); }
+function render(){
+  document.getElementById('optTabs').innerHTML = Object.entries(OPTS).map(([k,o])=>`<button onclick="opt='${k}';render()" class="px-3.5 py-1.5 rounded-full text-sm font-bold ${k===opt?'bg-emerald-600 text-white':'bg-gray-100 text-gray-700 hover:bg-gray-200'}">${o.name}</button>`).join('');
+  document.getElementById('optDesc').textContent = OPTS[opt].desc;
+  document.querySelectorAll('.dev').forEach(b=>b.className=`dev px-4 py-1.5 rounded-full text-sm font-bold ${b.dataset.dev===dev?'bg-white shadow text-gray-900':'text-gray-500'}`);
+  const f = document.getElementById('frame'); f.className = `bg-white rounded-[28px] shadow-2xl overflow-hidden ring-8 ring-gray-900/90 relative ${dev==='pc'?'frame-pc':'frame-m'}`;
+  f.innerHTML = OPTS[opt].fn();
+}
+document.querySelectorAll('.dev').forEach(b=>b.onclick=()=>{dev=b.dataset.dev;render();});
+const q = new URLSearchParams(location.search); if (q.get('o')) opt=q.get('o'); if (q.get('d')) dev=q.get('d');
+render();
+</script>
+</body>
+</html>

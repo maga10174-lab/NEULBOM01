@@ -3,7 +3,7 @@ import type {
     GalleryMediaItem, GalleryCategory, RecommendationItem, RecommendationCategory,
     RecommendationCategoryConfig, GalleryImage
 } from '../types';
-import { CalendarIcon, BuildingIcon, InfoIcon, CloseIcon, PaperAirplaneIcon, UserIcon, SparkleIcon, CameraIcon, ArrowLeftIcon, HomeModernIcon, BuildingStorefrontIcon, ArrowUpTrayIcon, ArrowDownTrayIcon, LinkIcon, FireIcon, ClockIcon, MapPinIcon, NavigationIcon } from './icons';
+import { CalendarIcon, BuildingIcon, InfoIcon, CloseIcon, PaperAirplaneIcon, UserIcon, SparkleIcon, CameraIcon, ArrowLeftIcon, HomeModernIcon, BuildingStorefrontIcon, ArrowUpTrayIcon, ArrowDownTrayIcon, FireIcon, ClockIcon, MapPinIcon, NavigationIcon } from './icons';
 import { Modal } from './Modal';
 import { NewsPaper } from './NewsHeadlines';
 import { DesktopHome } from './DesktopHome';
@@ -11,6 +11,9 @@ import { PerkChips, ClockRatesCard, TodayMiniCards, useGuestPhotos, FALLBACK_HER
 import { ComplexMap } from './ComplexMap';
 import { useLang } from '../services/lang';
 import { MyBookingStatus } from './MyBookingStatus';
+import { RecommendationsView } from './RecommendationsView';
+
+const REC_EMOJI: Record<string, string> = { korean: '🍚', food: '🌮', shopping: '🛍', tour: '⛰' };
 import { getMyBookings } from '../services/myBookings';
 
 const CompactServiceCard: React.FC<{
@@ -78,34 +81,6 @@ const CompactServiceCard: React.FC<{
         </div>
     );
 };
-
-const RecommendationCard: React.FC<{ item: RecommendationItem }> = ({ item }) => (
-    <a
-        href={item.mapUrl}
-        target="_blank"
-        rel="noopener noreferrer"
-        className="bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden flex flex-col hover:shadow-md transition-shadow cursor-pointer group"
-    >
-        <div className="h-40 bg-gray-100 relative overflow-hidden">
-            <img
-                src={item.imageUrl}
-                alt={item.name}
-                className={`w-full h-full object-cover transition-transform duration-500 group-hover:scale-110 ${item.imagePosition || 'object-center'}`}
-                onError={(e) => (e.currentTarget.src = 'https://via.placeholder.com/300?text=No+Image')}
-            />
-            <span className="absolute top-2 right-2 bg-black/60 text-white text-xs px-2 py-1 rounded backdrop-blur-sm z-10">
-                {item.category}
-            </span>
-        </div>
-        <div className="p-4 flex-1 flex flex-col">
-            <h3 className="font-bold text-lg text-gray-800 mb-1 group-hover:text-primary-600 transition-colors">{item.name}</h3>
-            <p className="text-sm text-gray-600 line-clamp-2 mb-3 flex-1">{item.description}</p>
-            <div className="text-xs text-blue-600 flex items-center gap-1 mt-auto font-medium">
-                <LinkIcon className="w-3 h-3" /> 지도 보기
-            </div>
-        </div>
-    </a>
-);
 
 interface IntroductionProps {
     activeModal: string | null;
@@ -745,90 +720,13 @@ export const Introduction: React.FC<IntroductionProps> = ({
             </Modal>
 
             <Modal isOpen={activeModal === 'recommendations'} onClose={handleRecModalClose} title={bi('주변 추천 (Recomendaciones)')} size="fullscreen" hideHeader={true}>
-                <div className="flex flex-col h-full bg-gray-50">
-                    <div className="sticky top-0 z-20 bg-white/95 backdrop-blur-md border-b border-gray-200 px-4 py-3 shadow-sm shrink-0 flex items-center justify-between">
-                         <div className="flex items-center gap-3">
-                             {selectedRecCategory && (
-                                <button
-                                    onClick={() => setSelectedRecCategory(null)}
-                                    className="p-1 rounded-full hover:bg-gray-100 text-gray-600"
-                                >
-                                    <ArrowLeftIcon className="w-6 h-6" />
-                                </button>
-                             )}
-                             <div>
-                                 <h2 className="text-lg md:text-xl font-bold text-gray-900 tracking-tight leading-snug">
-                                     {selectedRecCategory
-                                        ? recCategories.find(c => c.id === selectedRecCategory)?.title
-                                        : 'Explore Monterrey'
-                                     }
-                                 </h2>
-                                 <p className="text-gray-500 text-xs md:text-sm font-light">
-                                     {selectedRecCategory
-                                        ? recCategories.find(c => c.id === selectedRecCategory)?.sub
-                                        : '몬테레이의 맛과 멋, 그리고 편리함을 담았습니다.'
-                                     }
-                                 </p>
-                             </div>
-                         </div>
-                         <button
-                            onClick={handleRecModalClose}
-                            className="p-2 text-gray-500 hover:text-gray-800 rounded-full hover:bg-gray-100 -mr-2"
-                            aria-label="닫기"
-                         >
-                            <CloseIcon className="w-6 h-6" />
-                         </button>
-                    </div>
-                    <div className={`flex-1 overflow-y-auto px-2 py-3 md:p-4 w-full no-scrollbar ${!selectedRecCategory ? 'pb-24' : ''}`}>
-                        {!selectedRecCategory ? (
-                            <div className="grid grid-cols-1 md:grid-cols-2 gap-4 h-full content-start p-1">
-                                {recCategories.map((cat) => (
-                                    <button
-                                        key={cat.id}
-                                        onClick={() => setSelectedRecCategory(cat.id)}
-                                        className="group relative w-full h-48 md:h-64 rounded-3xl overflow-hidden shadow-md hover:shadow-xl transition-all duration-500 text-left"
-                                    >
-                                        <div className="absolute inset-0">
-                                            <img
-                                                src={cat.image}
-                                                alt={cat.title}
-                                                className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110"
-                                            />
-                                            <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent" />
-                                        </div>
-                                        <div className="absolute bottom-0 left-0 p-6 w-full">
-                                            <div className="mb-3 p-3 rounded-2xl bg-white/20 backdrop-blur-md w-fit text-white ring-1 ring-white/30">
-                                                <cat.icon className="w-6 h-6" />
-                                            </div>
-                                            <h3 className="text-2xl font-bold text-white mb-1 drop-shadow-md">{cat.title}</h3>
-                                            <p className="text-sm text-gray-200 font-medium">{cat.sub}</p>
-                                        </div>
-                                        <div className="absolute top-4 right-4 p-2 rounded-full bg-white/10 backdrop-blur-sm text-white opacity-0 group-hover:opacity-100 transition-all duration-300 transform translate-x-4 group-hover:translate-x-0">
-                                            <ArrowLeftIcon className="w-6 h-6 rotate-180" />
-                                        </div>
-                                    </button>
-                                ))}
-                            </div>
-                        ) : (
-                            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 animate-fade-in-up-fast pb-6">
-                                {recommendations.filter(r => r.category === selectedRecCategory).map((item) => (
-                                    <RecommendationCard key={item.id} item={item} />
-                                ))}
-                            </div>
-                        )}
-                    </div>
-                    {!selectedRecCategory && (
-                        <div className="fixed bottom-6 left-0 right-0 flex justify-center z-50 pointer-events-none">
-                            <button
-                                onClick={handleRecModalClose}
-                                className="pointer-events-auto bg-white/90 backdrop-blur-md text-gray-800 shadow-2xl border border-gray-200 rounded-full px-8 py-3 flex items-center gap-2 hover:bg-gray-50 transition-transform active:scale-95"
-                            >
-                                <CloseIcon className="w-6 h-6" />
-                                <span className="font-bold text-lg">닫기 (Cerrar)</span>
-                            </button>
-                        </div>
-                    )}
-                </div>
+                <RecommendationsView
+                    items={recommendations}
+                    categories={recCategories.map(c => ({ id: c.id, title: c.title, sub: c.sub, emoji: REC_EMOJI[c.id] || '📍' }))}
+                    tab={selectedRecCategory}
+                    onTab={setSelectedRecCategory}
+                    onClose={handleRecModalClose}
+                />
             </Modal>
 
             <NewsPaper isOpen={activeModal === 'headlines'} onClose={() => setActiveModal(null)} />
