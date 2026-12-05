@@ -252,6 +252,7 @@ const modules = [
             { label: '주택 관리', subLabel: 'Casas', view: 'houseSettings', icon: PencilIcon, colorClass: 'bg-lime-100 text-lime-700' },
             { label: '공과금', subLabel: 'Servicios', view: 'utilities', icon: DocumentTextIcon, colorClass: 'bg-cyan-100 text-cyan-600' },
             { label: '추천 장소', subLabel: 'Recomend.', view: 'recommendationManagement', icon: CheckCircleIcon, colorClass: 'bg-purple-100 text-purple-600' },
+            { label: '첫 화면 후기·일정', subLabel: 'Reseñas', view: 'homeContent', icon: PencilIcon, colorClass: 'bg-amber-100 text-amber-700' },
             { label: '고객 방문 내역', subLabel: 'Historial', view: 'guestHistory', icon: UserIcon, colorClass: 'bg-emerald-100 text-emerald-700' },
             { label: '인보이스', subLabel: 'Factura', view: 'invoice', icon: DocumentTextIcon, colorClass: 'bg-teal-100 text-teal-600' },
             { label: '예약 및 숙박 확인증', subLabel: 'Certificado', view: 'reservationCert', icon: DocumentTextIcon, colorClass: 'bg-fuchsia-100 text-fuchsia-600' },

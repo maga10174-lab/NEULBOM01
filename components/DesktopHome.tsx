@@ -6,6 +6,7 @@ import { timeAgo } from '../services/newsService';
 import { getWeatherInfo, type WeatherInfo } from '../services/weatherService';
 import { getRates, readCachedRates, type Rates } from '../services/exchangeRates';
 import { useLang } from '../services/lang';
+import { DesktopLifeSection } from './DesktopLifeSection';
 
 // PC(가로 1024px 이상) 첫 화면 — 대시보드형
 // 왼쪽 메뉴 + 오른쪽 카드(큰 사진 / 서울·몬테레이 시계 / 환율 / 주변 추천 / 뉴스)를 한 화면에 모두 보여 줌.
@@ -175,13 +176,16 @@ export const DesktopHome: React.FC<{
         { key: 'services', ko: '서비스', es: 'Servicios', Icon: CheckCircleIcon, onClick: () => onOpenModal('services') },
         { key: 'recommendations', ko: '추천', es: 'Recomend.', Icon: SparkleIcon, onClick: () => onOpenModal('recommendations') },
         { key: 'headlines', ko: '뉴스', es: 'Noticias', Icon: NewspaperIcon, onClick: () => onOpenModal('headlines') },
+        { key: 'life', ko: '몬테레이 생활', es: 'Vida en MTY', Icon: SunIcon, onClick: () => document.getElementById('monterrey-life')?.scrollIntoView({ behavior: 'smooth' }) },
     ];
+    // 첫 화면 높이: 위 상단바(48px) 제외. 관리자 홈은 아래 관리자 메뉴(64px)도 제외
+    const screenH = onBook ? 'h-[calc(100dvh-48px)]' : 'h-[calc(100dvh-48px-64px)]';
 
     return (
-        // 위 상단바(48px)를 뺀 높이. 관리자 홈은 아래 관리자 메뉴(64px)가 있어 그만큼 띄움
-        <div className={`hidden lg:flex w-full bg-[#F3F5F2] ${onBook ? 'h-[calc(100dvh-48px)]' : 'h-[calc(100dvh-48px-64px)]'} min-h-[680px]`}>
+        // 첫 화면은 한 화면에 꽉 차고, 아래로 내리면 "몬테레이 생활" 카드가 이어짐. 왼쪽 메뉴는 따라 내려옴
+        <div className={`hidden lg:flex items-start w-full bg-[#F3F5F2] ${onBook ? '' : 'pb-16'}`}>
             {/* 왼쪽 메뉴 */}
-            <aside className="w-[232px] xl:w-[252px] shrink-0 bg-white border-r border-gray-200/80 flex flex-col px-4 py-6">
+            <aside className={`sticky top-12 ${screenH} min-h-[600px] w-[232px] xl:w-[252px] shrink-0 bg-white border-r border-gray-200/80 flex flex-col px-4 py-6 overflow-y-auto`}>
                 <p className="px-3 font-pen text-[34px] leading-none text-primary-700">봄처럼 따뜻한 쉼</p>
                 <p className="px-3 mt-1 text-[11px] font-bold tracking-[0.2em] text-gray-400">IN MONTERREY</p>
                 <nav className="mt-7 space-y-1">
@@ -219,7 +223,8 @@ export const DesktopHome: React.FC<{
             </aside>
 
             {/* 오른쪽 카드 */}
-            <main className="flex-1 min-w-0 p-5 xl:p-7 grid grid-cols-12 grid-rows-6 gap-5">
+            <div className="flex-1 min-w-0">
+            <main className={`relative ${screenH} min-h-[680px] p-5 xl:p-7 grid grid-cols-12 grid-rows-6 gap-5`}>
                 {/* 큰 사진 */}
                 <div className="col-span-7 row-span-4 relative rounded-3xl overflow-hidden bg-gray-800 shadow-sm">
                     <img src={HERO_IMG} alt="" className="absolute inset-0 w-full h-full object-cover" />
@@ -269,7 +274,16 @@ export const DesktopHome: React.FC<{
 
                 {/* 뉴스 */}
                 <div className="col-span-5 row-span-2 grid min-h-0"><NewsCard onOpen={() => onOpenModal('headlines')} /></div>
+
+                {/* 아래에 더 있다는 안내 */}
+                <button
+                    onClick={() => document.getElementById('monterrey-life')?.scrollIntoView({ behavior: 'smooth' })}
+                    className="absolute left-1/2 -translate-x-1/2 bottom-1 px-4 py-1.5 rounded-full bg-gray-900/85 hover:bg-gray-900 text-white text-xs font-bold shadow-lg whitespace-nowrap"
+                >↓ {t('몬테레이 생활 정보 더 보기', 'Más sobre Monterrey')}</button>
             </main>
+
+            <DesktopLifeSection onBook={onBook} recommendations={recommendations} />
+            </div>
         </div>
     );
 };

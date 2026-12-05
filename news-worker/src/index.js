@@ -693,6 +693,13 @@ const handleNotify = async (request, env, origin) => {
   try { b = await request.json(); } catch { return reply({ ok: false, reason: 'bad-json' }, 400); }
   const text = b.test
     ? '🔔 <b>늘봄 알림 테스트</b>\n새 예약이 들어오면 이렇게 알려 드립니다.'
+    : b.kind === 'request'
+    ? [
+        // 투숙 손님 요청 (PC 첫 화면 '필요한 게 있으세요?')
+        `🧺 <b>손님 요청 · ${clip(b.type, 20) || '기타'}</b>`,
+        `🏠 ${clip(b.house, 40) || '(집 번호 없음)'}${b.name ? ` · ${clip(b.name, 30)}` : ''}`,
+        b.message ? `📝 ${clip(b.message, 300)}` : '',
+      ].filter(Boolean).join('\n')
     : [
         '🛎 <b>새 예약 신청</b>',
         `👤 ${clip(b.guestName)} · ${Number(b.numberOfGuests) || 1}명`,

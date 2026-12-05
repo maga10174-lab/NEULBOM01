@@ -25,3 +25,13 @@ export const sendTestNotification = async (): Promise<{ ok: boolean; reason?: st
         return { ok: false, reason: e?.message || 'network' };
     }
 };
+
+// 투숙 손님 요청 (PC 첫 화면 '필요한 게 있으세요?') → 관리자 텔레그램
+export const sendGuestRequest = async (req: { type: string; house: string; name?: string; message?: string }): Promise<{ ok: boolean; reason?: string }> => {
+    try {
+        const r = await fetch(NOTIFY_URL, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ kind: 'request', ...req }) });
+        return await r.json();
+    } catch (e: any) {
+        return { ok: false, reason: e?.message || 'network' };
+    }
+};

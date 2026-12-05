@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>늘봄 PC 메인 — 정보 더 보여 주기 미리보기</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link href="https://fonts.googleapis.com/css2?family=Nanum+Pen+Script&family=Noto+Sans+KR:wght@400;500;700;900&family=Noto+Serif+KR:wght@500;700;900&display=swap" rel="stylesheet">
+<script>
+tailwind.config = { theme: { extend: {
+  fontFamily: { sans: ['Noto Sans KR','sans-serif'], pen: ['Nanum Pen Script','cursive'], serif: ['Noto Serif KR','serif'] },
+  colors: { primary: { 50:'#f0fdf4',100:'#dcfce7',200:'#bbf7d0',300:'#86efac',400:'#4ade80',500:'#22c55e',600:'#16a34a',700:'#15803d',800:'#166534',900:'#14532d' } }
+}}};
+</script>
+<style>
+  .card { border-radius: 1.5rem; background: #fff; box-shadow: 0 1px 2px rgba(0,0,0,.04); outline: 1px solid rgba(0,0,0,.04); }
+  .num { position:absolute; top:-10px; left:-10px; width:30px; height:30px; border-radius:999px; background:#111827; color:#fff; font-weight:900; font-size:14px; display:flex; align-items:center; justify-content:center; box-shadow:0 4px 10px rgba(0,0,0,.25); z-index:5; }
+  .ph { background-size:cover; background-position:center; }
+  .sample { font-size:10px; font-weight:700; color:#9ca3af; border:1px dashed #d1d5db; border-radius:999px; padding:1px 7px; }
+</style>
+</head>
+<body class="font-sans text-gray-800 bg-[#F3F5F2]">
+
+<!-- 미리보기 안내 띠 -->
+<div class="sticky top-0 z-50 bg-gray-900 text-white text-sm">
+  <div class="max-w-[1440px] mx-auto px-6 py-2.5 flex items-center gap-4">
+    <b>늘봄 PC 메인 · 정보 더 보여 주기 미리보기</b>
+    <span class="text-gray-400">첫 화면은 지금 그대로 두고, 아래로 내리면 새 카드 ①~⑧이 이어집니다.</span>
+    <a href="#more" class="ml-auto px-4 py-1.5 rounded-full bg-white text-gray-900 font-bold">새 카드로 바로 가기 ↓</a>
+  </div>
+</div>
+
+<div class="max-w-[1440px] mx-auto">
+  <!-- 상단바 (지금과 같음) -->
+  <header class="h-12 px-4 bg-white/90 shadow-sm flex items-center">
+    <span class="font-pen text-3xl font-bold text-primary-700">늘봄</span>
+    <div class="ml-auto flex items-center gap-4 text-sm text-gray-600"><span class="border rounded-full px-2.5 py-1 text-xs font-bold">🌐 한·ES</span><span>관리자 로그인 (Admin)</span></div>
+  </header>
+
+  <div class="flex">
+    <!-- 왼쪽 메뉴 (지금과 같음, 스크롤해도 따라옴) -->
+    <aside class="w-[252px] shrink-0 bg-white border-r border-gray-200/80 px-4 py-6 sticky top-[44px] h-[calc(100vh-44px)] flex flex-col">
+      <p class="px-3 font-pen text-[34px] leading-none text-primary-700">봄처럼 따뜻한 쉼</p>
+      <p class="px-3 mt-1 text-[11px] font-bold tracking-[0.2em] text-gray-400">IN MONTERREY</p>
+      <nav class="mt-7 space-y-1 text-[15px] font-bold text-gray-600">
+        <a class="flex items-center gap-3 px-3 py-2.5 rounded-xl bg-primary-50 text-primary-800">🏠 홈<span class="ml-auto text-[11px] font-medium text-gray-400">Inicio</span></a>
+        <a class="flex items-center gap-3 px-3 py-2.5 rounded-xl">📷 숙소 사진<span class="ml-auto text-[11px] font-medium text-gray-400">Nuestra casa</span></a>
+        <a class="flex items-center gap-3 px-3 py-2.5 rounded-xl">ℹ️ 기본 정보<span class="ml-auto text-[11px] font-medium text-gray-400">Info</span></a>
+        <a class="flex items-center gap-3 px-3 py-2.5 rounded-xl">📍 위치<span class="ml-auto text-[11px] font-medium text-gray-400">Ubicación</span></a>
+        <a class="flex items-center gap-3 px-3 py-2.5 rounded-xl">✅ 서비스<span class="ml-auto text-[11px] font-medium text-gray-400">Servicios</span></a>
+        <a class="flex items-center gap-3 px-3 py-2.5 rounded-xl">✨ 추천<span class="ml-auto text-[11px] font-medium text-gray-400">Recomend.</span></a>
+        <a class="flex items-center gap-3 px-3 py-2.5 rounded-xl">📰 뉴스<span class="ml-auto text-[11px] font-medium text-gray-400">Noticias</span></a>
+        <div class="pt-3 mt-3 border-t border-gray-100 text-[11px] text-primary-700 font-bold px-3">새로 생기는 바로가기</div>
+        <a href="#more" class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-primary-800 bg-primary-50/50">🧭 몬테레이 생활<span class="ml-auto text-[11px] font-medium text-gray-400">Vida en MTY</span></a>
+      </nav>
+      <div class="mt-auto space-y-2">
+        <a class="w-full h-12 rounded-xl bg-primary-700 text-white font-bold flex items-center justify-center">📅 예약하기 <span class="ml-1 text-sm opacity-80">Reservar</span></a>
+        <a class="w-full h-11 rounded-xl bg-[#FAE100] text-[#371D1E] font-bold text-sm flex items-center justify-center">💬 1:1 문의</a>
+        <p class="pt-2 text-center text-xs text-gray-400">👤 누적 방문자 3,934명</p>
+      </div>
+    </aside>
+
+    <main class="flex-1 min-w-0">
+      <!-- 첫 화면 (지금 그대로, 축약) -->
+      <section class="p-7 grid grid-cols-12 grid-rows-6 gap-5 h-[calc(100vh-44px)] min-h-[680px]">
+        <div class="col-span-7 row-span-4 rounded-3xl ph relative overflow-hidden" style="background-image:url('https://images.unsplash.com/photo-1522771739844-6a9f6d5f14af?q=80&w=2070&auto=format&fit=crop')">
+          <div class="absolute inset-0 bg-gradient-to-t from-black/75 via-black/10 to-transparent"></div>
+          <div class="absolute left-8 bottom-7 text-white"><h1 class="font-pen text-7xl leading-none">봄처럼 따뜻한 쉼, 늘봄</h1><p class="mt-2 text-white/85">몬테레이 한인 게스트하우스 · in Monterrey</p></div>
+        </div>
+        <div class="col-span-5 row-span-2 grid grid-cols-2 gap-5">
+          <div class="card p-6 flex flex-col justify-between"><p class="text-xs font-bold tracking-[0.2em] text-gray-400">SEOUL</p><p class="text-6xl font-black" id="tSeoul">--:--</p><p class="text-sm text-gray-500">☁ 8°</p></div>
+          <div class="rounded-3xl bg-primary-700 text-white p-6 flex flex-col justify-between"><p class="text-xs font-bold tracking-[0.2em] text-primary-200">MONTERREY</p><p class="text-6xl font-black" id="tMty">--:--</p><p class="text-sm text-primary-100">☀ 19°</p></div>
+        </div>
+        <div class="col-span-5 row-span-2 card p-6"><p class="font-black">오늘의 환율 <span class="text-sm text-gray-400">Tipo de cambio</span></p>
+          <div class="mt-4 grid grid-cols-3 gap-3 text-center"><div class="rounded-2xl bg-gray-50 py-4"><p class="text-xs text-gray-500">1 USD</p><p class="text-2xl font-black">19.76</p><p class="text-[11px] text-gray-400">MXN</p></div><div class="rounded-2xl bg-gray-50 py-4"><p class="text-xs text-gray-500">1,000 KRW</p><p class="text-2xl font-black">14.99</p><p class="text-[11px] text-gray-400">MXN</p></div><div class="rounded-2xl bg-gray-50 py-4"><p class="text-xs text-gray-500">1 MXN</p><p class="text-2xl font-black">66.7</p><p class="text-[11px] text-gray-400">KRW</p></div></div></div>
+        <div class="col-span-7 row-span-2 grid grid-cols-3 gap-5">
+          <div class="rounded-3xl ph" style="background-image:url('https://images.unsplash.com/photo-1483985988355-763728e1935b?q=80&w=800&auto=format&fit=crop')"></div>
+          <div class="rounded-3xl ph" style="background-image:url('https://images.unsplash.com/photo-1504674900247-0877df9cc836?q=80&w=800&auto=format&fit=crop')"></div>
+          <div class="rounded-3xl ph" style="background-image:url('https://firebasestorage.googleapis.com/v0/b/gen-lang-client-0912692873.firebasestorage.app/o/recommendations%2F1795940085510-unnamed.jpg?alt=media&token=64e15cf2-be8b-4f58-86a6-3411922593d1')"></div>
+        </div>
+        <div class="col-span-5 row-span-2 card p-6 relative">
+          <p class="font-black">📰 오늘의 뉴스</p>
+          <ul class="mt-3 space-y-2 text-sm"><li>누에보 레온, ConCreces 금융 사기 관련 기업가 체포</li><li>누에보 레온, 중형 트럭 생산 허브로 급부상</li><li>봉보그룹과 인터내셔널, 누에보 레온에 대형 공장 설립</li></ul>
+          <a href="#more" class="absolute left-1/2 -translate-x-1/2 -bottom-4 px-4 py-1.5 rounded-full bg-gray-900 text-white text-xs font-bold shadow-lg whitespace-nowrap">↓ 몬테레이 생활 정보 더 보기</a>
+        </div>
+      </section>
+
+      <!-- ===== 새로 추가되는 부분 ===== -->
+      <section id="more" class="px-7 pb-14 pt-4 scroll-mt-12">
+        <div class="flex items-end justify-between mb-6">
+          <div>
+            <p class="text-xs font-bold tracking-[0.25em] text-primary-700">VIDA EN MONTERREY</p>
+            <h2 class="mt-1 text-3xl font-black text-gray-900">몬테레이 생활 <span class="text-lg text-gray-400 font-bold">매일 바뀌는 정보</span></h2>
+          </div>
+          <p class="text-xs text-gray-400"><span class="sample">예시</span> 표시는 예시 내용입니다. 실제 적용 시 사장님이 관리 화면에서 입력하거나 자동으로 채웁니다.</p>
+        </div>
+
+        <div class="grid grid-cols-12 gap-6">
+
+          <!-- ① 오늘의 스페인어 -->
+          <div class="col-span-4 card p-6 relative">
+            <span class="num">1</span>
+            <div class="flex items-center justify-between"><p class="font-black">🗣 오늘의 스페인어 한마디</p><span class="text-xs text-gray-400" id="spDay"></span></div>
+            <div class="mt-5 rounded-2xl bg-amber-50 p-5">
+              <p class="text-3xl font-black text-gray-900" id="spEs"></p>
+              <p class="mt-1 text-sm text-amber-700 font-bold" id="spPron"></p>
+              <p class="mt-3 text-gray-700" id="spKo"></p>
+              <p class="mt-1 text-xs text-gray-500" id="spTip"></p>
+            </div>
+            <div class="mt-4 flex gap-2">
+              <button onclick="speak()" class="flex-1 h-10 rounded-xl bg-gray-900 text-white text-sm font-bold">🔊 발음 듣기</button>
+              <button onclick="nextPhrase()" class="flex-1 h-10 rounded-xl border border-gray-300 text-sm font-bold">다음 표현 ›</button>
+            </div>
+          </div>
+
+          <!-- ② 환율 계산기 -->
+          <div class="col-span-4 card p-6 relative">
+            <span class="num">2</span>
+            <p class="font-black">🧮 환율 계산기</p>
+            <p class="text-xs text-gray-400 mt-0.5">가게에서 가격 볼 때 바로 계산</p>
+            <div class="mt-5 space-y-3">
+              <label class="flex items-center gap-3 rounded-2xl bg-gray-50 px-4 py-3"><span class="w-24 shrink-0 font-bold text-gray-500 whitespace-nowrap">페소 MXN</span><input id="cMxn" type="number" value="500" class="flex-1 min-w-0 w-full bg-transparent text-2xl font-black text-right outline-none"></label>
+              <label class="flex items-center gap-3 rounded-2xl bg-gray-50 px-4 py-3"><span class="w-24 shrink-0 font-bold text-gray-500 whitespace-nowrap">원화 KRW</span><input id="cKrw" type="number" class="flex-1 min-w-0 w-full bg-transparent text-2xl font-black text-right outline-none"></label>
+              <label class="flex items-center gap-3 rounded-2xl bg-gray-50 px-4 py-3"><span class="w-24 shrink-0 font-bold text-gray-500 whitespace-nowrap">달러 USD</span><input id="cUsd" type="number" class="flex-1 min-w-0 w-full bg-transparent text-2xl font-black text-right outline-none"></label>
+            </div>
+            <p class="mt-3 text-[11px] text-gray-400">어느 칸에 숫자를 넣어도 나머지가 바뀝니다 · 오늘 환율 기준</p>
+          </div>
+
+          <!-- ③ 5일 날씨 -->
+          <div class="col-span-4 card p-6 relative">
+            <span class="num">3</span>
+            <div class="flex items-center justify-between"><p class="font-black">🌤 몬테레이 5일 날씨</p><span class="text-[11px] text-primary-700 font-bold">실제 예보</span></div>
+            <div class="mt-5 grid grid-cols-5 gap-2 text-center" id="fc"><p class="col-span-5 text-sm text-gray-400 py-8">불러오는 중…</p></div>
+            <div class="mt-4 rounded-xl bg-sky-50 text-sky-800 text-sm px-4 py-3" id="fcTip">👕 옷차림 팁을 계산하는 중…</div>
+          </div>
+
+          <!-- ④ 출근길 이동 시간 -->
+          <div class="col-span-5 card p-6 relative">
+            <span class="num">4</span>
+            <div class="flex items-center justify-between"><p class="font-black">🚗 늘봄에서 출발하면</p><span class="text-[11px] text-gray-400">누르면 구글 지도 실시간 길찾기</span></div>
+            <ul class="mt-4 divide-y divide-gray-100" id="routes"></ul>
+          </div>
+
+          <!-- ⑤ 이번 주 식당 메뉴 -->
+          <div class="col-span-7 card p-6 relative">
+            <span class="num">5</span>
+            <div class="flex items-center justify-between"><p class="font-black">🍚 늘봄 식당 이번 주 메뉴</p><span class="sample">예시</span></div>
+            <div class="mt-4 grid grid-cols-5 gap-3" id="menu"></div>
+            <p class="mt-3 text-xs text-gray-400">사장님이 관리 화면에서 주 1회 입력 · 오늘 칸이 초록색으로 강조됩니다</p>
+          </div>
+
+          <!-- ⑥ 손님 후기 -->
+          <div class="col-span-5 card p-6 relative">
+            <span class="num">6</span>
+            <div class="flex items-center justify-between"><p class="font-black">💬 묵어 본 손님 이야기</p><span class="sample">예시</span></div>
+            <div class="mt-4 rounded-2xl bg-gray-50 p-5 min-h-[150px]">
+              <p class="text-amber-400 text-lg">★★★★★</p>
+              <p class="mt-2 font-serif text-[17px] leading-relaxed text-gray-800" id="rvText"></p>
+              <p class="mt-3 text-xs text-gray-500" id="rvWho"></p>
+            </div>
+            <div class="mt-3 flex items-center justify-between text-xs text-gray-400"><span id="rvDots"></span><span>6초마다 다음 후기</span></div>
+          </div>
+
+          <!-- ⑦ 이번 주 몬테레이 일정 -->
+          <div class="col-span-4 card p-6 relative">
+            <span class="num">7</span>
+            <div class="flex items-center justify-between"><p class="font-black">📅 이번 주 몬테레이</p><span class="sample">예시</span></div>
+            <ul class="mt-4 space-y-3">
+              <li class="flex gap-3"><div class="w-12 shrink-0 rounded-xl bg-rose-50 text-rose-600 text-center py-1.5"><p class="text-[10px] font-bold">토</p><p class="text-lg font-black leading-none">6</p></div><div><p class="font-bold text-sm">⚽ Rayados vs Tigres (Clásico Regio)</p><p class="text-xs text-gray-500">BBVA 경기장 · 19:00 · 시내 교통 혼잡 주의</p></div></li>
+              <li class="flex gap-3"><div class="w-12 shrink-0 rounded-xl bg-primary-50 text-primary-700 text-center py-1.5"><p class="text-[10px] font-bold">일</p><p class="text-lg font-black leading-none">7</p></div><div><p class="font-bold text-sm">🇰🇷 한인회 송년 모임</p><p class="text-xs text-gray-500">산페드로 · 18:00</p></div></li>
+              <li class="flex gap-3"><div class="w-12 shrink-0 rounded-xl bg-amber-50 text-amber-700 text-center py-1.5"><p class="text-[10px] font-bold">금</p><p class="text-lg font-black leading-none">12</p></div><div><p class="font-bold text-sm">🎉 과달루페 성모 축일</p><p class="text-xs text-gray-500">일부 관공서·은행 단축 운영</p></div></li>
+            </ul>
+          </div>
+
+          <!-- ⑧ 빈 방 달력 -->
+          <div class="col-span-3 card p-6 relative">
+            <span class="num">8</span>
+            <div class="flex items-center justify-between"><p class="font-black">🛏 예약 가능 날짜</p><span class="sample">예시</span></div>
+            <p class="text-xs text-gray-400 mt-0.5">12월 · 방 개수만 보여 주고 손님 정보는 숨김</p>
+            <div class="mt-3 grid grid-cols-7 gap-1 text-center text-[11px]" id="cal"></div>
+            <div class="mt-3 flex gap-3 text-[11px] text-gray-500"><span>🟩 여유</span><span>🟨 1~2개</span><span>⬜ 마감</span></div>
+          </div>
+
+        </div>
+      </section>
+    </main>
+  </div>
+</div>
+
+<script>
+// 시계
+const fmt = tz => new Intl.DateTimeFormat('ko-KR',{hour:'2-digit',minute:'2-digit',hour12:false,timeZone:tz}).format(new Date());
+const tick = () => { tSeoul.textContent = fmt('Asia/Seoul'); tMty.textContent = fmt('America/Monterrey'); };
+tick(); setInterval(tick, 10000);
+
+// ① 스페인어
+const PH = [
+  ['¿Cuánto cuesta?','꾸안또 꾸에스따?','이거 얼마예요?','가게·시장에서 가장 많이 쓰는 말'],
+  ['La cuenta, por favor','라 꾸엔따, 뽀르 파보르','계산서 주세요','식당에서 손을 살짝 들고 말하면 돼요'],
+  ['¿Dónde está el baño?','돈데 에스따 엘 바뇨?','화장실이 어디예요?','멕시코에선 sanitario 라고도 해요'],
+  ['Sin picante, por favor','신 삐깐떼, 뽀르 파보르','안 맵게 해 주세요','몬테레이 살사는 생각보다 매워요'],
+  ['Lléneme el tanque','예네메 엘 땅께','기름 가득 넣어 주세요','주유소는 직원이 넣어 줘요. 팁 10~20페소'],
+  ['¿Me da factura?','메 다 팍뚜라?','영수증(세금계산서) 주세요','회사 경비 처리할 때 꼭 필요해요'],
+  ['Mucho gusto','무초 구스또','만나서 반가워요','처음 인사할 때 악수와 함께'],
+];
+let pi = new Date().getDate() % PH.length;
+const showPh = () => { const p = PH[pi]; spEs.textContent=p[0]; spPron.textContent=p[1]; spKo.textContent=p[2]; spTip.textContent='💡 '+p[3]; spDay.textContent = `${pi+1} / ${PH.length}`; };
+const nextPhrase = () => { pi = (pi+1) % PH.length; showPh(); };
+const speak = () => { const u = new SpeechSynthesisUtterance(PH[pi][0]); u.lang='es-MX'; speechSynthesis.speak(u); };
+showPh();
+
+// ② 계산기 (1 USD = 19.76 MXN, 1 MXN = 66.7 KRW)
+const USD=19.76, KRW=66.7;
+const set = (src) => {
+  const m = src==='m' ? +cMxn.value : src==='k' ? +cKrw.value/KRW : +cUsd.value*USD;
+  if (src!=='m') cMxn.value = m ? m.toFixed(0) : '';
+  if (src!=='k') cKrw.value = m ? Math.round(m*KRW) : '';
+  if (src!=='u') cUsd.value = m ? (m/USD).toFixed(2) : '';
+};
+cMxn.oninput=()=>set('m'); cKrw.oninput=()=>set('k'); cUsd.oninput=()=>set('u'); set('m');
+
+// ③ 5일 날씨 (Open-Meteo 실제 예보)
+const WMO = c => c===0?['☀️','맑음']:c<=2?['🌤','구름 조금']:c===3?['☁️','흐림']:c<=48?['🌫','안개']:c<=67?['🌧','비']:c<=77?['🌨','눈']:c<=82?['🌦','소나기']:['⛈','뇌우'];
+fetch('https://api.open-meteo.com/v1/forecast?latitude=25.6866&longitude=-100.3161&daily=weathercode,temperature_2m_max,temperature_2m_min,precipitation_probability_max&timezone=America%2FMonterrey&forecast_days=5')
+ .then(r=>r.json()).then(d=>{
+   const D=d.daily, wd=['일','월','화','수','목','금','토'];
+   fc.innerHTML = D.time.map((t,i)=>{ const [ic,txt]=WMO(D.weathercode[i]); const dt=new Date(t+'T12:00');
+     return `<div class="rounded-2xl ${i===0?'bg-primary-50 ring-1 ring-primary-200':'bg-gray-50'} py-3"><p class="text-xs font-bold ${i===0?'text-primary-700':'text-gray-500'}">${i===0?'오늘':wd[dt.getDay()]}</p><p class="text-2xl my-1">${ic}</p><p class="text-sm font-black">${Math.round(D.temperature_2m_max[i])}°</p><p class="text-xs text-gray-400">${Math.round(D.temperature_2m_min[i])}°</p><p class="text-[10px] text-sky-600 mt-1">☔ ${D.precipitation_probability_max[i]??0}%</p></div>`; }).join('');
+   const lo=Math.min(...D.temperature_2m_min), hi=Math.max(...D.temperature_2m_max), rain=Math.max(...D.precipitation_probability_max.map(x=>x||0));
+   fcTip.textContent = `👕 이번 주 ${Math.round(lo)}°~${Math.round(hi)}° · ` + (lo<10?'아침저녁 쌀쌀해요, 겉옷 챙기세요':'낮엔 반팔도 괜찮아요') + (rain>=50?' · 우산 준비':'');
+ }).catch(()=>{ fc.innerHTML='<p class="col-span-5 text-sm text-gray-400 py-8">예보를 불러오지 못했습니다</p>'; fcTip.textContent=''; });
+
+// ④ 이동 시간
+const R = [['✈️','몬테레이 국제공항','Aeropuerto (MTY)','15~20분'],['🏭','기아 자동차 멕시코','Kia Motors Mexico','25~35분'],['🏭','현대 모비스','Hyundai Mobis','20~30분'],['🏙','몬테레이 센트로','Macroplaza','30~40분'],['🛒','한인 마트 (아포다카)','Mercado coreano','10분']];
+routes.innerHTML = R.map(([i,n,s,t])=>`<li class="flex items-center gap-3 py-2.5 hover:bg-gray-50 rounded-lg px-1 cursor-pointer"><span class="text-xl w-8 text-center">${i}</span><div class="flex-1"><p class="font-bold text-sm">${n}</p><p class="text-[11px] text-gray-400">${s}</p></div><span class="text-sm font-black text-gray-800">${t}</span><span class="text-gray-300">›</span></li>`).join('');
+
+// ⑤ 식당 메뉴
+const M=[['월','김치찌개','계란말이 · 멸치볶음'],['화','제육볶음','된장국 · 콩나물'],['수','삼계탕','깍두기 · 잡채'],['목','된장찌개','고등어구이 · 시금치'],['금','불고기','미역국 · 감자조림']];
+const today=new Date().getDay();
+menu.innerHTML = M.map(([d,m,s],i)=>{ const on = i+1===today; return `<div class="rounded-2xl p-4 ${on?'bg-primary-700 text-white':'bg-gray-50'}"><p class="text-xs font-bold ${on?'text-primary-200':'text-gray-400'}">${d}요일${on?' · 오늘':''}</p><p class="mt-2 text-lg font-black">${m}</p><p class="mt-1 text-xs ${on?'text-primary-100':'text-gray-500'}">${s}</p></div>`; }).join('');
+
+// ⑥ 후기
+const RV=[['"한 달 출장이었는데 매일 한식 저녁 덕분에 버텼습니다. 공항 픽업도 정확했어요."','기아 협력사 출장 · 김○○님 · 2026년 11월'],['"집이 넓고 조용해요. 사장님이 렌터카랑 통신까지 다 챙겨 주셔서 첫날부터 편했어요."','장기 체류 · 이○○님 · 2026년 10월'],['"가족이랑 같이 왔는데 아이들도 좋아했어요. 근처 마트 추천도 감사합니다."','가족 방문 · 박○○님 · 2026년 9월']];
+let ri=0; const showRv=()=>{ rvText.textContent=RV[ri][0]; rvWho.textContent=RV[ri][1]; rvDots.innerHTML=RV.map((_,i)=>`<span class="inline-block h-1.5 rounded-full mr-1 ${i===ri?'w-5 bg-gray-700':'w-1.5 bg-gray-300'}"></span>`).join(''); };
+showRv(); setInterval(()=>{ ri=(ri+1)%RV.length; showRv(); },6000);
+
+// ⑧ 달력
+const head=['일','월','화','수','목','금','토'].map(d=>`<p class="font-bold text-gray-400">${d}</p>`).join('');
+const first=new Date(2026,11,1).getDay(); let cells='';
+for(let i=0;i<first;i++) cells+='<p></p>';
+for(let d=1;d<=31;d++){ const v=(d*7)%10; const c=d<5?'bg-gray-100 text-gray-300':v<4?'bg-primary-100 text-primary-800':v<7?'bg-amber-100 text-amber-800':'bg-gray-100 text-gray-400 line-through'; cells+=`<p class="rounded-md py-1 font-bold ${c}">${d}</p>`; }
+cal.innerHTML=head+cells;
+</script>
+</body>
+</html>

@@ -574,7 +574,7 @@ export const Introduction: React.FC<IntroductionProps> = ({
 
     return (
         <div
-            className="relative w-full h-full bg-black lg:bg-[#F3F5F2] overflow-hidden"
+            className="relative w-full h-full bg-black lg:bg-[#F3F5F2] overflow-hidden lg:overflow-visible"
         >
             <div
                 className="fixed inset-0 bg-cover bg-center animate-zoom-in-bg lg:hidden"

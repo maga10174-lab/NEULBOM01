@@ -28,6 +28,7 @@ const PendingBookingList = named(() => import('./components/PendingBookingList')
 const CarManagement = named(() => import('./components/CarManagement'), 'CarManagement');
 const UtilityList = named(() => import('./components/UtilityList'), 'UtilityList');
 const RecommendationManagement = named(() => import('./components/RecommendationManagement'), 'RecommendationManagement');
+const HomeContentManagement = named(() => import('./components/HomeContentManagement'), 'HomeContentManagement');
 const InvoiceGenerator = lazy(() => import('./components/InvoiceGenerator'));
 const ReservationCertGenerator = named(() => import('./components/ReservationCertGenerator'), 'ReservationCertGenerator');
 const RecycleBin = named(() => import('./components/RecycleBin'), 'RecycleBin');
@@ -358,7 +359,7 @@ const App: React.FC = () => {
                     const integratedSubViews: AdminView[] = [
                         'vacantList', 'occupiedList', 'reservedList',
                         'allHousesStatus', 'confirmedList', 'pendingList',
-                        'carManagement', 'airbnbList', 'utilities', 'recommendationManagement', 'invoice', 'reservationCert', 'recycleBin', 'houseSettings', 'guestHistory'
+                        'carManagement', 'airbnbList', 'utilities', 'recommendationManagement', 'invoice', 'reservationCert', 'recycleBin', 'houseSettings', 'guestHistory', 'homeContent'
                     ];
 
                     if (integratedSubViews.includes(adminView)) {
@@ -642,6 +643,8 @@ const App: React.FC = () => {
         />;
       case 'utilities':
         return <UtilityList houses={data.houses} updateHouse={data.updateHouse} onBack={() => setAdminView('integratedManagement')} />;
+      case 'homeContent':
+        return <HomeContentManagement onBack={() => setAdminView('integratedManagement')} />;
       case 'recommendationManagement':
         return <RecommendationManagement
             recommendations={data.recommendations}
@@ -705,7 +708,7 @@ const App: React.FC = () => {
 
   const mainContentClass = `flex-1 ${
     data.isAuthenticated
-      ? (adminView === 'home' || adminView === 'management' || adminView === 'allHousesStatus' || adminView === 'vacantList' || adminView === 'occupiedList' || adminView === 'confirmedList' || adminView === 'carManagement' || adminView === 'airbnbList' || adminView === 'reservedList' || adminView === 'utilities' || adminView === 'recommendationManagement' || adminView === 'pendingList' || adminView === 'integratedManagement' || adminView === 'invoice' || adminView === 'reservationCert' || adminView === 'recycleBin' || adminView === 'houseSettings' || adminView === 'guestHistory')
+      ? (adminView === 'home' || adminView === 'management' || adminView === 'allHousesStatus' || adminView === 'vacantList' || adminView === 'occupiedList' || adminView === 'confirmedList' || adminView === 'carManagement' || adminView === 'airbnbList' || adminView === 'reservedList' || adminView === 'utilities' || adminView === 'recommendationManagement' || adminView === 'pendingList' || adminView === 'integratedManagement' || adminView === 'invoice' || adminView === 'reservationCert' || adminView === 'recycleBin' || adminView === 'houseSettings' || adminView === 'guestHistory' || adminView === 'homeContent')
         ? 'pb-32'
         : 'px-2 pt-2 sm:px-3 sm:pt-3 lg:px-4 lg:pt-4 pb-32'
       : publicView === 'intro'

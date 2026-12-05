@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>늘봄 몬테레이 생활 — 새 카드 미리보기</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&family=Noto+Serif+KR:wght@500;700;900&display=swap" rel="stylesheet">
+<script>
+tailwind.config = { theme: { extend: {
+  fontFamily: { sans: ['Noto Sans KR','sans-serif'], serif: ['Noto Serif KR','serif'] },
+  colors: { primary: { 50:'#f0fdf4',100:'#dcfce7',200:'#bbf7d0',300:'#86efac',400:'#4ade80',500:'#22c55e',600:'#16a34a',700:'#15803d',800:'#166534',900:'#14532d' } }
+}}};
+</script>
+<style>
+  .card { border-radius:1.5rem; background:#fff; box-shadow:0 1px 2px rgba(0,0,0,.04); outline:1px solid rgba(0,0,0,.04); padding:1.5rem; position:relative; }
+  .new { position:absolute; top:-10px; left:-8px; background:#111827; color:#fff; font-size:11px; font-weight:900; padding:3px 10px; border-radius:999px; box-shadow:0 4px 10px rgba(0,0,0,.2); z-index:5; }
+  .old { opacity:.45; }
+  .sample { font-size:10px; font-weight:700; color:#9ca3af; border:1px dashed #d1d5db; border-radius:999px; padding:1px 7px; }
+</style>
+</head>
+<body class="font-sans text-gray-800 bg-[#F3F5F2]">
+
+<div class="sticky top-0 z-50 bg-gray-900 text-white text-sm">
+  <div class="max-w-[1200px] mx-auto px-6 py-2.5 flex items-center gap-4">
+    <b>몬테레이 생활 · 새 카드 미리보기</b>
+    <span class="text-gray-400">검은 <b class="text-white">NEW</b> 표시가 새 카드, 흐린 카드는 이미 있는 카드입니다.</span>
+  </div>
+</div>
+
+<section class="max-w-[1200px] mx-auto px-6 pt-8 pb-16">
+  <p class="text-xs font-bold tracking-[0.25em] text-primary-700">VIDA EN MONTERREY</p>
+  <h2 class="mt-1 text-3xl font-black text-gray-900">몬테레이 생활 <span class="text-lg text-gray-400 font-bold">매일 바뀌는 정보</span></h2>
+
+  <div class="mt-6 grid grid-cols-12 gap-6">
+
+    <!-- 기존 카드 (흐리게) -->
+    <div class="card old col-span-4 h-40"><p class="font-black">🗣 오늘의 스페인어 한마디</p><p class="mt-6 text-2xl font-black">¿Me puede ayudar?</p></div>
+    <div class="card old col-span-4 h-40"><p class="font-black">🧮 환율 계산기</p><p class="mt-6 text-2xl font-black text-right">500 MXN</p></div>
+    <div class="card old col-span-4 h-40"><p class="font-black">🌤 몬테레이 5일 날씨</p><p class="mt-6 text-2xl">☀️ 🌤 🌤 ☁️ ☁️</p></div>
+
+    <!-- NEW ① 한국 통화 가능 시간 -->
+    <div class="card col-span-7">
+      <span class="new">NEW · 한국 통화 시간</span>
+      <div class="flex items-center justify-between">
+        <p class="font-black text-gray-900">📞 한국과 통화하기 좋은 시간</p>
+        <span class="text-[11px] text-gray-400">한국은 몬테레이보다 15시간 빠름</span>
+      </div>
+
+      <div class="mt-4 flex items-center gap-4">
+        <div id="callBadge" class="shrink-0 rounded-2xl px-4 py-3 text-center"></div>
+        <div class="flex-1">
+          <p class="text-lg font-black text-gray-900" id="callTitle"></p>
+          <p class="text-sm text-gray-500" id="callSub"></p>
+        </div>
+        <div class="text-right shrink-0">
+          <p class="text-[11px] font-bold tracking-widest text-gray-400">지금 한국</p>
+          <p class="text-3xl font-black tabular-nums" id="kstNow"></p>
+          <p class="text-xs text-gray-500" id="kstDate"></p>
+        </div>
+      </div>
+
+      <!-- 24시간 막대 (몬테레이 시간 기준) -->
+      <div class="mt-5">
+        <div class="relative h-10 rounded-xl bg-gray-100 overflow-hidden" id="bar"></div>
+        <div class="mt-1 flex justify-between text-[10px] text-gray-400 tabular-nums">
+          <span>0시</span><span>3시</span><span>6시</span><span>9시</span><span>12시</span><span>15시</span><span>18시</span><span>21시</span><span>24시</span>
+        </div>
+        <div class="mt-2 flex flex-wrap gap-4 text-[11px] text-gray-500">
+          <span class="flex items-center gap-1"><i class="w-3 h-3 rounded bg-primary-500 inline-block"></i>한국 근무시간 (평일 9~18시)</span>
+          <span class="flex items-center gap-1"><i class="w-3 h-3 rounded bg-amber-300 inline-block"></i>한국 점심시간</span>
+          <span class="flex items-center gap-1"><i class="w-0.5 h-3 bg-rose-500 inline-block"></i>지금 (몬테레이)</span>
+          <span class="ml-auto">몬테레이 시간 기준</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- NEW ② 다가오는 휴일 + 긴급 연락처 -->
+    <div class="card col-span-5 flex flex-col">
+      <span class="new">NEW · 휴일 + 긴급 연락처</span>
+
+      <div class="flex items-center justify-between">
+        <p class="font-black text-gray-900">🗓 다가오는 휴일</p>
+        <span class="text-[11px] text-gray-400">멕시코 · 한국 공휴일</span>
+      </div>
+      <ul class="mt-3 space-y-2" id="hol"></ul>
+
+      <div class="mt-5 pt-4 border-t border-gray-100">
+        <div class="flex items-center justify-between">
+          <p class="font-black text-gray-900">🚨 긴급 연락처</p>
+          <span class="text-[11px] text-gray-400">누르면 바로 전화·지도</span>
+        </div>
+        <div class="mt-3 grid grid-cols-2 gap-2">
+          <a href="tel:911" class="rounded-xl bg-rose-50 hover:bg-rose-100 border border-rose-100 px-3 py-2.5">
+            <p class="text-xs font-bold text-rose-700">🚓 경찰·구급·소방</p>
+            <p class="text-xl font-black text-rose-700 leading-tight">911</p>
+          </a>
+          <a href="tel:+528132330975" class="rounded-xl bg-primary-50 hover:bg-primary-100 border border-primary-100 px-3 py-2.5">
+            <p class="text-xs font-bold text-primary-800">🏠 늘봄 사장님</p>
+            <p class="text-sm font-black text-primary-800 leading-tight mt-1">+52 813 233 0975</p>
+          </a>
+          <a href="tel:+82232100404" class="rounded-xl bg-gray-50 hover:bg-gray-100 border border-gray-100 px-3 py-2.5">
+            <p class="text-xs font-bold text-gray-600">📞 외교부 영사콜센터 (24시간)</p>
+            <p class="text-sm font-black text-gray-800 leading-tight mt-1">+82 2 3210 0404</p>
+          </a>
+          <a href="https://www.google.com/maps/search/hospital+cerca+de+Apodaca+N.L." target="_blank" class="rounded-xl bg-gray-50 hover:bg-gray-100 border border-gray-100 px-3 py-2.5">
+            <p class="text-xs font-bold text-gray-600">🏥 가까운 병원·약국</p>
+            <p class="text-sm font-black text-gray-800 leading-tight mt-1">지도에서 찾기 ›</p>
+          </a>
+        </div>
+      </div>
+    </div>
+
+    <!-- NEW ③ 오늘의 사진 -->
+    <div class="col-span-7 relative">
+      <span class="new">NEW · 오늘의 사진</span>
+      <div class="relative h-[400px] rounded-3xl overflow-hidden bg-gray-800 group" id="photo">
+        <img id="phImg" class="absolute inset-0 w-full h-full object-cover transition-opacity duration-500" alt="">
+        <div class="absolute inset-0 bg-gradient-to-t from-black/80 via-black/10 to-black/30"></div>
+        <div class="absolute top-4 left-4 flex items-center gap-2">
+          <span class="px-3 py-1 rounded-full bg-white/90 text-gray-900 text-xs font-black">📷 오늘의 몬테레이</span>
+          <span class="px-2.5 py-1 rounded-full bg-black/40 text-white text-[11px] font-bold" id="phCat"></span>
+        </div>
+        <button onclick="nextPhoto()" class="absolute top-4 right-4 px-3 py-1.5 rounded-full bg-black/40 hover:bg-black/60 text-white text-xs font-bold backdrop-blur">다른 사진 ›</button>
+        <div class="absolute left-6 right-6 bottom-6 text-white">
+          <p class="text-3xl font-black drop-shadow" id="phName">불러오는 중…</p>
+          <p class="mt-2 text-white/85 leading-relaxed line-clamp-2 max-w-2xl" id="phDesc"></p>
+          <div class="mt-4 flex items-center gap-3">
+            <a id="phMap" target="_blank" class="px-4 py-2 rounded-full bg-white text-gray-900 text-sm font-bold">📍 지도에서 보기</a>
+            <span class="text-xs text-white/60" id="phTags"></span>
+          </div>
+        </div>
+      </div>
+      <p class="mt-2 text-[11px] text-gray-400">사장님이 이미 등록한 <b>추천 장소</b> 사진에서 매일 한 곳을 골라 크게 보여 줍니다 (따로 입력할 것 없음). 지금 보이는 것도 실제 등록된 장소입니다.</p>
+    </div>
+
+    <!-- NEW ④ 손님 요청 바로 보내기 -->
+    <div class="card col-span-5">
+      <span class="new">NEW · 손님 요청</span>
+      <div class="flex items-center justify-between">
+        <p class="font-black text-gray-900">🛎 필요한 게 있으세요?</p>
+        <span class="text-[11px] text-gray-400">사장님 휴대폰으로 바로 알림</span>
+      </div>
+
+      <form id="reqForm" class="mt-4" onsubmit="sendReq(event)">
+        <p class="text-xs font-bold text-gray-500">무엇이 필요하세요?</p>
+        <div class="mt-2 grid grid-cols-3 gap-2" id="reqTypes"></div>
+
+        <div class="mt-4 grid grid-cols-2 gap-2">
+          <label class="text-xs font-bold text-gray-500">묵는 집
+            <select class="mt-1 w-full border border-gray-300 rounded-lg px-2 py-2 text-sm font-medium text-gray-800">
+              <option>Almería 302</option><option>Almería 304</option><option>Granada 115</option><option>Toledo 210</option>
+            </select>
+          </label>
+          <label class="text-xs font-bold text-gray-500">이름 (선택)
+            <input class="mt-1 w-full border border-gray-300 rounded-lg px-2 py-2 text-sm" placeholder="예: 김민수">
+          </label>
+        </div>
+        <textarea rows="2" class="mt-2 w-full border border-gray-300 rounded-lg px-3 py-2 text-sm" placeholder="자세한 내용 (예: 2층 욕실 수건 4장 부탁드려요)"></textarea>
+
+        <button class="mt-3 w-full h-11 rounded-xl bg-primary-700 hover:bg-primary-800 text-white font-bold">요청 보내기</button>
+      </form>
+      <div id="reqDone" class="hidden mt-4 rounded-2xl bg-primary-50 border border-primary-100 p-5 text-center">
+        <p class="text-3xl">✅</p>
+        <p class="mt-2 font-black text-primary-800">요청을 보냈어요</p>
+        <p class="text-sm text-gray-600 mt-1">사장님께 알림이 갔습니다. 급하면 카카오톡으로도 연락 주세요.</p>
+        <p class="mt-2 text-[11px] text-gray-400">(미리보기라 실제로는 보내지 않았습니다)</p>
+        <button onclick="resetReq()" class="mt-3 text-sm font-bold text-primary-700 hover:underline">다른 요청 보내기</button>
+      </div>
+    </div>
+
+    <!-- 기존 카드 (흐리게) -->
+    <div class="card old col-span-12 h-28"><p class="font-black">🚗 늘봄에서 출발하면</p><p class="mt-4 text-sm">✈️ 공항 15~20분 · 🏭 기아 25~35분 · 🏭 모비스 20~30분 · 🏗 아포다카 15~20분 · 🏙 센트로 30~40분</p></div>
+  </div>
+</section>
+
+<script>
+// ---------- ① 한국 통화 시간 ----------
+const fmtParts = tz => {
+  const p = new Intl.DateTimeFormat('en-US',{timeZone:tz,hour:'2-digit',minute:'2-digit',weekday:'short',month:'numeric',day:'numeric',hour12:false}).formatToParts(new Date());
+  const g = t => p.find(x=>x.type===t)?.value;
+  return { h: +g('hour') % 24, m: +g('minute'), wd: g('weekday'), mo: g('month'), d: g('day') };
+};
+const WD_KO = {Sun:'일',Mon:'월',Tue:'화',Wed:'수',Thu:'목',Fri:'금',Sat:'토'};
+// 몬테레이 h시 → 한국 (h+15)시
+const kstOf = h => (h + 15) % 24;
+const renderCall = () => {
+  const mty = fmtParts('America/Monterrey'), kst = fmtParts('Asia/Seoul');
+  kstNow.textContent = `${String(kst.h).padStart(2,'0')}:${String(kst.m).padStart(2,'0')}`;
+  kstDate.textContent = `${kst.mo}월 ${kst.d}일 (${WD_KO[kst.wd]})`;
+  const weekend = kst.wd === 'Sat' || kst.wd === 'Sun' || (kst.wd === 'Fri' && kst.h >= 18);
+  let state, title, sub;
+  if (weekend) { state='off'; title='한국은 주말이에요'; sub='월요일 오전 9시(한국) = 몬테레이 일요일 저녁 6시부터 통화 가능'; }
+  else if (kst.h >= 12 && kst.h < 13) { state='lunch'; title='한국은 지금 점심시간'; sub='몬테레이 밤 10시쯤 다시 연락하면 좋아요'; }
+  else if (kst.h >= 9 && kst.h < 18) { state='on'; const left = 18 - kst.h; title='지금 한국은 근무 중 · 통화 OK'; sub=`한국 퇴근(18시)까지 약 ${left}시간 · 몬테레이 새벽 3시까지`; }
+  else if (kst.h >= 18 && kst.h < 22) { state='late'; title='한국은 퇴근 후 저녁 시간'; sub='급한 일이 아니면 내일 오전 9시(한국) = 몬테레이 오늘 저녁 6시 이후에'; }
+  else { state='off'; title='한국은 지금 밤·새벽'; sub='한국 오전 9시 = 몬테레이 저녁 6시부터 통화하기 좋아요'; }
+  const badge = { on:['bg-primary-600 text-white','🟢','통화 OK'], lunch:['bg-amber-100 text-amber-800','🍱','점심'], late:['bg-orange-100 text-orange-800','🌆','퇴근 후'], off:['bg-gray-100 text-gray-600','🌙','쉬는 시간'] }[state];
+  callBadge.className = `shrink-0 rounded-2xl px-4 py-3 text-center ${badge[0]}`;
+  callBadge.innerHTML = `<p class="text-2xl leading-none">${badge[1]}</p><p class="text-xs font-black mt-1">${badge[2]}</p>`;
+  callTitle.textContent = title; callSub.textContent = sub;
+
+  // 막대: 몬테레이 0~24시 중 한국 근무(9~18 KST) = 몬테레이 18~24, 0~3 / 점심(12~13 KST) = 몬테레이 21~22
+  const seg = (from, to, cls, label='') => `<div class="absolute top-0 bottom-0 ${cls} flex items-center justify-center text-[10px] font-bold text-white" style="left:${from/24*100}%;width:${(to-from)/24*100}%">${label}</div>`;
+  const now = mty.h + mty.m/60;
+  bar.innerHTML =
+    seg(0,3,'bg-primary-500','한국 15~18시') + seg(18,21,'bg-primary-500','한국 9~12시') + seg(21,22,'bg-amber-300','') + seg(22,24,'bg-primary-500','13~15시') +
+    `<div class="absolute top-0 bottom-0 w-0.5 bg-rose-500" style="left:${now/24*100}%"><span class="absolute -top-0.5 left-1 text-[10px] font-black text-rose-600 whitespace-nowrap bg-white/80 px-1 rounded">지금 ${String(mty.h).padStart(2,'0')}:${String(mty.m).padStart(2,'0')}</span></div>`;
+};
+renderCall(); setInterval(renderCall, 30000);
+
+// ---------- ② 다가오는 휴일 ----------
+// [날짜, 끝날짜(연휴), 나라, 이름, 메모]  ※ 실제 적용 시 연도별 목록을 넣고 해마다 갱신
+const HOLIDAYS = [
+  ['2026-12-12','', 'MX','과달루페 성모 축일','은행 휴무 · 관공서 단축'],
+  ['2026-12-25','', 'BOTH','성탄절','양국 모두 휴일'],
+  ['2027-01-01','', 'BOTH','새해 첫날','양국 모두 휴일'],
+  ['2027-02-01','', 'MX','헌법 기념일','멕시코 공휴일 (월요일)'],
+  ['2027-02-05','2027-02-08','KR','설날 연휴','한국 본사 연락 어려움 (대체휴일 포함)'],
+  ['2027-03-01','', 'KR','삼일절','한국 공휴일'],
+  ['2027-03-15','', 'MX','베니토 후아레스 탄생일','멕시코 공휴일 (월요일)'],
+];
+const FLAG = { MX:'<span class="text-[10px] font-black text-white bg-emerald-600 rounded px-1 py-px mr-1 align-middle">멕시코</span>', KR:'<span class="text-[10px] font-black text-white bg-sky-600 rounded px-1 py-px mr-1 align-middle">한국</span>', BOTH:'<span class="text-[10px] font-black text-white bg-amber-500 rounded px-1 py-px mr-1 align-middle">양국</span>' };
+const TONE = { MX:'bg-emerald-50 text-emerald-700', KR:'bg-sky-50 text-sky-700', BOTH:'bg-amber-50 text-amber-700' };
+(() => {
+  const today = new Intl.DateTimeFormat('en-CA',{timeZone:'America/Monterrey'}).format(new Date());
+  const wd = ['일','월','화','수','목','금','토'];
+  const list = HOLIDAYS.filter(h => (h[1] || h[0]) >= today).slice(0, 3);
+  hol.innerHTML = list.map(([d, e, c, name, memo]) => {
+    const dt = new Date(d + 'T12:00:00');
+    const days = Math.round((dt - new Date(today + 'T12:00:00')) / 86400000);
+    const dd = days <= 0 ? '오늘' : days === 1 ? '내일' : `D-${days}`;
+    const range = e ? ` ~ ${+e.slice(5,7)}/${+e.slice(8)}` : '';
+    return `<li class="flex items-center gap-3 rounded-xl px-3 py-2 ${TONE[c]}">
+      <div class="w-12 text-center shrink-0"><p class="text-[10px] font-bold opacity-80">${dt.getMonth()+1}월 ${wd[dt.getDay()]}</p><p class="text-lg font-black leading-none">${dt.getDate()}</p></div>
+      <div class="flex-1 min-w-0"><p class="text-sm font-bold text-gray-900 truncate">${FLAG[c]}${name}<span class="font-medium text-gray-500">${range}</span></p><p class="text-[11px] text-gray-600 truncate">${memo}</p></div>
+      <span class="text-xs font-black shrink-0">${dd}</span></li>`;
+  }).join('');
+})();
+
+// ---------- ③ 오늘의 사진 (실제 추천 장소 데이터) ----------
+const CAT = { korean:'🇰🇷 한인 편의시설', food:'🍽 맛집', shopping:'🛍 쇼핑', tour:'🏞 관광 명소' };
+let places = [], pi = 0;
+const showPhoto = () => {
+  const p = places[pi % places.length]; if (!p) return;
+  phImg.style.opacity = 0;
+  setTimeout(() => { phImg.src = p.img; phImg.onload = () => phImg.style.opacity = 1; }, 150);
+  phName.textContent = p.name; phDesc.textContent = p.desc; phCat.textContent = CAT[p.cat] || '';
+  phMap.href = p.map || `https://www.google.com/maps/search/${encodeURIComponent(p.name + ' Monterrey')}`;
+  phTags.textContent = p.tags.map(t => '#' + t).join(' ');
+};
+const nextPhoto = () => { pi++; showPhoto(); };
+fetch('https://firestore.googleapis.com/v1/projects/gen-lang-client-0912692873/databases/(default)/documents/recommendations?pageSize=100')
+  .then(r => r.json()).then(d => {
+    const v = f => f?.stringValue || '';
+    places = (d.documents || []).map(doc => { const f = doc.fields || {}; return {
+      name: v(f.name), desc: v(f.description), img: v(f.imageUrl), map: v(f.mapUrl), cat: v(f.category),
+      tags: (f.tags?.arrayValue?.values || []).map(x => x.stringValue).slice(0, 3) }; })
+      .filter(p => p.img && p.name)
+      .sort((a, b) => (b.cat === 'tour') - (a.cat === 'tour')); // 관광 명소 먼저
+    const day = Math.floor(Date.now() / 86400000);
+    pi = day % Math.max(1, places.length);
+    showPhoto();
+  }).catch(() => { phName.textContent = '사진을 불러오지 못했습니다'; });
+
+// ---------- ④ 손님 요청 ----------
+const TYPES = [['🧺','수건·휴지'],['🧹','청소'],['🔧','고장·수리'],['💡','전기·물'],['📶','와이파이'],['💬','기타']];
+let sel = 0;
+const renderTypes = () => reqTypes.innerHTML = TYPES.map(([i,t],k) => `<button type="button" onclick="sel=${k};renderTypes()" class="h-14 rounded-xl border text-sm font-bold flex flex-col items-center justify-center ${k===sel?'border-primary-500 bg-primary-50 text-primary-800 ring-1 ring-primary-300':'border-gray-200 text-gray-600 hover:bg-gray-50'}"><span class="text-lg leading-none">${i}</span>${t}</button>`).join('');
+renderTypes();
+const sendReq = e => { e.preventDefault(); reqForm.classList.add('hidden'); reqDone.classList.remove('hidden'); };
+const resetReq = () => { reqDone.classList.add('hidden'); reqForm.classList.remove('hidden'); };
+</script>
+</body>
+</html>
