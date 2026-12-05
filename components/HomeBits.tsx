@@ -20,6 +20,49 @@ export const useGuestPhotos = (galleryMedia: GalleryMediaItem[]) => useMemo(
     [galleryMedia],
 );
 
+// 첫 화면용: 숙소 사진과 식당 사진을 번갈아 섞음 (숙소 → 식당 → 숙소 …)
+export const useMixedPhotos = (galleryMedia: GalleryMediaItem[]) => useMemo(() => {
+    const imgs = galleryMedia
+        .filter((m): m is GalleryImage => m.type === 'image' && m.isVisible !== false && !!m.url)
+        .sort((a, b) => (a.order ?? 0) - (b.order ?? 0));
+    const g = imgs.filter(m => m.category === 'guesthouse');
+    const r = imgs.filter(m => m.category !== 'guesthouse');
+    const out: GalleryImage[] = [];
+    for (let i = 0; i < Math.max(g.length, r.length); i++) {
+        if (g[i]) out.push(g[i]);
+        if (r[i]) out.push(r[i]);
+    }
+    return out;
+}, [galleryMedia]);
+
+// 일정 시간마다 1씩 늘어나는 순번 (화면이 안 보일 때는 멈춤)
+export const useTicker = (ms: number, enabled = true) => {
+    const [n, setN] = useState(0);
+    useEffect(() => {
+        if (!enabled) return;
+        const id = setInterval(() => { if (!document.hidden) setN(x => x + 1); }, ms);
+        return () => clearInterval(id);
+    }, [ms, enabled]);
+    return n;
+};
+
+// 사진이 바뀔 때 부드럽게 겹쳐 바뀌는 이미지 (부모는 relative + 크기 지정)
+export const FadePhoto: React.FC<{ src: string; alt?: string; className?: string }> = ({ src, alt = '', className = '' }) => {
+    const [layers, setLayers] = useState<{ src: string; shown: boolean }[]>([{ src, shown: true }]);
+    useEffect(() => {
+        setLayers(ls => (ls[ls.length - 1]?.src === src ? ls : [...ls.slice(-1), { src, shown: false }]));
+    }, [src]);
+    const onLoad = (s: string) => setLayers(ls => ls.map(l => (l.src === s ? { ...l, shown: true } : l)));
+    return (
+        <>
+            {layers.map((l, i) => (
+                <img key={l.src} src={l.src} alt={alt} draggable={false} onLoad={() => onLoad(l.src)}
+                    className={`absolute inset-0 w-full h-full object-cover select-none pointer-events-none transition-opacity duration-1000 ${l.shown || i === 0 ? 'opacity-100' : 'opacity-0'} ${className}`} />
+            ))}
+        </>
+    );
+};
+
 const useT = () => {
     const { lang } = useLang();
     return { lang, t: (ko: string, es: string) => (lang === 'es' ? es : ko) };

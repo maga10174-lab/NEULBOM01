@@ -4,7 +4,8 @@ import { HomeIcon, InfoIcon, MapPinIcon, CheckCircleIcon, SparkleIcon, Newspaper
 import { PanelModal, FuelPanel, TrafficPanel } from './DesktopMobilityPanels';
 import { useHeadlines } from './NewsHeadlines';
 import { timeAgo } from '../services/newsService';
-import { PerkChips, ClockRatesCard, RestaurantCard, TodayStatusChips, useGuestPhotos, FALLBACK_HERO } from './HomeBits';
+import { LocationCard } from './LocationCard';
+import { PerkChips, ClockRatesCard, RestaurantCard, TodayStatusChips, useMixedPhotos, useTicker, FadePhoto, FALLBACK_HERO } from './HomeBits';
 import { useLang } from '../services/lang';
 import { DesktopLifeSection } from './DesktopLifeSection';
 
@@ -54,10 +55,11 @@ export const DesktopHome: React.FC<{
     hasMyBookings: boolean;
     onOpenModal: (key: string) => void;
     onOpenGallery: () => void;
+    onOpenLocation: () => void;
     onOpenRecommendations: (c: RecommendationCategory) => void;
     onOpenMyBooking: () => void;
     onBook?: () => void;
-}> = ({ galleryMedia, recommendations, visitorCount, hasMyBookings, onOpenModal, onOpenGallery, onOpenRecommendations, onOpenMyBooking, onBook }) => {
+}> = ({ galleryMedia, recommendations, visitorCount, hasMyBookings, onOpenModal, onOpenGallery, onOpenLocation, onOpenRecommendations, onOpenMyBooking, onBook }) => {
     const { lang } = useLang();
     // 짧은 글자는 한 언어로만 (스페인어 모드면 스페인어, 그 밖에는 한국어)
     const t = (ko: string, es: string) => (lang === 'es' ? es : ko);
@@ -65,12 +67,15 @@ export const DesktopHome: React.FC<{
     const [panel, setPanel] = useState<null | 'fuel' | 'traffic'>(null);
     const closePanel = React.useCallback(() => setPanel(null), []);
 
-    const allPhotos = useGuestPhotos(galleryMedia);
-    const hero = allPhotos[0]?.url || FALLBACK_HERO;
-    const photos = allPhotos.slice(1, 5);
-    // 사진이 있는 추천 장소 3곳 (열 때마다 다르게)
+    // 숙소·식당 사진을 번갈아 6초마다 바꿔 보여 줌 (누를 수 없음)
+    const allPhotos = useMixedPhotos(galleryMedia);
+    const tick = useTicker(6000, allPhotos.length > 1);
+    const at = (k: number) => allPhotos.length ? allPhotos[(tick + k) % allPhotos.length] : undefined;
+    const hero = at(0)?.url || FALLBACK_HERO;
+    const photos = allPhotos.length > 1 ? [1, 2, 3, 4].slice(0, allPhotos.length - 1).map(k => at(k)!) : [];
+    // 사진이 있는 추천 장소 1곳 (열 때마다 다르게) + 게스트하우스 위치 카드
     const recPicks = useMemo(
-        () => [...recommendations.filter(r => r.imageUrl)].sort(() => Math.random() - 0.5).slice(0, 3),
+        () => [...recommendations.filter(r => r.imageUrl)].sort(() => Math.random() - 0.5).slice(0, 1),
         [recommendations],
     );
 
@@ -137,7 +142,7 @@ export const DesktopHome: React.FC<{
             <main className={`relative ${screenH} min-h-[680px] p-5 xl:p-7 grid grid-cols-12 grid-rows-6 gap-5`}>
                 {/* 큰 사진 */}
                 <div className="col-span-7 row-span-4 relative rounded-3xl overflow-hidden bg-gray-800 shadow-sm">
-                    <img src={hero} alt="" className="absolute inset-0 w-full h-full object-cover" />
+                    <FadePhoto src={hero} />
                     <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/15 to-transparent" />
                     <div className="absolute left-8 right-8 bottom-7 text-white">
                         <h1 className="font-pen text-5xl xl:text-7xl leading-none drop-shadow-lg whitespace-nowrap">봄처럼 따뜻한 쉼, 늘봄</h1>
@@ -145,10 +150,10 @@ export const DesktopHome: React.FC<{
                         <PerkChips className="mt-3" onClick={() => onOpenModal('services')} />
                         {photos.length > 0 && (
                             <div className="mt-4 flex gap-2.5">
-                                {photos.map(p => (
-                                    <button key={p.id} onClick={onOpenGallery} className="w-20 xl:w-24 aspect-[4/3] rounded-lg overflow-hidden ring-2 ring-white/70 hover:ring-white hover:scale-105 transition-transform">
-                                        <img src={p.url} alt={p.alt} className="w-full h-full object-cover" />
-                                    </button>
+                                {photos.map((p, k) => (
+                                    <div key={k} className="relative w-20 xl:w-24 aspect-[4/3] rounded-lg overflow-hidden ring-2 ring-white/70 bg-black/20">
+                                        <FadePhoto src={p.url} alt={p.alt} />
+                                    </div>
                                 ))}
                                 <button onClick={onOpenGallery} className="px-4 rounded-lg bg-white/20 hover:bg-white/30 backdrop-blur text-sm font-bold whitespace-nowrap">
                                     {t('사진 더 보기 ›', 'Ver fotos ›')}
@@ -164,7 +169,7 @@ export const DesktopHome: React.FC<{
                 {/* 오늘의 늘봄 식당 */}
                 <div className="col-span-5 row-span-2 grid min-h-0"><RestaurantCard onOpen={() => onOpenModal('services')} /></div>
 
-                {/* 주변 추천 */}
+                {/* 주변 추천 1곳 + 게스트하우스 위치(넓게) */}
                 <div className="col-span-7 row-span-2 grid grid-cols-3 gap-5 min-h-0">
                     {recPicks.map(r => (
                         <button key={r.id} onClick={() => onOpenRecommendations(r.category)} className="group relative rounded-3xl overflow-hidden bg-gray-200 text-left min-h-0">
@@ -177,10 +182,11 @@ export const DesktopHome: React.FC<{
                         </button>
                     ))}
                     {recPicks.length === 0 && (
-                        <button onClick={() => onOpenModal('recommendations')} className={`${CARD} col-span-3 flex items-center justify-center font-bold text-gray-500`}>
+                        <button onClick={() => onOpenModal('recommendations')} className={`${CARD} col-span-1 flex items-center justify-center font-bold text-gray-500`}>
                             <SparkleIcon className="w-5 h-5 mr-2 text-amber-500" />{t('주변 추천 보기', 'Recomendados')}
                         </button>
                     )}
+                    <div className="col-span-2 grid min-h-0"><LocationCard pc onOpenMap={onOpenLocation} onOpenRoutes={() => onOpenModal('directions')} /></div>
                 </div>
 
                 {/* 뉴스 */}

@@ -7,8 +7,10 @@ import { CalendarIcon, BuildingIcon, InfoIcon, CloseIcon, PaperAirplaneIcon, Use
 import { Modal } from './Modal';
 import { NewsPaper } from './NewsHeadlines';
 import { DesktopHome } from './DesktopHome';
-import { PerkChips, ClockRatesCard, TodayMiniCards, useGuestPhotos, FALLBACK_HERO } from './HomeBits';
+import { PerkChips, ClockRatesCard, TodayMiniCards, useMixedPhotos, useTicker, FadePhoto, FALLBACK_HERO } from './HomeBits';
 import { ComplexMap } from './ComplexMap';
+import { LocationCard } from './LocationCard';
+import { GalleryView, galleryImages } from './GalleryView';
 import { useLang } from '../services/lang';
 import { MyBookingStatus } from './MyBookingStatus';
 import { RecommendationsView } from './RecommendationsView';
@@ -119,6 +121,7 @@ export const Introduction: React.FC<IntroductionProps> = ({
     const [isGalleryOpen, setIsGalleryOpen] = useState(false);
     const [selectedCategory, setSelectedCategory] = useState<GalleryCategory | null>(null);
     const [isLocationOpen, setIsLocationOpen] = useState(false); // 소개 > 게스트 하우스 위치
+    const [locationFromHome, setLocationFromHome] = useState(false); // 메인화면 위치 카드로 열었으면 뒤로 = 닫기
     const [deferredPrompt, setDeferredPrompt] = useState<any>(null);
     const [isIOS, setIsIOS] = useState(false);
     const [isStandalone, setIsStandalone] = useState(false);
@@ -178,7 +181,7 @@ export const Introduction: React.FC<IntroductionProps> = ({
                     return true;
                 }
                 // 2. Gallery Category / 위치 화면
-                if (isLocationOpen) {
+                if (isLocationOpen && !locationFromHome) {
                     setIsLocationOpen(false);
                     return true;
                 }
@@ -206,10 +209,13 @@ export const Introduction: React.FC<IntroductionProps> = ({
         } else if (unregisterBackHandler) {
             unregisterBackHandler();
         }
-    }, [isGalleryOpen, selectedCategory, isLocationOpen, selectedMediaIndex, activeModal, selectedRecCategory, registerBackHandler, unregisterBackHandler]);
+    }, [isGalleryOpen, selectedCategory, isLocationOpen, locationFromHome, selectedMediaIndex, activeModal, selectedRecCategory, registerBackHandler, unregisterBackHandler]);
 
     const visibleMedia = galleryMedia.filter(m => m.isVisible !== false);
-    const guestPhotos = useGuestPhotos(galleryMedia);
+    // 첫 화면 사진: 숙소·식당 사진을 번갈아 6초마다 바꿈 (누를 수 없음)
+    const guestPhotos = useMixedPhotos(galleryMedia);
+    const photoTick = useTicker(6000, guestPhotos.length > 1);
+    const photoAt = (k: number) => guestPhotos[(photoTick + k) % guestPhotos.length];
     // 첫 화면 짧은 글자는 한 언어로만 (스페인어 모드면 스페인어, 그 밖에는 한국어)
     const t1 = (ko: string, es: string) => (lang === 'es' ? es : ko);
 
@@ -250,16 +256,23 @@ export const Introduction: React.FC<IntroductionProps> = ({
     };
 
     const handleOpenGallery = () => {
+        setLocationFromHome(false);
         setSelectedCategory(null);
         setIsLocationOpen(false);
         setIsGalleryOpen(true);
     };
 
+    // 메인화면 위치 카드 → 위치 화면(위성 지도 + 단지 안내도) 바로 열기
+    const handleOpenLocation = () => {
+        setLocationFromHome(true);
+        setSelectedCategory(null);
+        setIsLocationOpen(true);
+        setIsGalleryOpen(true);
+    };
+
     const handleCloseGallery = () => {
-        if (isLocationOpen) {
+        if (isLocationOpen && !locationFromHome) {
             setIsLocationOpen(false);
-        } else if (selectedCategory !== null) {
-            setSelectedCategory(null);
         } else {
             setIsGalleryOpen(false);
             setSelectedCategory(null);
@@ -271,41 +284,19 @@ export const Introduction: React.FC<IntroductionProps> = ({
         setSelectedRecCategory(null);
     };
 
-    const filteredMedia = visibleMedia.filter(m => selectedCategory === null || m.category === selectedCategory);
-
-    const openLightbox = (index: number) => {
-        const originalIndex = visibleMedia.findIndex(item => item.id === filteredMedia[index].id);
-        if (originalIndex !== -1 && visibleMedia[originalIndex].type === 'image') {
-            setSelectedMediaIndex(originalIndex);
-        }
-    };
-
     const closeLightbox = () => setSelectedMediaIndex(null);
 
-    const nextMedia = () => {
+    // 크게 보기 이전/다음: 사진 페이지 탭에 보이는 순서 그대로
+    const stepMedia = (dir: 1 | -1) => {
         if (selectedMediaIndex === null) return;
-        const currentCategoryImages = visibleMedia.filter(m => m.type === 'image' && m.category === selectedCategory);
-        const currentIndexInCategory = currentCategoryImages.findIndex(m => m.id === visibleMedia[selectedMediaIndex].id);
-
-        if (currentIndexInCategory !== -1) {
-            const nextItemInCategory = currentCategoryImages[(currentIndexInCategory + 1) % currentCategoryImages.length];
-            const nextOverallIndex = visibleMedia.findIndex(m => m.id === nextItemInCategory.id);
-            setSelectedMediaIndex(nextOverallIndex);
-        }
+        const list = galleryImages(galleryMedia, selectedCategory);
+        const cur = list.findIndex(m => m.id === visibleMedia[selectedMediaIndex].id);
+        if (cur === -1 || list.length === 0) return;
+        const next = list[(cur + dir + list.length) % list.length];
+        setSelectedMediaIndex(visibleMedia.findIndex(m => m.id === next.id));
     };
-
-    const prevMedia = () => {
-        if (selectedMediaIndex === null) return;
-        const currentCategoryImages = visibleMedia.filter(m => m.type === 'image' && m.category === selectedCategory);
-        const currentIndexInCategory = currentCategoryImages.findIndex(m => m.id === visibleMedia[selectedMediaIndex].id);
-
-        if (currentIndexInCategory !== -1) {
-            const prevItemInCategory = currentCategoryImages[(currentIndexInCategory - 1 + currentCategoryImages.length) % currentCategoryImages.length];
-            const prevOverallIndex = visibleMedia.findIndex(m => m.id === prevItemInCategory.id);
-            setSelectedMediaIndex(prevOverallIndex);
-        }
-    };
-
+    const nextMedia = () => stepMedia(1);
+    const prevMedia = () => stepMedia(-1);
 
     useEffect(() => {
         const handleKeyDown = (e: KeyboardEvent) => {
@@ -317,7 +308,7 @@ export const Introduction: React.FC<IntroductionProps> = ({
 
         window.addEventListener('keydown', handleKeyDown);
         return () => window.removeEventListener('keydown', handleKeyDown);
-    }, [selectedMediaIndex, visibleMedia, selectedCategory]);
+    }, [selectedMediaIndex, visibleMedia, selectedCategory, galleryMedia]);
 
     // Category metadata for Recommendations
     const recCategories: {
@@ -480,6 +471,7 @@ export const Introduction: React.FC<IntroductionProps> = ({
                 hasMyBookings={hasMyBookings}
                 onOpenModal={(key) => setActiveModal(key)}
                 onOpenGallery={handleOpenGallery}
+                onOpenLocation={handleOpenLocation}
                 onOpenRecommendations={(c) => { setActiveModal('recommendations'); setSelectedRecCategory(c); }}
                 onOpenMyBooking={() => setIsMyBookingOpen(true)}
                 onBook={onBook}
@@ -490,7 +482,7 @@ export const Introduction: React.FC<IntroductionProps> = ({
                 <div className="w-full max-w-md md:max-w-2xl mx-auto">
                     {/* ① 실제 숙소 사진 + ② 혜택 */}
                     <div className="relative h-[300px] sm:h-[380px] overflow-clip bg-gray-800 md:mt-4 md:rounded-3xl">
-                        <img src={guestPhotos[0]?.url || FALLBACK_HERO} alt="" className="absolute inset-0 w-full h-full object-cover animate-zoom-in-bg" />
+                        <FadePhoto src={guestPhotos.length ? photoAt(0).url : FALLBACK_HERO} className="animate-zoom-in-bg" />
                         <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/10 to-black/25" />
                         <div className="absolute top-3 right-3 px-2.5 py-1 bg-black/35 backdrop-blur-sm rounded-full flex items-center gap-1.5 text-white/90">
                             <UserIcon className="w-3.5 h-3.5" />
@@ -508,14 +500,14 @@ export const Introduction: React.FC<IntroductionProps> = ({
                         {guestPhotos.length > 1 && (
                             <div className="pt-4">
                                 <div className="flex items-center justify-between">
-                                    <p className="font-black text-sm text-gray-900 flex items-center gap-1.5"><CameraIcon className="w-4 h-4 text-gray-500" />{t1('숙소 사진', 'Nuestra casa')}</p>
+                                    <p className="font-black text-sm text-gray-900 flex items-center gap-1.5"><CameraIcon className="w-4 h-4 text-gray-500" />{t1('숙소 · 식당 사진', 'Casa y comedor')}</p>
                                     <button onClick={handleOpenGallery} className="text-xs font-bold text-primary-700">{t1('전체 보기 ›', 'Ver todo ›')}</button>
                                 </div>
                                 <div className="mt-2 -mx-4 px-4 flex gap-2 overflow-x-auto overflow-y-hidden no-scrollbar">
-                                    {guestPhotos.slice(1, 9).map(p => (
-                                        <button key={p.id} onClick={handleOpenGallery} className="w-28 h-20 sm:w-36 sm:h-24 rounded-xl overflow-hidden shrink-0 bg-gray-200">
-                                            <img src={p.url} alt={p.alt} loading="lazy" className="w-full h-full object-cover" />
-                                        </button>
+                                    {Array.from({ length: Math.min(8, guestPhotos.length - 1) }, (_, k) => photoAt(k + 1)).map((p, k) => (
+                                        <div key={k} className="relative w-28 h-20 sm:w-36 sm:h-24 rounded-xl overflow-hidden shrink-0 bg-gray-200">
+                                            <FadePhoto src={p.url} alt={p.alt} />
+                                        </div>
                                     ))}
                                 </div>
                             </div>
@@ -523,6 +515,9 @@ export const Introduction: React.FC<IntroductionProps> = ({
 
                         {/* ④ 시계 + 환율 */}
                         <div className="mt-4"><ClockRatesCard size="mobile" /></div>
+
+                        {/* ④-2 게스트하우스 위치 */}
+                        <div className="mt-3"><LocationCard onOpenMap={handleOpenLocation} onOpenRoutes={() => setActiveModal('directions')} /></div>
 
                         {/* ⑤ 오늘 식당 · 한국 통화 */}
                         <div className="mt-3"><TodayMiniCards onOpenRestaurant={() => setActiveModal('services')} /></div>
@@ -972,7 +967,7 @@ export const Introduction: React.FC<IntroductionProps> = ({
                             <>
                                 <header className="flex justify-between items-center pb-4 border-b mb-4 shrink-0">
                                     <div className="flex items-center gap-3">
-                                        <button onClick={() => setIsLocationOpen(false)} className="text-gray-500 hover:text-gray-800 p-2 rounded-full hover:bg-gray-100" aria-label="뒤로">
+                                        <button onClick={() => (locationFromHome ? setIsGalleryOpen(false) : setIsLocationOpen(false))} className="text-gray-500 hover:text-gray-800 p-2 rounded-full hover:bg-gray-100" aria-label="뒤로">
                                             <ArrowLeftIcon className="w-6 h-6" />
                                         </button>
                                         <h2 className="text-2xl font-bold text-gray-800">게스트 하우스 위치 <span className="text-base font-normal text-gray-500">(Ubicación)</span></h2>
@@ -1010,89 +1005,15 @@ export const Introduction: React.FC<IntroductionProps> = ({
                                     </div>
                                 </div>
                             </>
-                        ) : selectedCategory === null ? (
-                            <>
-                                <header className="flex justify-end items-center pb-4 mb-4">
-                                     <button onClick={handleCloseGallery} className="text-gray-500 hover:text-gray-800 p-3 rounded-full hover:bg-gray-100">
-                                        <CloseIcon className="w-8 h-8" />
-                                    </button>
-                                </header>
-                                 <div className="flex-1 min-h-0 overflow-y-auto flex flex-col items-center justify-center text-center pb-28">
-                                    <h2 className="text-3xl font-bold text-gray-800 mb-2">어떤 공간이 궁금하신가요?</h2>
-                                    <p className="text-gray-600 max-w-lg mx-auto mb-8">
-                                        ¿Qué espacio le gustaría ver?
-                                    </p>
-                                    <div className="grid grid-cols-1 md:grid-cols-2 gap-8 mt-4 w-full max-w-2xl">
-                                        <button onClick={() => setSelectedCategory('guesthouse')} className="group p-8 border-2 border-gray-200 rounded-2xl hover:border-primary-500 hover:bg-primary-50 transition-all duration-300 transform hover:-translate-y-2">
-                                            <HomeModernIcon className="w-16 h-16 mx-auto text-gray-400 group-hover:text-primary-600 transition-colors" />
-                                            <h3 className="text-2xl font-bold mt-4 text-gray-800">늘봄 게스트하우스</h3>
-                                            <p className="text-gray-500 mt-1">Neulbom Guesthouse</p>
-                                        </button>
-                                        <button onClick={() => setSelectedCategory('restaurant')} className="group p-8 border-2 border-gray-200 rounded-2xl hover:border-secondary-500 hover:bg-secondary-50 transition-all duration-300 transform hover:-translate-y-2">
-                                            <BuildingStorefrontIcon className="w-16 h-16 mx-auto text-gray-400 group-hover:text-secondary-600 transition-colors" />
-                                            <h3 className="text-2xl font-bold mt-4 text-gray-800">늘봄 식당</h3>
-                                            <p className="text-gray-500 mt-1">Restaurante Neulbom</p>
-                                        </button>
-                                        <button onClick={() => setIsLocationOpen(true)} className="group md:col-span-2 p-6 border-2 border-gray-200 rounded-2xl hover:border-red-400 hover:bg-red-50 transition-all duration-300 transform hover:-translate-y-2 flex items-center justify-center gap-4">
-                                            <MapPinIcon className="w-12 h-12 text-gray-400 group-hover:text-red-500 transition-colors shrink-0" />
-                                            <div className="text-left">
-                                                <h3 className="text-2xl font-bold text-gray-800">게스트 하우스 위치</h3>
-                                                <p className="text-gray-500 mt-1">Ubicación de las Casas</p>
-                                            </div>
-                                        </button>
-                                    </div>
-                                </div>
-                            </>
                         ) : (
-                            <>
-                                <header className="flex justify-between items-center pb-4 border-b mb-4">
-                                    <div className="flex items-center gap-3">
-                                        <button onClick={() => setSelectedCategory(null)} className="text-gray-500 hover:text-gray-800 p-2 rounded-full hover:bg-gray-100">
-                                            <ArrowLeftIcon className="w-6 h-6" />
-                                        </button>
-                                        <h2 className="text-2xl font-bold text-gray-800">{selectedCategory === 'guesthouse' ? '게스트 하우스 (Guesthouse)' : '늘봄 식당 (Restaurante)'}</h2>
-                                    </div>
-                                </header>
-                                <div className="flex-1 overflow-y-auto pb-28">
-                                    <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
-                                        {filteredMedia.map((media, index) => (
-                                            <div key={media.id} className="aspect-w-16 aspect-h-9 rounded-lg overflow-hidden group relative shadow-md">
-                                                {media.type === 'video' && media.videoUrl ? (
-                                                    <video
-                                                        src={media.videoUrl}
-                                                        controls
-                                                        playsInline
-                                                        preload="metadata"
-                                                        className="w-full h-full object-cover bg-black"
-                                                        title={media.title}
-                                                    ></video>
-                                                ) : media.type === 'video' ? (
-                                                    <iframe
-                                                        src={`https://www.youtube.com/embed/${media.youtubeId}`}
-                                                        frameBorder="0"
-                                                        allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-                                                        allowFullScreen
-                                                        className="w-full h-full"
-                                                        title={media.title}
-                                                    ></iframe>
-                                                ) : (
-                                                    <>
-                                                        <img src={media.url} alt={media.alt} className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-110" />
-                                                        <button onClick={() => openLightbox(index)} className="absolute inset-0 bg-black/20 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity">
-                                                            <svg xmlns="http://www.w3.org/2000/svg" className="h-10 w-10 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0zM10 7v3m0 0v3m0-3h3m-3 0H7" /></svg>
-                                                        </button>
-                                                    </>
-                                                )}
-                                            </div>
-                                        ))}
-                                    </div>
-                                    {filteredMedia.length === 0 && (
-                                        <div className="flex items-center justify-center h-full text-gray-500">
-                                            <p>표시할 사진이나 동영상이 없습니다.<br/>No hay fotos ni videos.</p>
-                                        </div>
-                                    )}
-                                </div>
-                            </>
+                            <GalleryView
+                                media={galleryMedia}
+                                tab={selectedCategory}
+                                onTab={setSelectedCategory}
+                                onLocation={() => { setLocationFromHome(false); setIsLocationOpen(true); }}
+                                onOpenImage={(id) => { const i = visibleMedia.findIndex(m => m.id === id); if (i !== -1) setSelectedMediaIndex(i); }}
+                                onClose={() => setIsGalleryOpen(false)}
+                            />
                         )}
                         <div className="absolute bottom-8 left-0 right-0 flex justify-center z-20 pointer-events-none">
                             <button

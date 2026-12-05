@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>늘봄 · 사진 페이지 & 위치 카드 시안</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<style>
+  body{font-family:'Pretendard','Noto Sans KR',system-ui,sans-serif;background:#eef1f4}
+  .frame{background:#fff;border-radius:18px;overflow:hidden;box-shadow:0 10px 40px rgba(0,0,0,.12);margin:0 auto}
+  .pc .frame{width:1180px}
+  .mo .frame{width:390px;max-width:100%}
+  .pc .only-mo,.mo .only-pc{display:none!important}
+  .ph{background:#ddd center/cover no-repeat}
+  .noscroll::-webkit-scrollbar{display:none}
+  .tag{font-size:11px;font-weight:700;letter-spacing:.02em}
+</style>
+</head>
+<body class="pc">
+<div class="sticky top-0 z-50 bg-white/90 backdrop-blur border-b">
+  <div class="max-w-[1180px] mx-auto px-4 py-3 flex items-center gap-3 flex-wrap">
+    <b class="text-gray-900">늘봄 시안 보기</b>
+    <a href="#gallery" class="text-sm text-gray-600 hover:text-gray-900">① 사진 페이지 (A~D)</a>
+    <a href="#location" class="text-sm text-gray-600 hover:text-gray-900">② 메인화면 위치 카드 (1~3)</a>
+    <div class="ml-auto flex rounded-full bg-gray-100 p-1 text-sm font-bold">
+      <button id="bPc" class="px-4 py-1.5 rounded-full bg-gray-900 text-white">PC</button>
+      <button id="bMo" class="px-4 py-1.5 rounded-full text-gray-600">휴대폰</button>
+    </div>
+  </div>
+</div>
+
+<main class="px-4 pb-24">
+  <h1 id="gallery" class="max-w-[1180px] mx-auto pt-10 text-2xl font-black text-gray-900">① 숙소 사진 페이지 시안</h1>
+  <p class="max-w-[1180px] mx-auto text-gray-500 mt-1 mb-6">지금은 "어떤 공간이 궁금하신가요?" 선택 화면 → 사진 목록 순서입니다. 아래 시안은 첫 화면에서 바로 사진이 보이도록 바꿉니다. (사진은 실제 등록된 사진)</p>
+  <div id="galleries" class="space-y-14"></div>
+
+  <h1 id="location" class="max-w-[1180px] mx-auto pt-16 text-2xl font-black text-gray-900">② 게스트하우스 위치 → 메인화면으로</h1>
+  <p class="max-w-[1180px] mx-auto text-gray-500 mt-1 mb-6">사진 페이지 안에 숨어 있던 "게스트 하우스 위치"(위성 지도 + 단지 안내도)를 메인화면에 카드로 꺼냅니다. 카드를 누르면 지금의 위치 화면이 그대로 열립니다.</p>
+  <div id="locations" class="space-y-14"></div>
+</main>
+
+<script>
+const S='https://firebasestorage.googleapis.com/v0/b/gen-lang-client-0912692873.firebasestorage.app/o/';
+const u=(p,t)=>`${S}${p}?alt=media&token=${t}`;
+const HOUSE=[
+  [u('gallery%2F1795904095564-54648.jpg','b86c51dd-4d18-4e4f-8dbf-a5cc895ae2ec'),'숙소 사진'],
+  [u('gallery%2F1795903935544-54656.jpg','6546457d-5211-4b07-9bb2-f905db6ca25a'),'숙소 사진'],
+  [u('gallery%2F1795904087846-54660.jpg','9f66d967-66d6-4e54-9c6f-5070caa67168'),'숙소 사진'],
+  [u('gallery%2F1795904089317-54658.jpg','beacd9c3-648d-4203-8db4-f3682ba74a6e'),'숙소 사진'],
+  [u('gallery%2F1796151731579-17961517052062074158917221450672.jpg','0fc8790f-f99e-4ae1-a5a7-aeb7a0df45e3'),'숙소 사진'],
+  [u('gallery%2F1796151782322-17961517730156554577851456999996.jpg','cbbf0fd3-1d2a-45f6-a7ab-c7779a192221'),'숙소 사진'],
+  [u('gallery%2F1796151836052-17961518184483182040428424263947.jpg','8ba933d4-7598-44e0-81c0-a10953848f6e'),'숙소 사진'],
+  [u('gallery%2F1796151877961-17961518493702457321709161796352.jpg','5cee7dbf-b185-47a2-84ee-685b206dd4e8'),'숙소 사진'],
+];
+const FOOD=[
+  [u('gallery%2F1795900458310-unnamed.webp','7c57ce17-d49f-4c0c-b25f-843739fb70bb'),'식당 사진'],
+  [u('gallery%2F1795900568727-30871668_g.jpg','6440aa6b-45cd-42ed-8e19-9062d74e8eb1'),'식당 사진'],
+  [u('gallery%2F1796151690660-17961516752736037905617043047555.jpg','14864091-f7ed-4fcf-ba21-e2c2a8f60ced'),'식당 사진'],
+  [u('gallery%2F1795900569484-1762896164464-%EC%8A%A4%ED%81%AC%EB%A6%B0%EC%83%B7%202025-10-29%20135812.png','0372695a-ec37-4062-a11d-1744fee8a371'),'식당 사진'],
+  [u('recommendations%2F1795940587884-unnamed001.webp','5fd238ed-e4da-4e61-9afe-0463e81f2db1'),'식당 사진'],
+];
+const ALL=[];HOUSE.forEach((h,i)=>{ALL.push([...h,'숙소']);if(FOOD[i])ALL.push([...FOOD[i],'식당'])});
+const img=(p,cls='',extra='')=>`<div class="ph ${cls}" style="background-image:url('${p[0]}')" ${extra}></div>`;
+const close=`<div class="absolute bottom-4 left-1/2 -translate-x-1/2 bg-white/95 shadow-xl border rounded-full px-6 py-2 font-bold text-gray-800 text-sm">✕ 닫기 (Cerrar)</div>`;
+
+function card(id,title,desc,inner,pros){
+  return `<section class="max-w-[1180px] mx-auto">
+    <div class="flex items-baseline gap-3 mb-3"><span class="text-xl font-black text-primary">${id}</span><h2 class="text-xl font-bold text-gray-900">${title}</h2></div>
+    <p class="text-gray-600 mb-1">${desc}</p>
+    <p class="text-sm text-emerald-700 mb-4">👍 ${pros}</p>
+    ${inner}
+  </section>`;
+}
+const tabs=(dark)=>`<div class="flex gap-2 ${dark?'':'text-gray-600'}">${['전체 13','🏠 숙소 8','🍚 식당 5','📍 위치'].map((t,i)=>`<span class="px-3.5 py-1.5 rounded-full text-sm font-bold ${i==0?(dark?'bg-white text-gray-900':'bg-gray-900 text-white'):(dark?'bg-white/10 text-white/80':'bg-gray-100')}">${t}</span>`).join('')}</div>`;
+
+/* ---------- A. 매거진: 큰 대표 사진 + 모자이크 ---------- */
+const A=`<div class="frame relative">
+  <div class="only-pc p-6 pb-20">
+    <div class="flex items-center justify-between mb-5"><div><p class="tag text-rose-500">NEULBOM PHOTOS</p><h3 class="text-3xl font-black text-gray-900">늘봄을 미리 둘러보세요</h3></div>${tabs()}</div>
+    <div class="grid grid-cols-4 grid-rows-2 gap-3 h-[470px]">
+      <div class="relative col-span-2 row-span-2 rounded-2xl overflow-hidden">${img(ALL[2],'absolute inset-0')}<div class="absolute inset-x-0 bottom-0 p-5 bg-gradient-to-t from-black/70 to-transparent text-white"><p class="tag opacity-80">숙소</p><p class="text-xl font-bold">대표 사진 (사장님이 고른 1장)</p></div></div>
+      ${[ALL[1],ALL[4],ALL[3],ALL[6]].map(p=>`<div class="relative rounded-2xl overflow-hidden">${img(p,'absolute inset-0')}<span class="absolute left-2 top-2 bg-white/90 rounded-full px-2 py-0.5 tag text-gray-800">${p[2]} · ${p[1]}</span></div>`).join('')}
+    </div>
+    <div class="grid grid-cols-6 gap-3 mt-3">${ALL.slice(7,13).map(p=>img(p,'aspect-square rounded-xl')).join('')}</div>
+  </div>
+  <div class="only-mo pb-20">
+    <div class="px-4 pt-4"><p class="tag text-rose-500">NEULBOM PHOTOS</p><h3 class="text-2xl font-black text-gray-900">늘봄을 미리 둘러보세요</h3></div>
+    <div class="px-4 py-3 overflow-x-auto noscroll">${tabs()}</div>
+    <div class="relative mx-4 rounded-2xl overflow-hidden h-56">${img(ALL[2],'absolute inset-0')}<div class="absolute inset-x-0 bottom-0 p-3 bg-gradient-to-t from-black/70 to-transparent text-white font-bold">대표 사진 (사장님이 고른 1장)</div></div>
+    <div class="grid grid-cols-2 gap-2 p-4">${ALL.slice(0,8).filter((_,i)=>i!=2).map((p,i)=>img(p,'rounded-xl '+(i%3==0?'col-span-2 h-40':'h-28'))).join('')}</div>
+  </div>
+  ${close}
+</div>`;
+
+/* ---------- B. 어두운 전체화면 슬라이드 ---------- */
+const B=`<div class="frame relative bg-neutral-950 text-white">
+  <div class="only-pc h-[640px] flex flex-col">
+    <div class="flex items-center justify-between px-6 pt-5">${tabs(true)}<span class="text-white/60 text-sm">3 / 13</span></div>
+    <div class="relative flex-1 m-6 mb-3 rounded-xl overflow-hidden">${img(ALL[2],'absolute inset-0')}
+      <span class="absolute left-3 top-1/2 -translate-y-1/2 w-11 h-11 rounded-full bg-black/50 grid place-items-center text-2xl">‹</span>
+      <span class="absolute right-3 top-1/2 -translate-y-1/2 w-11 h-11 rounded-full bg-black/50 grid place-items-center text-2xl">›</span>
+      <div class="absolute left-0 bottom-0 p-5 bg-gradient-to-t from-black/80 to-transparent w-full"><p class="tag text-amber-300">숙소</p><p class="text-xl font-bold">사진 설명이 여기에</p><p class="text-sm text-white/70">자동으로 넘어가요 · ⏸ 멈춤</p></div>
+    </div>
+    <div class="flex gap-2 px-6 pb-16 overflow-hidden">${ALL.slice(0,12).map((p,i)=>img(p,'w-24 h-16 rounded-md shrink-0 '+(i==2?'ring-2 ring-white':'opacity-50'))).join('')}</div>
+  </div>
+  <div class="only-mo h-[700px] flex flex-col">
+    <div class="px-4 pt-4 overflow-x-auto noscroll">${tabs(true)}</div>
+    <div class="relative flex-1 mt-4">${img(ALL[2],'absolute inset-0 !bg-contain bg-neutral-900')}
+      <div class="absolute bottom-0 inset-x-0 p-4 bg-gradient-to-t from-black/80"><p class="tag text-amber-300">숙소 · 3 / 13</p><p class="text-lg font-bold">사진 설명</p><p class="text-xs text-white/60">← 옆으로 밀어서 넘기기 →</p></div>
+    </div>
+    <div class="flex gap-1.5 p-3 pb-16 overflow-hidden">${ALL.slice(0,9).map((p,i)=>img(p,'w-12 h-12 rounded shrink-0 '+(i==2?'ring-2 ring-white':'opacity-50'))).join('')}</div>
+  </div>
+  ${close.replace('bg-white/95','bg-white/95')}
+</div>`;
+
+/* ---------- C. 공간별 이야기 (줄별 가로 스크롤) ---------- */
+const row=(title,sub,list,big)=>`<div class="mb-6"><div class="flex items-baseline justify-between mb-2"><h4 class="text-lg font-bold text-gray-900">${title} <span class="text-sm font-normal text-gray-400">${sub}</span></h4><span class="text-sm text-gray-400 only-pc">전체 보기 ›</span></div>
+  <div class="flex gap-3 overflow-x-auto noscroll">${list.map(p=>`<div class="shrink-0 ${big}"><div class="ph rounded-xl h-full" style="background-image:url('${p[0]}')"></div></div>`).join('')}</div></div>`;
+const C=`<div class="frame relative">
+  <div class="p-5 sm:p-6 pb-20">
+    <div class="rounded-2xl bg-amber-50 p-4 mb-5 flex items-center gap-4"><span class="text-3xl">🏡</span><div><p class="font-bold text-gray-900">한 집에 방 3~4개 · 주방·세탁기·주차 포함</p><p class="text-sm text-gray-600">공간별로 나눠서 보여드려요</p></div></div>
+    <div class="only-pc">
+      ${row('🛋 거실·주방','공용 공간',[HOUSE[1],HOUSE[2],HOUSE[3],HOUSE[0]],'w-72 h-48')}
+      ${row('🛏 객실','개인 방',[HOUSE[4],HOUSE[5],HOUSE[6],HOUSE[7]],'w-72 h-48')}
+      ${row('🍚 늘봄 식당','한식 아침·저녁',FOOD,'w-72 h-48')}
+    </div>
+    <div class="only-mo">
+      ${row('🛋 거실·주방','공용',[HOUSE[1],HOUSE[2],HOUSE[3],HOUSE[0]],'w-56 h-36')}
+      ${row('🛏 객실','개인 방',[HOUSE[4],HOUSE[5],HOUSE[6],HOUSE[7]],'w-56 h-36')}
+      ${row('🍚 늘봄 식당','한식',FOOD,'w-56 h-36')}
+    </div>
+  </div>
+  ${close}
+</div>`;
+
+/* ---------- D. 깔끔한 탭 + 고른 격자 + 크게 보기 ---------- */
+const D=`<div class="frame relative">
+  <div class="only-pc grid grid-cols-[1fr_380px] h-[620px]">
+    <div class="p-6 overflow-hidden">
+      <div class="flex items-center justify-between mb-4"><h3 class="text-2xl font-black text-gray-900">사진</h3>${tabs()}</div>
+      <div class="grid grid-cols-4 gap-2">${ALL.slice(0,12).map((p,i)=>`<div class="relative">${img(p,'aspect-[4/3] rounded-lg '+(i==4?'ring-4 ring-rose-400':''))}<span class="absolute left-1.5 bottom-1.5 bg-black/55 text-white rounded px-1.5 tag">${p[2]}</span></div>`).join('')}</div>
+    </div>
+    <div class="bg-gray-50 border-l p-5 flex flex-col">
+      <p class="tag text-gray-400 mb-2">선택한 사진</p>
+      ${img(ALL[4],'aspect-[4/3] rounded-xl')}
+      <p class="mt-3 font-bold text-gray-900 text-lg">식당 · 사진 설명</p>
+      <p class="text-sm text-gray-500">매일 아침 한식 조식이 준비돼요.</p>
+      <div class="mt-auto flex gap-2"><span class="flex-1 text-center rounded-lg bg-white border py-2 text-sm font-bold">‹ 이전</span><span class="flex-1 text-center rounded-lg bg-white border py-2 text-sm font-bold">다음 ›</span></div>
+    </div>
+  </div>
+  <div class="only-mo pb-20">
+    <div class="sticky top-0 bg-white p-4 pb-2"><h3 class="text-xl font-black text-gray-900 mb-2">사진</h3><div class="overflow-x-auto noscroll">${tabs()}</div></div>
+    <div class="grid grid-cols-3 gap-1 px-1">${ALL.slice(0,13).map(p=>img(p,'aspect-square')).join('')}</div>
+    <p class="text-center text-xs text-gray-400 mt-3">누르면 크게 보기</p>
+  </div>
+  ${close}
+</div>`;
+
+document.getElementById('galleries').innerHTML=[
+  card('A','매거진형 — 큰 대표 사진 + 모자이크','첫 화면에 대표 사진 1장을 크게, 나머지를 잡지처럼 배치. 위쪽 탭으로 전체·숙소·식당·위치 전환.',A,'가장 "예약하고 싶어지는" 분위기 · 첫 인상이 강함'),
+  card('B','슬라이드형 — 어두운 배경, 한 장씩 크게','사진을 한 장씩 꽉 차게. 자동으로 넘어가고 아래 필름 띠로 바로 이동. 휴대폰은 옆으로 밀어서 넘김.',B,'사진 자체가 가장 크게 보임 · 휴대폰에서 넘기기 편함'),
+  card('C','공간별 줄 — 거실·주방 / 객실 / 식당','공간 이름별로 한 줄씩, 옆으로 넘겨 보는 방식 (추천 페이지의 상황별 줄과 같은 느낌).',C,'손님이 "방은 어떤지" 바로 찾음 · 사진이 늘어나도 정리됨'),
+  card('D','격자 + 옆에 크게 보기','지금 구조를 다듬은 형태. 고른 격자, PC는 오른쪽에 선택한 사진이 크게, 휴대폰은 인스타그램식 3칸 격자.',D,'가장 익숙하고 단순 · 사진 개수 많을 때 한눈에'),
+].join('');
+
+/* ================= 위치 카드 ================= */
+const cm=`url('complex-map.jpg')`;
+const sat=`<iframe src="https://maps.google.com/maps?q=Retamar+420,+Almer%C3%ADa,+66626+Apodaca,+N.L.&z=16&t=k&output=embed" class="absolute inset-0 w-full h-full" style="border:0" loading="lazy"></iframe>`;
+const pcShell=(rightCol,below='')=>`<div class="frame p-5 bg-slate-50">
+  <div class="grid grid-cols-[180px_1fr_300px] gap-4">
+    <div class="rounded-2xl bg-white p-3 space-y-2 text-sm text-gray-500">${['🏠 홈','🍽 메뉴','⭐ 추천','📷 숙소 사진','🌤 생활','⛽ 주유','🚗 교통'].map(x=>`<p class="px-2 py-1.5 rounded-lg">${x}</p>`).join('')}</div>
+    <div class="space-y-4">
+      <div class="relative h-60 rounded-2xl overflow-hidden">${img(ALL[0],'absolute inset-0')}<div class="absolute inset-0 bg-gradient-to-r from-black/60 to-transparent"></div><p class="absolute left-5 bottom-5 text-white text-2xl font-black">늘봄 게스트하우스</p></div>
+      ${below}
+      <div class="grid grid-cols-3 gap-3">${['오늘의 메뉴','추천 장소','몬테레이 뉴스'].map(t=>`<div class="h-24 rounded-2xl bg-white p-3 text-sm font-bold text-gray-400">${t}</div>`).join('')}</div>
+    </div>
+    <div class="space-y-4"><div class="h-28 rounded-2xl bg-white p-3 text-sm font-bold text-gray-400">시계 · 날씨 · 환율</div>${rightCol}</div>
+  </div></div>`;
+const moShell=(after,top='')=>`<div class="frame bg-slate-50 pb-4">
+  <div class="relative h-48">${img(ALL[0],'absolute inset-0')}<div class="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent"></div><p class="absolute left-4 bottom-3 text-white text-xl font-black">늘봄 게스트하우스</p>${top}</div>
+  <div class="p-3 space-y-3"><div class="h-20 rounded-2xl bg-white p-3 text-sm font-bold text-gray-400">시계 · 날씨 · 환율</div>${after}
+  <div class="h-16 rounded-2xl bg-white p-3 text-sm font-bold text-gray-400">숙소 · 식당 사진 줄</div><div class="h-16 rounded-2xl bg-white p-3 text-sm font-bold text-gray-400">오늘의 메뉴 …</div></div></div>`;
+
+const DEST=[['✈️','공항','15~20분'],['🏭','KIA','25~35분'],['🏙','센트로','30~40분']];
+const destChips=DEST.map(d=>`<span class="flex-1 rounded-lg bg-gray-50 px-2 py-1.5 text-center"><span class="block text-xs text-gray-500">${d[0]} ${d[1]}</span><b class="text-sm text-gray-900">${d[2]}</b></span>`).join('');
+
+/* 1. 오른쪽 열 미니 지도 카드 */
+const L1card=`<div class="rounded-2xl bg-white overflow-hidden ring-1 ring-black/5">
+  <div class="relative h-40">${sat}<span class="absolute left-2 top-2 bg-white/95 rounded-full px-2.5 py-1 tag text-gray-800">📍 게스트하우스 위치</span></div>
+  <div class="p-3"><p class="font-bold text-gray-900 text-sm">Almería 5단지 · Apodaca</p><div class="flex gap-1.5 mt-2">${destChips}</div>
+  <div class="grid grid-cols-2 gap-2 mt-2"><span class="rounded-lg bg-blue-600 text-white text-center py-2 text-sm font-bold">🧭 길찾기</span><span class="rounded-lg bg-gray-100 text-gray-800 text-center py-2 text-sm font-bold">🗺 단지 안내도</span></div></div></div>`;
+const L1=`<div class="only-pc">${pcShell(L1card)}</div><div class="only-mo">${moShell(L1card)}</div>`;
+
+/* 2. 가로 띠: 단지 안내도 썸네일 + 주요 이동시간 */
+const L2pc=`<div class="rounded-2xl bg-white ring-1 ring-black/5 p-3 flex items-center gap-4">
+  <div class="w-24 h-20 rounded-xl shrink-0" style="background:${cm} center/cover"></div>
+  <div class="min-w-0"><p class="tag text-rose-500">📍 게스트하우스 위치</p><p class="font-bold text-gray-900">Almería 5단지, Apodaca</p><p class="text-xs text-gray-500">단지 안내도에서 내 숙소 찾기 ›</p></div>
+  <div class="ml-auto space-y-1 text-xs shrink-0">${DEST.map(d=>`<p class="whitespace-nowrap"><span class="text-gray-500">${d[0]} ${d[1]}</span> <b>${d[2]}</b></p>`).join('')}</div>
+  <span class="rounded-xl bg-blue-600 text-white px-4 py-3 text-sm font-bold shrink-0">🧭 길찾기</span></div>`;
+const L2mo=`<div class="rounded-2xl bg-white ring-1 ring-black/5 p-3">
+  <div class="flex items-center gap-3"><div class="w-20 h-16 rounded-xl shrink-0" style="background:${cm} center/cover"></div><div><p class="tag text-rose-500">📍 게스트하우스 위치</p><p class="font-bold text-gray-900 text-sm">Almería 5단지, Apodaca</p><p class="text-xs text-gray-500">단지 안내도 보기 ›</p></div></div>
+  <div class="flex gap-1.5 mt-2 overflow-x-auto noscroll">${DEST.concat([['🏭','모비스','20~30분']]).map(d=>`<span class="shrink-0 rounded-full bg-slate-50 px-3 py-1.5 text-xs"><b>${d[0]} ${d[1]}</b> ${d[2]}</span>`).join('')}</div></div>`;
+const L2=`<div class="only-pc">${pcShell('<div class="h-40 rounded-2xl bg-white p-3 text-sm font-bold text-gray-400">(기존 카드)</div>',L2pc)}</div><div class="only-mo">${moShell(L2mo)}</div>`;
+
+/* 3. 대표 사진 위 위치 배지 */
+const badge=(small)=>`<div class="absolute ${small?'right-3 top-3':'right-5 bottom-5'} bg-white/95 backdrop-blur rounded-2xl shadow-lg p-2 flex items-center gap-2 ${small?'':'pr-4'}">
+  <div class="${small?'w-12 h-12':'w-20 h-16'} rounded-xl" style="background:${cm} center/cover"></div>
+  <div><p class="tag text-rose-500">📍 위치</p><p class="${small?'text-xs':'text-sm'} font-bold text-gray-900">Apodaca · 공항 15분</p>${small?'':'<p class="text-xs text-blue-600 font-bold">지도·길찾기 ›</p>'}</div></div>`;
+const L3pc=`<div class="frame p-5 bg-slate-50"><div class="grid grid-cols-[180px_1fr_300px] gap-4">
+  <div class="rounded-2xl bg-white p-3 space-y-2 text-sm text-gray-500">${['🏠 홈','🍽 메뉴','⭐ 추천','📷 숙소 사진','🌤 생활','⛽ 주유','🚗 교통'].map(x=>`<p class="px-2 py-1.5">${x}</p>`).join('')}</div>
+  <div class="space-y-4"><div class="relative h-60 rounded-2xl overflow-hidden">${img(ALL[0],'absolute inset-0')}<div class="absolute inset-0 bg-gradient-to-r from-black/60 to-transparent"></div><p class="absolute left-5 bottom-5 text-white text-2xl font-black">늘봄 게스트하우스</p>${badge(false)}</div>
+  <div class="grid grid-cols-3 gap-3">${['오늘의 메뉴','추천 장소','몬테레이 뉴스'].map(t=>`<div class="h-24 rounded-2xl bg-white p-3 text-sm font-bold text-gray-400">${t}</div>`).join('')}</div></div>
+  <div class="h-28 rounded-2xl bg-white p-3 text-sm font-bold text-gray-400">시계 · 날씨 · 환율</div></div></div>`;
+const L3=`<div class="only-pc">${L3pc}</div><div class="only-mo">${moShell('',badge(true))}</div>`;
+
+document.getElementById('locations').innerHTML=[
+  card('1','지도 카드 — 오른쪽 열(PC) / 시계 바로 아래(휴대폰)','위성 지도가 직접 보이는 카드. 공항·KIA·센트로까지 시간, 길찾기·단지 안내도 버튼.',L1,'지도가 바로 보여 위치가 가장 확실 · 처음 오는 손님에게 좋음'),
+  card('2','가로 띠 — 대표 사진 바로 아래','단지 안내도 작은 그림 + 주요 이동 시간을 한 줄로. 누르면 지금의 위치 화면(위성 지도+단지 안내도) 열림.',L2,'화면을 적게 차지 · 출장 손님이 궁금한 "공장까지 몇 분"이 바로 보임'),
+  card('3','대표 사진 위 작은 배지','메인 사진 모서리에 작은 위치 배지. 누르면 위치 화면으로.',L3,'디자인 변화가 가장 적음 · 깔끔함 (정보량은 가장 적음)'),
+].join('');
+
+const setMode=m=>{document.body.className=m;bPc.className='px-4 py-1.5 rounded-full '+(m=='pc'?'bg-gray-900 text-white':'text-gray-600');bMo.className='px-4 py-1.5 rounded-full '+(m=='mo'?'bg-gray-900 text-white':'text-gray-600');};
+bPc.onclick=()=>setMode('pc');bMo.onclick=()=>setMode('mo');
+if(location.hash=='#mo')setMode('mo');
+</script>
+<script>tailwind.config={theme:{extend:{colors:{primary:'#e11d48'}}}}</script>
+</body>
+</html>
