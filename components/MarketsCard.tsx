@@ -1,9 +1,11 @@
 import React, { useEffect, useState } from 'react';
 import { getMarkets, readCachedMarkets, type Markets, type MarketIndex } from '../services/markets';
 import { useLang } from '../services/lang';
+import { MarketChartModal, type ChartTarget } from './MarketChart';
 
 // 주식 지수 · 암호화폐 시세 카드 (PC "몬테레이 생활" + 휴대폰 첫 화면)
 // 한국식 색: 오르면 빨강 ▲, 내리면 파랑 ▼
+// 칸을 누르면 시세 그래프 창(1주·1달·6달·1년)이 열림
 
 const fmt = (n: number, digits = 2) => n.toLocaleString('en-US', { minimumFractionDigits: digits, maximumFractionDigits: digits });
 const fmtUsd = (n: number) => `$${n >= 100 ? fmt(n, 0) : n >= 1 ? fmt(n, 2) : fmt(n, 4)}`;
@@ -38,6 +40,9 @@ export const MarketsCard: React.FC<{ size?: 'pc' | 'mobile' }> = ({ size = 'pc' 
     const t = (ko: string, es: string) => (lang === 'es' ? es : ko);
     const data = useMarkets();
     const pc = size === 'pc';
+    const [chart, setChart] = useState<ChartTarget | null>(null);
+    const closeChart = React.useCallback(() => setChart(null), []);
+    const tap = 'text-left transition hover:ring-2 hover:ring-gray-300 hover:-translate-y-0.5 active:scale-[0.98] cursor-pointer';
 
     const header = (
         <div className="flex items-center justify-between gap-2">
@@ -58,40 +63,44 @@ export const MarketsCard: React.FC<{ size?: 'pc' | 'mobile' }> = ({ size = 'pc' 
     }
 
     const indexTiles = data.indexes.map(i => (
-        <div key={i.symbol} className={`rounded-2xl bg-gray-50 ${pc ? 'px-4 py-3' : 'px-3 py-2.5 w-32 shrink-0'}`}>
+        <button type="button" key={i.symbol} onClick={() => setChart({ symbol: i.symbol, name: lang === 'es' ? i.es : i.ko, kind: 'index', currency: '' })} className={`${tap} rounded-2xl bg-gray-50 ${pc ? 'px-4 py-3' : 'px-3 py-2.5 w-32 shrink-0'}`}>
             <p className="text-[11px] font-bold text-gray-500 whitespace-nowrap">{lang === 'es' ? i.es : i.ko}</p>
             <p className={`${pc ? 'text-xl' : 'text-base'} font-black text-gray-900 tabular-nums leading-tight whitespace-nowrap`}>{fmt(i.price, 2)}</p>
             <Change v={i.change} className="text-xs" />
-        </div>
+        </button>
     ));
     // 주요 종목 · 그 밖의 코인: 이름 / 가격 / 변동 한 줄짜리 작은 칸
     const fmtStock = (s: MarketIndex) => s.currency === 'KRW' ? `${Math.round(s.price).toLocaleString('en-US')}원`
         : s.currency === 'USD' ? `$${fmt(s.price, 2)}` : `${fmt(s.price, 2)} ${s.currency === 'MXN' ? 'MXN' : s.currency}`;
-    const miniRow = (key: string, name: string, price: string, change: number | null, tone: string) => (
-        <div key={key} className={`rounded-xl ${tone} px-3 py-2 ${pc ? '' : 'w-36 shrink-0'}`}>
+    const miniRow = (key: string, name: string, price: string, change: number | null, tone: string, onOpen: () => void, sub?: string) => (
+        <button type="button" key={key} onClick={onOpen} className={`${tap} rounded-xl ${tone} px-3 py-2 ${pc ? '' : 'w-36 shrink-0'}`}>
             <div className="flex items-baseline justify-between gap-1.5">
                 <p className="text-[12px] font-bold text-gray-700 truncate">{name}</p>
                 <Change v={change} className="text-[11px]" />
             </div>
             <p className="text-[14px] font-black text-gray-900 tabular-nums whitespace-nowrap">{price}</p>
-        </div>
+            {sub && <p className="text-[11px] text-gray-500 tabular-nums whitespace-nowrap">{sub}</p>}
+        </button>
     );
     const stocks = data.stocks || [];
-    const stockRows = stocks.map(s => miniRow(s.symbol, lang === 'es' ? s.es : s.ko, fmtStock(s), s.change, 'bg-gray-50'));
+    const stockRows = stocks.map(s => miniRow(s.symbol, lang === 'es' ? s.es : s.ko, fmtStock(s), s.change, 'bg-gray-50',
+        () => setChart({ symbol: s.symbol, name: lang === 'es' ? s.es : s.ko, kind: 'stock', currency: s.currency })));
     const mainCoins = data.coins.slice(0, 3);
     const moreCoins = data.coins.slice(3);
-    const coinRows = moreCoins.map(c => miniRow(c.id, t(c.ko, c.symbol), c.usd > 0 ? fmtUsd(c.usd) : fmtKrw(c.krw), c.change, 'bg-amber-50/70'));
+    const coinRows = moreCoins.map(c => miniRow(c.id, t(c.ko, c.symbol), c.usd > 0 ? fmtUsd(c.usd) : fmtKrw(c.krw), c.change, 'bg-amber-50/70',
+        () => setChart({ symbol: c.symbol, name: `${t(c.ko, c.symbol)} (${c.symbol})`, kind: 'coin' }), c.usd > 0 && c.krw > 0 ? fmtKrw(c.krw) : undefined));
     const coinTiles = mainCoins.map(c => (
-        <div key={c.id} className={`rounded-2xl bg-amber-50 ${pc ? 'px-4 py-3' : 'px-3 py-2.5 w-36 shrink-0'}`}>
+        <button type="button" key={c.id} onClick={() => setChart({ symbol: c.symbol, name: `${t(c.ko, c.symbol)} (${c.symbol})`, kind: 'coin' })} className={`${tap} rounded-2xl bg-amber-50 ${pc ? 'px-4 py-3' : 'px-3 py-2.5 w-36 shrink-0'}`}>
             <p className="text-[11px] font-bold text-amber-700 whitespace-nowrap">{t(c.ko, c.symbol)} <span className="text-amber-500">{c.symbol}</span></p>
             <p className={`${pc ? 'text-xl' : 'text-base'} font-black text-gray-900 tabular-nums leading-tight whitespace-nowrap`}>{c.usd > 0 ? fmtUsd(c.usd) : fmtKrw(c.krw)}</p>
             <p className="text-[11px] text-gray-500 tabular-nums whitespace-nowrap">{fmtKrw(c.krw)} · <Change v={c.change} /></p>
-        </div>
+        </button>
     ));
 
     if (pc) {
         return (
             <div className="rounded-3xl bg-white shadow-sm ring-1 ring-black/[0.04] p-6 col-span-12">
+                <MarketChartModal target={chart} onClose={closeChart} />
                 {header}
                 <div className="mt-4 grid grid-cols-8 gap-3">
                     <div className="col-span-5">
@@ -115,13 +124,14 @@ export const MarketsCard: React.FC<{ size?: 'pc' | 'mobile' }> = ({ size = 'pc' 
                         )}
                     </div>
                 </div>
-                <p className="mt-3 text-[11px] text-gray-400">{t('참고용 시세이며 투자 추천이 아닙니다. 투자 판단은 거래소·증권사 앱에서 확인하세요.', 'Solo informativo, no es recomendación de inversión.')}</p>
+                <p className="mt-3 text-[11px] text-gray-400">{t('칸을 누르면 1주·1달·6달·1년 그래프를 볼 수 있어요. 참고용 시세이며 투자 추천이 아닙니다.', 'Solo informativo, no es recomendación de inversión.')}</p>
             </div>
         );
     }
 
     return (
         <div className="rounded-3xl bg-white shadow-sm ring-1 ring-black/[0.04] p-4">
+            <MarketChartModal target={chart} onClose={closeChart} />
             {header}
             <div className="mt-3 -mx-4 px-4 flex gap-2 overflow-x-auto overflow-y-hidden no-scrollbar">
                 {coinTiles}
@@ -136,7 +146,7 @@ export const MarketsCard: React.FC<{ size?: 'pc' | 'mobile' }> = ({ size = 'pc' 
                     </div>
                 </>
             )}
-            <p className="mt-2 text-[10px] text-gray-400">{t('옆으로 밀어서 더 보기 · 주식은 지연 시세 · 참고용이며 투자 추천이 아닙니다', 'Desliza para ver más · solo informativo')}</p>
+            <p className="mt-2 text-[10px] text-gray-400">{t('옆으로 밀어서 더 보기 · 누르면 그래프 · 주식은 지연 시세 · 참고용이며 투자 추천이 아닙니다', 'Desliza para ver más · solo informativo')}</p>
         </div>
     );
 };

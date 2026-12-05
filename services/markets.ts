@@ -31,3 +31,23 @@ export const getMarkets = async (): Promise<Markets | null> => {
         return cached;
     }
 };
+
+// 시세 그래프 (같은 워커 /history). 기간: 1w 1주 · 1m 1달 · 6m 6달 · 1y 1년, 코인은 USD/KRW
+export type HistoryRange = '1w' | '1m' | '6m' | '1y';
+export interface MarketHistory { ok: boolean; symbol?: string; currency?: string; points?: [number, number][]; reason?: string }
+const historyMemo = new Map<string, { at: number; data: MarketHistory }>();
+
+export const getHistory = async (symbol: string, range: HistoryRange, cur: 'USD' | 'KRW' = 'USD'): Promise<MarketHistory> => {
+    const key = `${symbol}|${range}|${cur}`;
+    const memo = historyMemo.get(key);
+    if (memo && Date.now() - memo.at < 10 * 60 * 1000) return memo.data;
+    try {
+        const url = `${MARKETS_URL.replace(/\/markets$/, '/history')}?symbol=${encodeURIComponent(symbol)}&range=${range}&cur=${cur}`;
+        const r = await fetch(url);
+        const d = await r.json() as MarketHistory;
+        if (d?.ok) historyMemo.set(key, { at: Date.now(), data: d });
+        return d?.ok ? d : { ok: false, reason: d?.reason || `HTTP ${r.status}` };
+    } catch (e: any) {
+        return { ok: false, reason: e?.message || '연결 실패' };
+    }
+};

@@ -948,6 +948,66 @@ const fetchCoins = async () => {
   return cg.length ? cg : fetchCoinsFallback();
 };
 
+// ───────── 시세 그래프 (/history?symbol=...&range=1w|1m|6m|1y&cur=USD|KRW) ─────────
+// Yahoo 차트 API. 코인은 '심볼-USD', 원화 그래프는 달러 값 × 그때의 원/달러 환율(KRW=X)
+const HISTORY_RANGES = {
+  '1w': { days: 7, interval: '60m', ttl: 900 },
+  '1m': { days: 31, interval: '1d', ttl: 3600 },
+  '6m': { days: 183, interval: '1d', ttl: 3600 },
+  '1y': { days: 366, interval: '1d', ttl: 3600 },
+};
+const historySymbols = () => new Set([...MARKET_INDEXES, ...MARKET_STOCKS].map(x => x[0]).concat(MARKET_COINS.map(c => c[2])));
+
+const yahooSeries = async (symbol, { days, interval }) => {
+  const now = Math.floor(Date.now() / 1000);
+  const r = await fetch(`https://query1.finance.yahoo.com/v8/finance/chart/${encodeURIComponent(symbol)}?period1=${now - days * 86400}&period2=${now}&interval=${interval}`, {
+    headers: { 'User-Agent': 'Mozilla/5.0 (neulbom-markets)' },
+  });
+  const d = await r.json();
+  const res = d?.chart?.result?.[0];
+  const ts = res?.timestamp || [];
+  const cl = res?.indicators?.quote?.[0]?.close || [];
+  const points = [];
+  ts.forEach((t, i) => { if (typeof cl[i] === 'number') points.push([t * 1000, cl[i]]); });
+  return { currency: res?.meta?.currency || '', points };
+};
+
+const handleHistory = async (url, origin, ctx) => {
+  if (!isAllowedOrigin(origin)) return json({ ok: false, reason: 'forbidden' }, origin, 403);
+  const symbol = url.searchParams.get('symbol') || '';
+  const rangeKey = url.searchParams.get('range') || '1m';
+  const cur = url.searchParams.get('cur') === 'KRW' ? 'KRW' : 'USD';
+  const range = HISTORY_RANGES[rangeKey];
+  if (!range || !historySymbols().has(symbol)) return json({ ok: false, reason: 'bad request' }, origin, 400);
+  const isCoin = MARKET_COINS.some(c => c[2] === symbol);
+  const cache = caches.default;
+  const key = new Request(`https://neulbom-history.internal/v1/${encodeURIComponent(symbol)}/${rangeKey}/${isCoin ? cur : '-'}`);
+  const hit = await cache.match(key);
+  let body = hit ? await hit.text() : null;
+  if (!body) {
+    try {
+      let { currency, points } = await yahooSeries(isCoin ? `${symbol}-USD` : symbol, range);
+      if (isCoin && cur === 'KRW' && points.length) {
+        // 원화: 각 시점의 원/달러 환율을 곱함 (환율 기록이 없는 시간은 바로 앞 값)
+        const fx = (await yahooSeries('KRW=X', range)).points;
+        if (!fx.length) throw new Error('환율 없음');
+        let j = 0;
+        points = points.map(([t, v]) => { while (j + 1 < fx.length && fx[j + 1][0] <= t) j++; return [t, v * fx[j][1]]; });
+        currency = 'KRW';
+      }
+      const data = { ok: points.length > 1, symbol, range: rangeKey, currency, points };
+      body = JSON.stringify(data);
+      if (data.ok) {
+        const put = cache.put(key, new Response(body, { headers: { 'Content-Type': 'application/json', 'Cache-Control': `public, max-age=${range.ttl}` } }));
+        if (ctx?.waitUntil) ctx.waitUntil(put); else await put;
+      }
+    } catch (e) {
+      body = JSON.stringify({ ok: false, reason: String(e?.message || e) });
+    }
+  }
+  return new Response(body, { headers: { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'public, max-age=300', 'Access-Control-Allow-Origin': origin, Vary: 'Origin' } });
+};
+
 const handleMarkets = async (request, origin, ctx) => {
   if (!isAllowedOrigin(origin)) return json({ ok: false, reason: 'forbidden' }, origin, 403);
   const cache = caches.default;
@@ -1127,6 +1187,7 @@ export default {
     if (request.method === 'POST' && url.pathname === '/notify') return handleNotify(request, env, origin);
     if (request.method === 'GET' && url.pathname === '/telegram-chats') return handleTelegramChats(env);
     if (request.method === 'GET' && url.pathname === '/markets') return handleMarkets(request, origin, ctx);
+    if (request.method === 'GET' && url.pathname === '/history') return handleHistory(url, origin, ctx);
     if (request.method === 'GET' && url.pathname === '/fuel') return handleFuel(origin, ctx);
     if (request.method === 'GET' && url.pathname === '/thumb') return handleThumb(url, request, ctx);
 
