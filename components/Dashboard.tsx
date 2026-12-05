@@ -434,7 +434,7 @@ export const Introduction: React.FC<IntroductionProps> = ({
 
     return (
         <div
-            className="relative w-full h-full bg-stone-50 lg:bg-[#F3F5F2] overflow-hidden lg:overflow-visible"
+            className="relative w-full h-full bg-stone-50 lg:bg-[#F3F5F2] overflow-x-clip lg:overflow-visible"
         >
 
             <style>
@@ -511,10 +511,10 @@ export const Introduction: React.FC<IntroductionProps> = ({
             />
 
             {/* 휴대폰·태블릿: 첫 화면 (아래로 스크롤) */}
-            <div className="relative z-10 h-full overflow-y-auto overscroll-contain lg:hidden pb-[150px] sm:pb-48 md:pb-28">
+            <div className="relative z-10 lg:hidden pb-[150px] sm:pb-48 md:pb-28">
                 <div className="w-full max-w-md md:max-w-2xl mx-auto">
                     {/* ① 실제 숙소 사진 + ② 혜택 */}
-                    <div className="relative h-[300px] sm:h-[380px] overflow-hidden bg-gray-800 md:mt-4 md:rounded-3xl">
+                    <div className="relative h-[300px] sm:h-[380px] overflow-clip bg-gray-800 md:mt-4 md:rounded-3xl">
                         <img src={guestPhotos[0]?.url || FALLBACK_HERO} alt="" className="absolute inset-0 w-full h-full object-cover animate-zoom-in-bg" />
                         <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/10 to-black/25" />
                         <div className="absolute top-3 right-3 px-2.5 py-1 bg-black/35 backdrop-blur-sm rounded-full flex items-center gap-1.5 text-white/90">
@@ -536,7 +536,7 @@ export const Introduction: React.FC<IntroductionProps> = ({
                                     <p className="font-black text-sm text-gray-900 flex items-center gap-1.5"><CameraIcon className="w-4 h-4 text-gray-500" />{t1('숙소 사진', 'Nuestra casa')}</p>
                                     <button onClick={handleOpenGallery} className="text-xs font-bold text-primary-700">{t1('전체 보기 ›', 'Ver todo ›')}</button>
                                 </div>
-                                <div className="mt-2 -mx-4 px-4 flex gap-2 overflow-x-auto no-scrollbar">
+                                <div className="mt-2 -mx-4 px-4 flex gap-2 overflow-x-auto overflow-y-hidden no-scrollbar">
                                     {guestPhotos.slice(1, 9).map(p => (
                                         <button key={p.id} onClick={handleOpenGallery} className="w-28 h-20 sm:w-36 sm:h-24 rounded-xl overflow-hidden shrink-0 bg-gray-200">
                                             <img src={p.url} alt={p.alt} loading="lazy" className="w-full h-full object-cover" />
