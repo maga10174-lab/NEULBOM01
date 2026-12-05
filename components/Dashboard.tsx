@@ -7,7 +7,7 @@ import { CalendarIcon, BuildingIcon, InfoIcon, CloseIcon, PaperAirplaneIcon, Use
 import { Modal } from './Modal';
 import { getWeatherInfo, type WeatherInfo } from '../services/weatherService';
 import { NewsPaper } from './NewsHeadlines';
-import { DesktopSidePanels } from './DesktopSidePanels';
+import { DesktopHome } from './DesktopHome';
 import { ExchangeRates } from './ExchangeRates';
 import { ComplexMap } from './ComplexMap';
 import { useLang } from '../services/lang';
@@ -574,13 +574,13 @@ export const Introduction: React.FC<IntroductionProps> = ({
 
     return (
         <div
-            className="relative w-full h-full bg-black overflow-hidden"
+            className="relative w-full h-full bg-black lg:bg-[#F3F5F2] overflow-hidden"
         >
             <div
-                className="fixed inset-0 bg-cover bg-center animate-zoom-in-bg"
+                className="fixed inset-0 bg-cover bg-center animate-zoom-in-bg lg:hidden"
                 style={{ backgroundImage: "url('https://images.unsplash.com/photo-1522771739844-6a9f6d5f14af?q=80&w=2070&auto=format&fit=crop')" }}
             />
-            <div className="fixed inset-0 bg-black/40" />
+            <div className="fixed inset-0 bg-black/40 lg:hidden" />
 
             <style>
                 {`
@@ -642,7 +642,21 @@ export const Introduction: React.FC<IntroductionProps> = ({
                 `}
             </style>
 
-            <div className="relative z-10 h-full flex flex-col items-center justify-end text-white px-3 pt-2 pb-[136px] sm:p-4 sm:pb-48 md:pb-24">
+            {/* PC(1024px 이상): 대시보드형 첫 화면 */}
+            <DesktopHome
+                galleryMedia={galleryMedia}
+                recommendations={recommendations}
+                visitorCount={visitorCount}
+                hasMyBookings={hasMyBookings}
+                onOpenModal={(key) => setActiveModal(key)}
+                onOpenGallery={handleOpenGallery}
+                onOpenRecommendations={(c) => { setActiveModal('recommendations'); setSelectedRecCategory(c); }}
+                onOpenMyBooking={() => setIsMyBookingOpen(true)}
+                onBook={onBook}
+            />
+
+            {/* 휴대폰·태블릿: 기존 첫 화면 */}
+            <div className="relative z-10 h-full flex lg:hidden flex-col items-center justify-end text-white px-3 pt-2 pb-[136px] sm:p-4 sm:pb-48 md:pb-24">
                 <header className="text-center mb-1 sm:mb-2 flex flex-col items-center">
                     <h1
                         className="font-pen animate-tracking-in"
@@ -662,14 +676,6 @@ export const Introduction: React.FC<IntroductionProps> = ({
                          </span>
                     </div>
                 </header>
-
-                <DesktopSidePanels
-                    galleryMedia={galleryMedia}
-                    recommendations={recommendations}
-                    onOpenGallery={handleOpenGallery}
-                    onOpenNews={() => setActiveModal('headlines')}
-                    onOpenRecommendations={(c) => { setActiveModal('recommendations'); setSelectedRecCategory(c); }}
-                />
 
                 <InfoWidget />
 

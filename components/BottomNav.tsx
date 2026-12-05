@@ -67,7 +67,7 @@ export const BottomNav: React.FC<BottomNavProps> = ({ isAuthenticated, publicVie
 
   if (publicView === 'intro') {
       return (
-        <nav className="fixed bottom-0 left-0 right-0 z-40 bg-white/95 backdrop-blur-md border-t border-gray-100 shadow-[0_-6px_20px_rgba(0,0,0,0.08)] rounded-t-2xl md:rounded-none px-2 pt-2 pb-safe">
+        <nav className="lg:hidden fixed bottom-0 left-0 right-0 z-40 bg-white/95 backdrop-blur-md border-t border-gray-100 shadow-[0_-6px_20px_rgba(0,0,0,0.08)] rounded-t-2xl md:rounded-none px-2 pt-2 pb-safe">
             {/* 휴대폰: 메뉴 5칸 + 아래 예약 버튼 / 태블릿·PC: 한 줄(메뉴 왼쪽, 예약 버튼 오른쪽) */}
             <div className="w-full flex flex-col md:flex-row md:items-center gap-1.5 md:gap-4 md:px-4">
                 <div className="grid grid-cols-5 gap-0.5 sm:gap-1 md:flex md:flex-1 md:min-w-0 md:justify-around lg:justify-center lg:gap-6">

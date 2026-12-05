@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>늘봄 PC 화면 구성안 미리보기</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link href="https://fonts.googleapis.com/css2?family=Nanum+Pen+Script&family=Noto+Sans+KR:wght@400;500;700;900&family=Noto+Serif+KR:wght@500;700;900&display=swap" rel="stylesheet">
+<script>
+tailwind.config = { theme: { extend: {
+  fontFamily: { sans: ['Noto Sans KR','sans-serif'], pen: ['Nanum Pen Script','cursive'], serif: ['Noto Serif KR','serif'] },
+  colors: { primary: { 50:'#f0fdf4',100:'#dcfce7',200:'#bbf7d0',300:'#86efac',400:'#4ade80',500:'#22c55e',600:'#16a34a',700:'#15803d',800:'#166534',900:'#14532d',950:'#052e16' } }
+}}};
+</script>
+<style>
+  body { background:#e5e7eb; }
+  .opt { display:none; }
+  .opt.on { display:block; }
+  .ph { background-size:cover; background-position:center; }
+</style>
+</head>
+<body class="font-sans text-gray-800">
+
+<!-- 구성안 선택 (미리보기 전용) -->
+<div class="sticky top-0 z-50 bg-gray-900 text-white">
+  <div class="max-w-[1440px] mx-auto flex items-center gap-2 px-6 py-2.5 text-sm">
+    <span class="font-bold mr-3 text-gray-300">늘봄 PC 화면 구성안</span>
+    <button data-t="a" class="tab px-4 py-1.5 rounded-full font-bold">A · 호텔형 (위 메뉴 + 사진 나란히)</button>
+    <button data-t="b" class="tab px-4 py-1.5 rounded-full font-bold">B · 대시보드형 (한 화면에 전부)</button>
+    <button data-t="c" class="tab px-4 py-1.5 rounded-full font-bold">C · 매거진형 (큰 사진 + 예약바)</button>
+    <span class="ml-auto text-xs text-gray-400">미리보기용 · 실제 사이트에는 아직 반영 안 됨</span>
+  </div>
+</div>
+
+<script>
+const IMG = {
+  hero: 'https://images.unsplash.com/photo-1522771739844-6a9f6d5f14af?q=80&w=2070&auto=format&fit=crop',
+  g: [
+    'https://firebasestorage.googleapis.com/v0/b/gen-lang-client-0912692873.firebasestorage.app/o/gallery%2F1796151690660-17961516752736037905617043047555.jpg?alt=media&token=14864091-f7ed-4fcf-ba21-e2c2a8f60ced',
+    'https://firebasestorage.googleapis.com/v0/b/gen-lang-client-0912692873.firebasestorage.app/o/gallery%2F1796151731579-17961517052062074158917221450672.jpg?alt=media&token=0fc8790f-f99e-4ae1-a5a7-aeb7a0df45e3',
+    'https://firebasestorage.googleapis.com/v0/b/gen-lang-client-0912692873.firebasestorage.app/o/gallery%2F1796151782322-17961517730156554577851456999996.jpg?alt=media&token=cbbf0fd3-1d2a-45f6-a7ab-c7779a192221',
+    'https://firebasestorage.googleapis.com/v0/b/gen-lang-client-0912692873.firebasestorage.app/o/gallery%2F1796151836052-17961518184483182040428424263947.jpg?alt=media&token=8ba933d4-7598-44e0-81c0-a10953848f6e',
+    'https://firebasestorage.googleapis.com/v0/b/gen-lang-client-0912692873.firebasestorage.app/o/gallery%2F1796151877961-17961518493702457321709161796352.jpg?alt=media&token=5cee7dbf-b185-47a2-84ee-685b206dd4e8',
+    'https://firebasestorage.googleapis.com/v0/b/gen-lang-client-0912692873.firebasestorage.app/o/gallery%2F1795900458310-unnamed.webp?alt=media&token=7c57ce17-d49f-4c0c-b25f-843739fb70bb',
+  ],
+  rec: [
+    ['Hot Springs','#유황 온천 #레스토랑 #숙박','https://firebasestorage.googleapis.com/v0/b/gen-lang-client-0912692873.firebasestorage.app/o/recommendations%2F1795940085510-unnamed.jpg?alt=media&token=64e15cf2-be8b-4f58-86a6-3411922593d1'],
+    ['Fashion Drive','#Fashion #Dining #Hotspot','https://images.unsplash.com/photo-1483985988355-763728e1935b?q=80&w=800&auto=format&fit=crop'],
+    ['Gallo 71','#Hotspot #Vibrant #Grill','https://images.unsplash.com/photo-1504674900247-0877df9cc836?q=80&w=800&auto=format&fit=crop'],
+  ],
+};
+const NEWS = ['몬테레이 한인회, 연말 송년 행사 일정 발표','누에보레온 주 고속도로 통행료 1월부터 인상','멕시코 페소 강세 지속… 달러당 19페소대','기아 멕시코 공장 2027년 생산 계획 확대'];
+const NAV = [['기본 정보','Info'],['위치','Ubicación'],['서비스','Servicios'],['추천','Recomend.'],['뉴스','Noticias']];
+const bg = u => `style="background-image:url('${u}')"`;
+</script>
+
+<!-- ================= A 호텔형 ================= -->
+<section id="opt-a" class="opt">
+<div class="max-w-[1440px] mx-auto bg-[#FBFAF7] min-h-screen">
+  <header class="h-[72px] px-12 flex items-center border-b border-gray-200/70 bg-white/80 backdrop-blur">
+    <div class="font-pen text-4xl text-primary-700 leading-none">늘봄</div>
+    <span class="ml-2 text-[11px] tracking-[0.2em] text-gray-400 font-bold">MONTERREY</span>
+    <nav class="ml-14 flex gap-8 text-[15px] font-bold text-gray-600" id="a-nav"></nav>
+    <div class="ml-auto flex items-center gap-3">
+      <button class="h-9 px-3 rounded-full border border-gray-200 text-xs font-bold">🌐 한·ES</button>
+      <a class="h-10 px-5 rounded-full bg-[#FEE500] text-gray-900 text-sm font-bold flex items-center">💬 1:1 문의</a>
+      <a class="h-10 px-6 rounded-full bg-primary-700 text-white text-sm font-bold flex items-center shadow">예약하기 · Reservar</a>
+    </div>
+  </header>
+
+  <div class="px-12 pt-12 pb-10 grid grid-cols-12 gap-10 items-center">
+    <div class="col-span-5">
+      <p class="text-primary-700 font-bold tracking-[0.25em] text-xs">KOREAN GUESTHOUSE · MONTERREY</p>
+      <h1 class="mt-4 font-pen text-[84px] leading-[0.95] text-gray-900">봄처럼 따뜻한 쉼,<br><span class="text-primary-700">늘봄</span></h1>
+      <p class="mt-6 text-lg text-gray-600 leading-relaxed">몬테레이 출장·장기 체류를 위한 한인 게스트하우스.<br>공항 픽업, 한식, 렌터카까지 한 번에 도와드려요.</p>
+      <div class="mt-8 flex gap-3">
+        <a class="h-14 px-8 rounded-2xl bg-primary-700 text-white font-bold text-lg flex items-center shadow-lg shadow-primary-700/20">예약 신청하기</a>
+        <a class="h-14 px-7 rounded-2xl bg-white border border-gray-300 font-bold text-lg flex items-center">📷 숙소 둘러보기</a>
+      </div>
+      <p class="mt-6 text-sm text-gray-400">누적 방문자 3,932명</p>
+    </div>
+    <div class="col-span-7 grid grid-cols-3 grid-rows-2 gap-3 h-[480px]" id="a-photos"></div>
+  </div>
+
+  <!-- 정보 띠 -->
+  <div class="mx-12 rounded-2xl bg-white border border-gray-200 grid grid-cols-5 divide-x divide-gray-100 text-center">
+    <div class="py-5"><p class="text-[11px] font-bold tracking-widest text-gray-400">SEOUL</p><p class="text-2xl font-black mt-1">16:12</p><p class="text-xs text-gray-500">☁ 8° · 12월 5일(토)</p></div>
+    <div class="py-5"><p class="text-[11px] font-bold tracking-widest text-primary-700">MONTERREY</p><p class="text-2xl font-black mt-1">01:12</p><p class="text-xs text-gray-500">☀ 19° · 12월 5일(토)</p></div>
+    <div class="py-5"><p class="text-[11px] font-bold tracking-widest text-gray-400">1 USD</p><p class="text-2xl font-black mt-1">19.76 <span class="text-sm text-gray-400">MXN</span></p><p class="text-xs text-gray-500">달러 → 페소</p></div>
+    <div class="py-5"><p class="text-[11px] font-bold tracking-widest text-gray-400">1,000 KRW</p><p class="text-2xl font-black mt-1">14.99 <span class="text-sm text-gray-400">MXN</span></p><p class="text-xs text-gray-500">원화 → 페소</p></div>
+    <div class="py-5"><p class="text-[11px] font-bold tracking-widest text-gray-400">1 MXN</p><p class="text-2xl font-black mt-1">66.7 <span class="text-sm text-gray-400">KRW</span></p><p class="text-xs text-gray-500">페소 → 원화 · 12/4 기준</p></div>
+  </div>
+
+  <div class="px-12 py-14 grid grid-cols-12 gap-10">
+    <div class="col-span-8">
+      <div class="flex items-end justify-between"><h2 class="text-2xl font-black">주변 추천 <span class="text-base font-bold text-gray-400">Recomendados</span></h2><a class="text-sm font-bold text-primary-700">전체 보기 ›</a></div>
+      <div class="mt-5 grid grid-cols-3 gap-5" id="a-rec"></div>
+    </div>
+    <div class="col-span-4">
+      <div class="flex items-end justify-between"><h2 class="text-2xl font-black">오늘의 뉴스</h2><a class="text-sm font-bold text-primary-700">신문 펼치기 ›</a></div>
+      <ul class="mt-5 bg-white rounded-2xl border border-gray-200 divide-y divide-gray-100" id="a-news"></ul>
+    </div>
+  </div>
+  <footer class="px-12 py-8 border-t border-gray-200 text-sm text-gray-400 flex justify-between"><span>© 늘봄 게스트하우스 · Monterrey, N.L.</span><span>관리자 로그인</span></footer>
+</div>
+</section>
+
+<!-- ================= B 대시보드형 ================= -->
+<section id="opt-b" class="opt">
+<div class="max-w-[1440px] mx-auto bg-[#F3F5F2] h-[calc(100vh-44px)] min-h-[760px] flex">
+  <aside class="w-[240px] bg-white border-r border-gray-200 flex flex-col px-5 py-7">
+    <div class="font-pen text-5xl text-primary-700 leading-none px-2">늘봄</div>
+    <p class="px-2 text-[11px] tracking-[0.2em] text-gray-400 font-bold mt-1">in Monterrey</p>
+    <nav class="mt-10 space-y-1" id="b-nav"></nav>
+    <div class="mt-auto space-y-2">
+      <a class="h-12 rounded-xl bg-primary-700 text-white font-bold flex items-center justify-center shadow">예약하기 · Reservar</a>
+      <a class="h-11 rounded-xl bg-[#FEE500] font-bold text-sm flex items-center justify-center">💬 1:1 문의</a>
+      <div class="flex items-center justify-between text-xs text-gray-400 pt-3 px-1"><span>🌐 한·ES</span><span>관리자</span></div>
+    </div>
+  </aside>
+  <main class="flex-1 p-7 grid grid-cols-12 grid-rows-[repeat(6,minmax(0,1fr))] gap-5">
+    <!-- 큰 사진 -->
+    <div class="col-span-7 row-span-4 rounded-3xl ph relative overflow-hidden" id="b-hero">
+      <div class="absolute inset-0 bg-gradient-to-t from-black/70 via-black/10 to-transparent"></div>
+      <div class="absolute left-8 bottom-8 right-8 text-white">
+        <h1 class="font-pen text-7xl leading-none">봄처럼 따뜻한 쉼, 늘봄</h1>
+        <p class="mt-3 text-white/80">몬테레이 한인 게스트하우스 · 누적 방문자 3,932명</p>
+        <div class="mt-5 flex gap-2" id="b-thumbs"></div>
+      </div>
+    </div>
+    <!-- 시계 -->
+    <div class="col-span-5 row-span-2 grid grid-cols-2 gap-5">
+      <div class="rounded-3xl bg-white p-6 flex flex-col justify-between"><p class="text-xs font-bold tracking-widest text-gray-400">SEOUL</p><p class="text-5xl font-black">16:12</p><p class="text-sm text-gray-500">☁ 8° · 12월 5일(토)</p></div>
+      <div class="rounded-3xl bg-primary-700 text-white p-6 flex flex-col justify-between"><p class="text-xs font-bold tracking-widest text-primary-200">MONTERREY</p><p class="text-5xl font-black">01:12</p><p class="text-sm text-primary-100">☀ 19° · 12월 5일(토)</p></div>
+    </div>
+    <!-- 환율 -->
+    <div class="col-span-5 row-span-2 rounded-3xl bg-white p-6">
+      <div class="flex justify-between"><p class="font-black">오늘의 환율 <span class="text-gray-400 font-bold text-sm">Tipo de cambio</span></p><p class="text-xs text-gray-400">12/4 기준</p></div>
+      <div class="mt-4 grid grid-cols-3 gap-3 text-center">
+        <div class="rounded-2xl bg-gray-50 py-4"><p class="text-xs text-gray-500">1 USD</p><p class="text-2xl font-black">19.76</p><p class="text-[11px] text-gray-400">MXN</p></div>
+        <div class="rounded-2xl bg-gray-50 py-4"><p class="text-xs text-gray-500">1,000 KRW</p><p class="text-2xl font-black">14.99</p><p class="text-[11px] text-gray-400">MXN</p></div>
+        <div class="rounded-2xl bg-gray-50 py-4"><p class="text-xs text-gray-500">1 MXN</p><p class="text-2xl font-black">66.7</p><p class="text-[11px] text-gray-400">KRW</p></div>
+      </div>
+    </div>
+    <!-- 추천 -->
+    <div class="col-span-7 row-span-2 grid grid-cols-3 gap-5" id="b-rec"></div>
+    <!-- 뉴스 -->
+    <div class="col-span-5 row-span-2 rounded-3xl bg-white p-6 flex flex-col">
+      <div class="flex justify-between"><p class="font-black">📰 오늘의 뉴스</p><a class="text-xs font-bold text-primary-700">신문 펼치기 ›</a></div>
+      <ul class="mt-3 space-y-2.5 text-sm text-gray-700" id="b-news"></ul>
+    </div>
+  </main>
+</div>
+</section>
+
+<!-- ================= C 매거진형 ================= -->
+<section id="opt-c" class="opt">
+<div class="max-w-[1440px] mx-auto bg-white">
+  <div class="relative h-[640px] ph" id="c-hero">
+    <div class="absolute inset-0 bg-gradient-to-b from-black/50 via-black/20 to-black/60"></div>
+    <header class="relative h-[80px] px-14 flex items-center text-white">
+      <div class="font-pen text-5xl leading-none">늘봄</div>
+      <nav class="ml-auto flex gap-9 text-[15px] font-bold text-white/90" id="c-nav"></nav>
+      <button class="ml-9 h-9 px-3 rounded-full border border-white/40 text-xs font-bold">🌐 한·ES</button>
+    </header>
+    <div class="relative text-center text-white mt-24">
+      <p class="tracking-[0.35em] text-xs font-bold text-white/80">KOREAN GUESTHOUSE IN MONTERREY</p>
+      <h1 class="font-pen text-[110px] leading-none mt-4 drop-shadow-lg">봄처럼 따뜻한 쉼, 늘봄</h1>
+      <p class="mt-4 text-lg text-white/85">내 집처럼 편안한 몬테레이의 한국 집</p>
+    </div>
+    <!-- 예약 바 -->
+    <div class="absolute left-1/2 -translate-x-1/2 -bottom-12 w-[1080px] bg-white rounded-2xl shadow-2xl flex items-stretch overflow-hidden">
+      <div class="flex-1 px-7 py-5 border-r border-gray-100"><p class="text-[11px] font-bold text-gray-400 tracking-widest">입국일 · LLEGADA</p><p class="mt-1 text-lg font-bold">12월 10일 (목)</p></div>
+      <div class="flex-1 px-7 py-5 border-r border-gray-100"><p class="text-[11px] font-bold text-gray-400 tracking-widest">출국일 · SALIDA</p><p class="mt-1 text-lg font-bold">12월 24일 (목)</p></div>
+      <div class="flex-1 px-7 py-5 border-r border-gray-100"><p class="text-[11px] font-bold text-gray-400 tracking-widest">인원 · PERSONAS</p><p class="mt-1 text-lg font-bold">2명</p></div>
+      <a class="w-[220px] bg-primary-700 text-white font-bold text-lg flex items-center justify-center">예약 신청 →</a>
+    </div>
+  </div>
+
+  <div class="pt-24 px-14 grid grid-cols-4 gap-6">
+    <div class="rounded-2xl border border-gray-200 p-5"><p class="text-[11px] font-bold tracking-widest text-gray-400">SEOUL</p><p class="mt-1 text-3xl font-black">16:12 <span class="text-base font-bold text-gray-400">☁ 8°</span></p></div>
+    <div class="rounded-2xl border border-gray-200 p-5"><p class="text-[11px] font-bold tracking-widest text-primary-700">MONTERREY</p><p class="mt-1 text-3xl font-black">01:12 <span class="text-base font-bold text-gray-400">☀ 19°</span></p></div>
+    <div class="col-span-2 rounded-2xl border border-gray-200 p-5 flex items-center justify-around text-center">
+      <div><p class="text-xs text-gray-400">1 USD</p><p class="text-2xl font-black">19.76 <span class="text-xs text-gray-400">MXN</span></p></div>
+      <div><p class="text-xs text-gray-400">1,000 KRW</p><p class="text-2xl font-black">14.99 <span class="text-xs text-gray-400">MXN</span></p></div>
+      <div><p class="text-xs text-gray-400">1 MXN</p><p class="text-2xl font-black">66.7 <span class="text-xs text-gray-400">KRW</span></p></div>
+    </div>
+  </div>
+
+  <div class="px-14 pt-16">
+    <div class="flex items-end justify-between"><h2 class="font-serif text-4xl font-black">숙소 둘러보기</h2><a class="font-bold text-primary-700">사진 더 보기 ›</a></div>
+    <div class="mt-6 grid grid-cols-4 gap-4 h-[340px]" id="c-photos"></div>
+  </div>
+
+  <div class="px-14 py-16 grid grid-cols-12 gap-10">
+    <div class="col-span-8">
+      <h2 class="font-serif text-4xl font-black">몬테레이 추천</h2>
+      <div class="mt-6 grid grid-cols-3 gap-5" id="c-rec"></div>
+    </div>
+    <div class="col-span-4">
+      <h2 class="font-serif text-4xl font-black">오늘의 뉴스</h2>
+      <ul class="mt-6 space-y-4" id="c-news"></ul>
+    </div>
+  </div>
+  <a class="fixed right-10 bottom-10 h-14 px-6 rounded-full bg-[#FEE500] font-bold shadow-xl flex items-center">💬 1:1 문의</a>
+</div>
+</section>
+
+<script>
+const $ = id => document.getElementById(id);
+// A
+$('a-nav').innerHTML = NAV.map(([k,e]) => `<a class="hover:text-primary-700">${k}</a>`).join('');
+$('a-photos').innerHTML = [0,1,2,3,4].map((i,n) => `<div class="ph rounded-2xl ${n===0?'col-span-2 row-span-2':''}" ${bg(n===0?IMG.hero:IMG.g[i])}></div>`).join('').replace('</div><div', '</div><div') ;
+$('a-photos').innerHTML = `<div class="ph rounded-2xl col-span-2 row-span-2" ${bg(IMG.hero)}></div><div class="ph rounded-2xl" ${bg(IMG.g[0])}></div><div class="ph rounded-2xl relative" ${bg(IMG.g[1])}><span class="absolute bottom-3 right-3 bg-black/60 text-white text-xs font-bold px-3 py-1.5 rounded-full">+ 사진 더 보기</span></div>`;
+$('a-rec').innerHTML = IMG.rec.map(([t,h,u]) => `<div class="rounded-2xl overflow-hidden bg-white border border-gray-200"><div class="ph h-44" ${bg(u)}></div><div class="p-4"><p class="font-black">${t}</p><p class="text-xs text-gray-500 mt-1">${h}</p></div></div>`).join('');
+$('a-news').innerHTML = NEWS.map(n => `<li class="px-5 py-4 text-[15px] font-medium hover:bg-gray-50">${n}</li>`).join('');
+// B
+$('b-nav').innerHTML = [['🏠','홈','Inicio']].concat(NAV.map(([k,e],i)=>[['ℹ️','📍','🛎️','✨','📰'][i],k,e])).map(([ic,k,e],i) => `<a class="flex items-center gap-3 px-3 py-3 rounded-xl ${i===0?'bg-primary-50 text-primary-800':'text-gray-600 hover:bg-gray-50'} font-bold"><span>${ic}</span>${k}<span class="ml-auto text-[11px] font-medium text-gray-400">${e}</span></a>`).join('');
+$('b-hero').setAttribute('style', `background-image:url('${IMG.hero}')`);
+$('b-thumbs').innerHTML = IMG.g.slice(0,4).map(u => `<div class="ph w-20 h-14 rounded-lg ring-2 ring-white/70" ${bg(u)}></div>`).join('') + `<div class="w-20 h-14 rounded-lg bg-white/20 backdrop-blur flex items-center justify-center text-xs font-bold">더 보기 ›</div>`;
+$('b-rec').innerHTML = IMG.rec.map(([t,h,u]) => `<div class="rounded-3xl ph relative overflow-hidden" ${bg(u)}><div class="absolute inset-0 bg-gradient-to-t from-black/70 to-transparent"></div><div class="absolute left-4 bottom-4 text-white"><p class="font-black">${t}</p><p class="text-[11px] text-white/80">${h}</p></div></div>`).join('');
+$('b-news').innerHTML = NEWS.map(n => `<li class="flex gap-2"><span class="text-primary-600">•</span><span class="truncate">${n}</span></li>`).join('');
+// C
+$('c-hero').setAttribute('style', `background-image:url('${IMG.hero}')`);
+$('c-nav').innerHTML = NAV.map(([k]) => `<a>${k}</a>`).join('');
+$('c-photos').innerHTML = `<div class="ph rounded-2xl col-span-2" ${bg(IMG.g[0])}></div><div class="ph rounded-2xl" ${bg(IMG.g[1])}></div><div class="grid grid-rows-2 gap-4"><div class="ph rounded-2xl" ${bg(IMG.g[2])}></div><div class="ph rounded-2xl" ${bg(IMG.g[3])}></div></div>`;
+$('c-rec').innerHTML = IMG.rec.map(([t,h,u]) => `<div><div class="ph h-56 rounded-2xl" ${bg(u)}></div><p class="mt-3 font-black text-lg">${t}</p><p class="text-sm text-gray-500">${h}</p></div>`).join('');
+$('c-news').innerHTML = NEWS.map((n,i) => `<li class="flex gap-4 pb-4 border-b border-gray-100"><span class="font-serif text-3xl font-black text-primary-200">0${i+1}</span><span class="font-medium leading-snug pt-1">${n}</span></li>`).join('');
+
+// 탭
+const show = t => {
+  document.querySelectorAll('.opt').forEach(s => s.classList.toggle("on", s.id === "opt-" + t));
+  document.querySelectorAll('.tab').forEach(b => b.className = 'tab px-4 py-1.5 rounded-full font-bold ' + (b.dataset.t === t ? 'bg-white text-gray-900' : 'text-gray-300 hover:bg-white/10'));
+  history.replaceState(null, '', '#' + t);
+  window.scrollTo(0, 0);
+};
+document.querySelectorAll('.tab').forEach(b => b.onclick = () => show(b.dataset.t));
+show((location.hash || '#a').slice(1));
+</script>
+</body>
+</html>
