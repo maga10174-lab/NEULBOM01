@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>늘봄 메인화면 개선안 미리보기</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<script>
+tailwind.config = { theme: { extend: { colors: { primary: { 50:'#f0fdf4',100:'#dcfce7',200:'#bbf7d0',300:'#86efac',500:'#22c55e',600:'#16a34a',700:'#15803d',800:'#166534',900:'#14532d' } } } } };
+</script>
+<link href="https://fonts.googleapis.com/css2?family=Nanum+Pen+Script&family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+  body { font-family: 'Noto Sans KR', sans-serif; }
+  .pen { font-family: 'Nanum Pen Script', cursive; }
+  .num { display:inline-flex; align-items:center; justify-content:center; width:22px; height:22px; border-radius:999px; background:#e11d48; color:#fff; font-size:12px; font-weight:900; flex-shrink:0; }
+  .pin { position:absolute; z-index:30; box-shadow:0 0 0 3px #fff; }
+  .noscroll::-webkit-scrollbar { display:none; }
+</style>
+</head>
+<body class="bg-stone-100 text-gray-900">
+
+<header class="sticky top-0 z-50 bg-white/90 backdrop-blur border-b">
+  <div class="max-w-[1500px] mx-auto px-6 h-14 flex items-center gap-6">
+    <p class="font-black">늘봄 메인화면 개선안</p>
+    <a href="#mobile" class="text-sm font-bold text-gray-500 hover:text-gray-900">📱 휴대폰</a>
+    <a href="#pc" class="text-sm font-bold text-gray-500 hover:text-gray-900">🖥 PC</a>
+    <span class="ml-auto text-xs text-gray-400">빨간 번호 = 아래 설명 번호 · 마음에 드는 번호만 골라 주세요</span>
+  </div>
+</header>
+
+<!-- ───────────── 휴대폰 ───────────── -->
+<section id="mobile" class="max-w-[1500px] mx-auto px-6 py-10 scroll-mt-16">
+  <h2 class="text-2xl font-black">📱 휴대폰 첫 화면</h2>
+  <p class="text-gray-500 mt-1">지금은 시계·환율·버튼만 있어서, 처음 온 손님은 "여기가 어떤 숙소인지" 알기 어렵습니다.</p>
+
+  <div class="mt-8 flex flex-wrap gap-10 items-start">
+    <!-- 현재 -->
+    <div>
+      <p class="text-sm font-black text-gray-500 mb-2">지금</p>
+      <div class="w-[375px] h-[780px] rounded-[2.2rem] overflow-hidden ring-8 ring-gray-900 relative bg-gray-800">
+        <img src="https://images.unsplash.com/photo-1522771739844-6a9f6d5f14af?q=80&w=900&auto=format&fit=crop" class="absolute inset-0 w-full h-full object-cover opacity-80">
+        <div class="absolute inset-0 bg-black/30"></div>
+        <div class="relative h-full flex flex-col text-white">
+          <div class="h-10 bg-white flex items-center px-3"><span class="pen text-2xl text-primary-700">늘봄</span></div>
+          <div class="text-center mt-3"><p class="pen text-3xl">봄처럼 따뜻한 쉼,</p><p class="pen text-5xl">늘봄</p><p class="text-sm opacity-80">in Monterrey</p></div>
+          <div class="mx-4 mt-4 rounded-2xl bg-black/40 h-28 flex items-center justify-around"><div class="text-center"><p class="text-[10px] font-bold">SEOUL</p><p class="text-2xl font-black">17:34</p></div><div class="text-center"><p class="text-[10px] font-bold">MONTERREY</p><p class="text-2xl font-black">02:34</p></div></div>
+          <div class="mx-4 mt-2 rounded-2xl bg-black/40 h-16 text-xs flex items-center justify-around"><b>19.76</b><b>14.99</b><b>66.7</b></div>
+          <div class="mx-4 mt-3 rounded-xl bg-white/20 h-10 text-sm font-bold flex items-center justify-center">게스트 하우스 소개</div>
+          <div class="mx-4 mt-2 rounded-xl bg-[#FAE100] text-[#371D1E] h-10 text-sm font-bold flex items-center justify-center">1:1 문의</div>
+          <div class="flex-1"></div>
+          <div class="bg-white text-gray-700 rounded-t-3xl px-4 pt-3 pb-4"><div class="flex justify-around text-[11px] font-bold"><span>기본 정보</span><span>위치</span><span>서비스</span><span>추천</span><span>뉴스</span></div><div class="mt-3 h-11 rounded-full bg-primary-600 text-white font-bold flex items-center justify-center">예약하기</div></div>
+        </div>
+        <span class="num pin" style="left:12px;top:300px">!</span>
+        <span class="num pin" style="left:180px;top:560px">!</span>
+      </div>
+      <ul class="mt-3 w-[375px] text-xs text-gray-500 space-y-1">
+        <li>· 배경이 실제 숙소가 아닌 <b>인터넷 견본 사진</b>입니다.</li>
+        <li>· 화면 아래쪽 절반이 <b>비어 있습니다</b>.</li>
+      </ul>
+    </div>
+
+    <!-- 제안 -->
+    <div>
+      <p class="text-sm font-black text-primary-700 mb-2">제안</p>
+      <div class="w-[375px] h-[780px] rounded-[2.2rem] overflow-hidden ring-8 ring-gray-900 relative bg-stone-50">
+        <div class="h-full overflow-y-auto noscroll">
+          <div class="h-10 bg-white flex items-center px-3 sticky top-0 z-20 border-b"><span class="pen text-2xl text-primary-700">늘봄</span><span class="ml-auto text-[11px] text-gray-400">한·ES</span></div>
+          <!-- ① 실제 사진 히어로 -->
+          <div class="relative h-[300px]">
+            <img src="https://firebasestorage.googleapis.com/v0/b/gen-lang-client-0912692873.firebasestorage.app/o/gallery%2F1796151690660-17961516752736037905617043047555.jpg?alt=media&token=14864091-f7ed-4fcf-ba21-e2c2a8f60ced" class="absolute inset-0 w-full h-full object-cover">
+            <div class="absolute inset-0 bg-gradient-to-t from-black/75 via-black/10 to-black/20"></div>
+            <div class="absolute left-5 right-5 bottom-4 text-white">
+              <p class="pen text-4xl leading-none">봄처럼 따뜻한 쉼, 늘봄</p>
+              <p class="text-sm mt-1 text-white/85">몬테레이 한인 게스트하우스 · 한식 조식·석식</p>
+              <!-- ② 혜택 칩 -->
+              <div class="mt-3 flex flex-wrap gap-1.5 text-[11px] font-bold">
+                <span class="px-2 py-1 rounded-full bg-white/90 text-gray-900">✈️ 공항 픽업</span>
+                <span class="px-2 py-1 rounded-full bg-white/90 text-gray-900">🍚 한식 뷔페</span>
+                <span class="px-2 py-1 rounded-full bg-white/90 text-gray-900">🧺 매일 청소·세탁</span>
+                <span class="px-2 py-1 rounded-full bg-white/90 text-gray-900">🔥 주말 바베큐</span>
+              </div>
+            </div>
+            <span class="num pin" style="right:12px;top:12px">1</span>
+            <span class="num pin" style="right:12px;top:210px">2</span>
+          </div>
+          <!-- ③ 사진 줄 -->
+          <div class="px-4 pt-4 relative">
+            <div class="flex items-center justify-between"><p class="font-black text-sm">📷 숙소 사진</p><span class="text-xs text-primary-700 font-bold">전체 보기 ›</span></div>
+            <div class="mt-2 flex gap-2 overflow-x-auto noscroll">
+              <img src="https://firebasestorage.googleapis.com/v0/b/gen-lang-client-0912692873.firebasestorage.app/o/gallery%2F1795900458310-unnamed.webp?alt=media&token=7c57ce17-d49f-4c0c-b25f-843739fb70bb" class="w-28 h-20 rounded-xl object-cover shrink-0">
+              <img src="https://firebasestorage.googleapis.com/v0/b/gen-lang-client-0912692873.firebasestorage.app/o/gallery%2F1796151731579-17961517052062074158917221450672.jpg?alt=media&token=0fc8790f-f99e-4ae1-a5a7-aeb7a0df45e3" class="w-28 h-20 rounded-xl object-cover shrink-0">
+              <img src="https://firebasestorage.googleapis.com/v0/b/gen-lang-client-0912692873.firebasestorage.app/o/gallery%2F1796151782322-17961517730156554577851456999996.jpg?alt=media&token=cbbf0fd3-1d2a-45f6-a7ab-c7779a192221" class="w-28 h-20 rounded-xl object-cover shrink-0">
+            </div>
+            <span class="num pin" style="left:100px;top:14px">3</span>
+          </div>
+          <!-- ④ 시계+환율 한 장 -->
+          <div class="mx-4 mt-4 rounded-2xl bg-white ring-1 ring-black/5 shadow-sm p-3 relative">
+            <div class="grid grid-cols-2 divide-x">
+              <div class="pl-1"><p class="text-[10px] font-bold text-sky-600">SEOUL · 9°</p><p class="text-2xl font-black tabular-nums">17:34</p></div>
+              <div class="pl-3"><p class="text-[10px] font-bold text-primary-700">MONTERREY · 18°</p><p class="text-2xl font-black tabular-nums">02:34</p></div>
+            </div>
+            <div class="mt-2 pt-2 border-t flex justify-between text-xs"><span class="text-gray-400">환율 12/4</span><span>1 USD <b>19.76</b></span><span>1,000원 <b>14.99</b></span><span>1페소 <b>66.7원</b></span></div>
+            <span class="num pin" style="right:-6px;top:-8px">4</span>
+          </div>
+          <!-- ⑤ 오늘 상태 띠 -->
+          <div class="mx-4 mt-3 grid grid-cols-2 gap-2 relative">
+            <div class="rounded-2xl bg-orange-50 ring-1 ring-orange-100 p-3"><p class="text-[11px] font-bold text-orange-600">🍚 오늘 식당</p><p class="text-sm font-black mt-0.5">조식 06:00–08:00</p><p class="text-[11px] text-gray-500">석식 18:00–20:30 · 토 특식</p></div>
+            <div class="rounded-2xl bg-gray-50 ring-1 ring-gray-200 p-3"><p class="text-[11px] font-bold text-gray-500">📞 한국 통화</p><p class="text-sm font-black mt-0.5">🌙 한국은 주말</p><p class="text-[11px] text-gray-500">다음 휴일 과달루페 D-7</p></div>
+            <span class="num pin" style="right:-6px;top:-8px">5</span>
+          </div>
+          <div class="mx-4 mt-3 grid grid-cols-2 gap-2">
+            <div class="rounded-xl bg-white ring-1 ring-black/10 h-11 text-sm font-bold flex items-center justify-center">🏠 숙소 소개</div>
+            <div class="rounded-xl bg-[#FAE100] text-[#371D1E] h-11 text-sm font-bold flex items-center justify-center">💬 1:1 문의</div>
+          </div>
+          <div class="h-40"></div>
+        </div>
+        <div class="absolute left-0 right-0 bottom-0 bg-white text-gray-700 rounded-t-3xl px-4 pt-3 pb-4 shadow-[0_-4px_20px_rgba(0,0,0,.08)]"><div class="flex justify-around text-[11px] font-bold"><span>기본 정보</span><span>위치</span><span>서비스</span><span>추천</span><span>뉴스</span></div><div class="mt-3 h-11 rounded-full bg-primary-600 text-white font-bold flex items-center justify-center">예약하기</div></div>
+      </div>
+      <p class="mt-3 w-[375px] text-xs text-gray-500">↕ 미리보기 안에서 스크롤해 보세요</p>
+    </div>
+
+    <!-- 설명 -->
+    <ol class="flex-1 min-w-[320px] space-y-4">
+      <li class="flex gap-3"><span class="num">1</span><div><p class="font-black">실제 숙소 사진을 맨 위에</p><p class="text-sm text-gray-600">견본 침실 사진 대신 관리자 화면에 올린 숙소 사진을 크게 보여줍니다. 어떤 사진을 쓸지는 고르실 수 있어요.</p></div></li>
+      <li class="flex gap-3"><span class="num">2</span><div><p class="font-black">혜택 한눈에 (공항 픽업 · 한식 뷔페 · 매일 청소 · 주말 바베큐)</p><p class="text-sm text-gray-600">지금은 "서비스" 메뉴를 눌러야 보이는 무료 혜택을 첫 화면에서 바로 알 수 있게 합니다.</p></div></li>
+      <li class="flex gap-3"><span class="num">3</span><div><p class="font-black">숙소 사진 줄</p><p class="text-sm text-gray-600">옆으로 밀어 보는 작은 사진들. 누르면 지금 있는 사진 갤러리가 열립니다.</p></div></li>
+      <li class="flex gap-3"><span class="num">4</span><div><p class="font-black">시계 + 환율을 카드 한 장으로</p><p class="text-sm text-gray-600">두 장이던 카드를 하나로 줄여 자리를 만들고, 흰 카드로 바꿔 글씨를 더 잘 보이게 합니다.</p></div></li>
+      <li class="flex gap-3"><span class="num">5</span><div><p class="font-black">오늘 정보 두 칸 (식당 시간 · 한국 통화)</p><p class="text-sm text-gray-600">투숙 손님이 매일 확인할 만한 것: 오늘 식당 운영 시간과 지금 한국에 전화해도 되는지, 다음 휴일.</p></div></li>
+      <li class="flex gap-3 text-gray-500"><span class="num !bg-gray-400">·</span><div><p class="font-bold">그대로 두는 것</p><p class="text-sm">아래 메뉴 5개와 예약하기 버튼, 1:1 문의, 한·ES 언어 전환.</p></div></li>
+    </ol>
+  </div>
+</section>
+
+<!-- ───────────── PC ───────────── -->
+<section id="pc" class="max-w-[1500px] mx-auto px-6 py-10 border-t scroll-mt-16">
+  <h2 class="text-2xl font-black">🖥 PC 첫 화면</h2>
+  <p class="text-gray-500 mt-1">지금 구성(게시보드형)은 그대로 두고, 빈약하거나 겹치는 칸만 바꿉니다.</p>
+
+  <div class="mt-6 rounded-2xl overflow-hidden ring-1 ring-black/10 shadow-xl bg-white">
+    <div class="h-10 border-b flex items-center px-4"><span class="pen text-2xl text-primary-700">늘봄</span><span class="ml-auto text-xs text-gray-400">한·ES · 공유 · 관리자</span></div>
+    <div class="flex bg-stone-50">
+      <aside class="w-56 shrink-0 bg-white border-r p-4 flex flex-col h-[700px]">
+        <p class="pen text-2xl text-primary-800">봄처럼 따뜻한 쉼</p>
+        <p class="text-[10px] font-bold tracking-widest text-gray-400">IN MONTERREY</p>
+        <div class="mt-5 space-y-1 text-sm font-bold text-gray-600">
+          <p class="px-3 py-2 rounded-xl bg-primary-50 text-primary-800">🏠 홈</p><p class="px-3 py-2">📷 숙소 사진</p><p class="px-3 py-2">ℹ️ 기본 정보</p><p class="px-3 py-2">📍 위치</p><p class="px-3 py-2">✅ 서비스</p><p class="px-3 py-2">✨ 추천</p><p class="px-3 py-2">📰 뉴스</p><p class="px-3 py-2">☀️ 몬테레이 생활</p>
+        </div>
+        <div class="mt-auto space-y-2">
+          <div class="h-11 rounded-xl bg-primary-700 text-white text-sm font-bold flex items-center justify-center">예약하기</div>
+          <div class="h-10 rounded-xl bg-[#FAE100] text-[#371D1E] text-sm font-bold flex items-center justify-center">1:1 문의</div>
+        </div>
+      </aside>
+      <div class="flex-1 p-5 grid grid-cols-12 grid-rows-6 gap-4 h-[700px]">
+        <!-- ① 히어로 -->
+        <div class="col-span-7 row-span-4 relative rounded-3xl overflow-hidden">
+          <img src="https://firebasestorage.googleapis.com/v0/b/gen-lang-client-0912692873.firebasestorage.app/o/gallery%2F1796151690660-17961516752736037905617043047555.jpg?alt=media&token=14864091-f7ed-4fcf-ba21-e2c2a8f60ced" class="absolute inset-0 w-full h-full object-cover">
+          <div class="absolute inset-0 bg-gradient-to-t from-black/80 via-black/10 to-transparent"></div>
+          <div class="absolute left-6 right-6 bottom-5 text-white">
+            <p class="pen text-5xl">봄처럼 따뜻한 쉼, 늘봄</p>
+            <p class="text-white/85">몬테레이 한인 게스트하우스 · 한식 조식·석식</p>
+            <div class="mt-3 flex flex-wrap gap-2 text-xs font-bold">
+              <span class="px-2.5 py-1 rounded-full bg-white/90 text-gray-900">✈️ 공항 픽업</span><span class="px-2.5 py-1 rounded-full bg-white/90 text-gray-900">🍚 한식 뷔페</span><span class="px-2.5 py-1 rounded-full bg-white/90 text-gray-900">🧺 매일 청소·세탁</span><span class="px-2.5 py-1 rounded-full bg-white/90 text-gray-900">🔥 주말 바베큐</span><span class="px-2.5 py-1 rounded-full bg-white/90 text-gray-900">📶 Wi-Fi</span>
+            </div>
+            <div class="mt-4 flex gap-2">
+              <img src="https://firebasestorage.googleapis.com/v0/b/gen-lang-client-0912692873.firebasestorage.app/o/gallery%2F1795900458310-unnamed.webp?alt=media&token=7c57ce17-d49f-4c0c-b25f-843739fb70bb" class="w-24 h-16 rounded-lg object-cover ring-2 ring-white/70">
+              <img src="https://firebasestorage.googleapis.com/v0/b/gen-lang-client-0912692873.firebasestorage.app/o/gallery%2F1796151731579-17961517052062074158917221450672.jpg?alt=media&token=0fc8790f-f99e-4ae1-a5a7-aeb7a0df45e3" class="w-24 h-16 rounded-lg object-cover ring-2 ring-white/70">
+              <img src="https://firebasestorage.googleapis.com/v0/b/gen-lang-client-0912692873.firebasestorage.app/o/gallery%2F1796151782322-17961517730156554577851456999996.jpg?alt=media&token=cbbf0fd3-1d2a-45f6-a7ab-c7779a192221" class="w-24 h-16 rounded-lg object-cover ring-2 ring-white/70">
+              <div class="w-24 h-16 rounded-lg bg-black/50 text-xs font-bold flex items-center justify-center">사진 더 보기 ›</div>
+            </div>
+          </div>
+          <span class="num pin" style="left:14px;top:14px">1</span>
+        </div>
+        <!-- ② 시계+환율 합침 -->
+        <div class="col-span-5 row-span-2 rounded-3xl bg-white ring-1 ring-black/5 shadow-sm p-5 relative">
+          <div class="grid grid-cols-2 divide-x">
+            <div><p class="text-[11px] font-bold tracking-widest text-sky-600">SEOUL · 9°</p><p class="text-4xl font-black tabular-nums">17:34</p><p class="text-xs text-gray-400">12월 5일 (토)</p></div>
+            <div class="pl-5"><p class="text-[11px] font-bold tracking-widest text-primary-700">MONTERREY · 18°</p><p class="text-4xl font-black tabular-nums">02:34</p><p class="text-xs text-gray-400">12월 5일 (토)</p></div>
+          </div>
+          <div class="mt-4 pt-3 border-t grid grid-cols-3 text-center"><div><p class="text-[10px] text-gray-400">1 USD</p><p class="font-black">19.76 <span class="text-[10px] text-gray-400">MXN</span></p></div><div><p class="text-[10px] text-gray-400">1,000 KRW</p><p class="font-black">14.99 <span class="text-[10px] text-gray-400">MXN</span></p></div><div><p class="text-[10px] text-gray-400">1 MXN</p><p class="font-black">66.7 <span class="text-[10px] text-gray-400">KRW</span></p></div></div>
+          <span class="num pin" style="right:14px;top:14px">2</span>
+        </div>
+        <!-- ③ 오늘의 식당 -->
+        <div class="col-span-5 row-span-2 rounded-3xl bg-orange-50 ring-1 ring-orange-100 p-5 relative">
+          <div class="flex items-center justify-between"><p class="font-black">🍚 오늘의 늘봄 식당</p><span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-gray-200 text-gray-600">지금 준비 중 · 조식 06:00</span></div>
+          <div class="mt-3 grid grid-cols-3 gap-2 text-center">
+            <div class="rounded-2xl bg-white p-3"><p class="text-[11px] text-gray-500">조식</p><p class="font-black">06:00–08:00</p><p class="text-sm text-orange-600 font-bold">$150</p></div>
+            <div class="rounded-2xl bg-white p-3"><p class="text-[11px] text-gray-500">석식</p><p class="font-black">18:00–20:30</p><p class="text-sm text-orange-600 font-bold">$250</p></div>
+            <div class="rounded-2xl bg-rose-500 text-white p-3"><p class="text-[11px] opacity-90">★ 토요일 특식</p><p class="font-black">삼겹살·소고기</p><p class="text-sm font-bold">$350</p></div>
+          </div>
+          <span class="num pin" style="left:-8px;top:-8px">3</span>
+        </div>
+        <!-- 추천 3장 -->
+        <div class="col-span-7 row-span-2 grid grid-cols-3 gap-4">
+          <div class="relative rounded-3xl overflow-hidden"><img src="https://images.unsplash.com/photo-1504674900247-0877df9cc836?q=80&w=600&auto=format&fit=crop" class="absolute inset-0 w-full h-full object-cover"><div class="absolute inset-0 bg-gradient-to-t from-black/70 to-transparent"></div><p class="absolute left-3 bottom-3 text-white font-black text-sm">Gallo 71</p></div>
+          <div class="relative rounded-3xl overflow-hidden"><img src="https://images.unsplash.com/photo-1535131749006-b7f58c99034b?q=80&w=600&auto=format&fit=crop" class="absolute inset-0 w-full h-full object-cover"><div class="absolute inset-0 bg-gradient-to-t from-black/70 to-transparent"></div><p class="absolute left-3 bottom-3 text-white font-black text-sm">Topgolf Monterrey</p></div>
+          <div class="relative rounded-3xl overflow-hidden"><img referrerpolicy="no-referrer" src="https://upload.wikimedia.org/wikipedia/commons/thumb/0/03/Macroplaza_de_Monterrey_y_alrededores_-_6.jpg/330px-Macroplaza_de_Monterrey_y_alrededores_-_6.jpg" class="absolute inset-0 w-full h-full object-cover"><div class="absolute inset-0 bg-gradient-to-t from-black/70 to-transparent"></div><p class="absolute left-3 bottom-3 text-white font-black text-sm">Macroplaza</p></div>
+        </div>
+        <!-- ④ 뉴스 + 상태 -->
+        <div class="col-span-5 row-span-2 rounded-3xl bg-white ring-1 ring-black/5 shadow-sm p-5 relative">
+          <div class="flex items-center justify-between"><p class="font-black">📰 오늘의 뉴스</p><span class="text-xs font-bold text-primary-700">신문 펼치기 ›</span></div>
+          <p class="mt-2 text-sm font-bold truncate">볼보그룹과 인터내셔널, 누에보 레온에 세계 최대 규모 공장…</p>
+          <p class="mt-1 text-sm font-bold truncate">누에보 레온, 기후 및 자연 위한 기업 연합 출범…</p>
+          <div class="mt-3 pt-3 border-t flex gap-2 text-xs font-bold">
+            <span class="px-2.5 py-1 rounded-full bg-gray-100 text-gray-600">🌙 한국은 주말</span>
+            <span class="px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700">🗓 과달루페 성모 축일 D-7</span>
+          </div>
+          <span class="num pin" style="right:14px;top:14px">4</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <ol class="mt-8 grid md:grid-cols-2 gap-x-10 gap-y-4">
+    <li class="flex gap-3"><span class="num">1</span><div><p class="font-black">실제 숙소 사진 + 혜택 칩</p><p class="text-sm text-gray-600">큰 사진을 견본 사진에서 실제 숙소 사진으로 바꾸고, 공항 픽업·한식 뷔페·매일 청소·주말 바베큐·Wi-Fi를 사진 위에 표시합니다. (지금 사진 아래 작은 사진 4칸이 비어 보이는 문제도 함께 고칩니다.)</p></div></li>
+    <li class="flex gap-3"><span class="num">2</span><div><p class="font-black">시계 2장 + 환율 → 카드 한 장</p><p class="text-sm text-gray-600">서울·몬테레이 시각, 날씨, 환율을 한 카드에 모아 자리를 만듭니다.</p></div></li>
+    <li class="flex gap-3"><span class="num">3</span><div><p class="font-black">오늘의 늘봄 식당 (새 카드)</p><p class="text-sm text-gray-600">조식·석식 시간과 가격, 토요일 특식. 지금 시각에 맞춰 "운영 중 / 준비 중 / 오늘 마감"을 표시합니다. 숙소의 가장 큰 장점이라 첫 화면에 둡니다.</p></div></li>
+    <li class="flex gap-3"><span class="num">4</span><div><p class="font-black">뉴스 카드 아래에 오늘 상태 한 줄</p><p class="text-sm text-gray-600">한국 통화 가능 여부와 다음 휴일을 작은 배지로 보여주고, 누르면 아래 "몬테레이 생활"로 내려갑니다. 뉴스는 2개로 줄입니다.</p></div></li>
+  </ol>
+</section>
+
+<footer class="max-w-[1500px] mx-auto px-6 pb-16 text-sm text-gray-500">
+  실제 사이트의 가격·운영 시간은 지금 "서비스" 화면에 적힌 값을 그대로 썼습니다 (조식 $150 · 석식 $250 · 토요일 특식 $350).
+</footer>
+</body>
+</html>

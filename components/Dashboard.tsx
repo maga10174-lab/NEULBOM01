@@ -3,158 +3,15 @@ import type {
     GalleryMediaItem, GalleryCategory, RecommendationItem, RecommendationCategory,
     RecommendationCategoryConfig, GalleryImage
 } from '../types';
-import { CalendarIcon, BuildingIcon, InfoIcon, CloseIcon, PaperAirplaneIcon, UserIcon, SparkleIcon, CameraIcon, ArrowLeftIcon, HomeModernIcon, BuildingStorefrontIcon, ArrowUpTrayIcon, ArrowDownTrayIcon, LinkIcon, FireIcon, ClockIcon, MapPinIcon, NavigationIcon, SunIcon, CloudIcon, CloudRainIcon, SnowIcon } from './icons';
+import { CalendarIcon, BuildingIcon, InfoIcon, CloseIcon, PaperAirplaneIcon, UserIcon, SparkleIcon, CameraIcon, ArrowLeftIcon, HomeModernIcon, BuildingStorefrontIcon, ArrowUpTrayIcon, ArrowDownTrayIcon, LinkIcon, FireIcon, ClockIcon, MapPinIcon, NavigationIcon } from './icons';
 import { Modal } from './Modal';
-import { getWeatherInfo, type WeatherInfo } from '../services/weatherService';
 import { NewsPaper } from './NewsHeadlines';
 import { DesktopHome } from './DesktopHome';
-import { ExchangeRates } from './ExchangeRates';
+import { PerkChips, ClockRatesCard, TodayMiniCards, useGuestPhotos, FALLBACK_HERO } from './HomeBits';
 import { ComplexMap } from './ComplexMap';
 import { useLang } from '../services/lang';
 import { MyBookingStatus } from './MyBookingStatus';
 import { getMyBookings } from '../services/myBookings';
-
-const InfoWidget: React.FC = () => {
-    const [weather, setWeather] = useState<WeatherInfo | null>(null);
-    const [weatherFailed, setWeatherFailed] = useState(false);
-    const [currentTime, setCurrentTime] = useState(new Date());
-
-    useEffect(() => {
-        let cancelled = false;
-        const fetchWeather = async () => {
-            const data = await getWeatherInfo();
-            if (cancelled) return;
-            if (data) {
-                setWeather(data);
-                setWeatherFailed(false);
-            } else {
-                setWeatherFailed(true);
-            }
-        };
-        fetchWeather();
-        // 화면을 켜 둔 채로 있어도 30분마다 날씨를 새로 받아옵니다.
-        const weatherTimer = setInterval(fetchWeather, 30 * 60 * 1000);
-
-        const timer = setInterval(() => setCurrentTime(new Date()), 1000);
-        return () => {
-            cancelled = true;
-            clearInterval(timer);
-            clearInterval(weatherTimer);
-        };
-    }, []);
-
-    const formatTime = (date: Date, timeZone: string) => {
-        return new Intl.DateTimeFormat('ko-KR', {
-            hour: '2-digit',
-            minute: '2-digit',
-            hour12: false,
-            timeZone
-        }).format(date);
-    };
-
-    const formatDate = (date: Date, timeZone: string) => {
-        return new Intl.DateTimeFormat('ko-KR', {
-            month: 'long',
-            day: 'numeric',
-            weekday: 'short',
-            timeZone
-        }).format(date);
-    };
-
-    const getWeatherIcon = (condition: string, className: string = "w-6 h-6") => {
-        if (!condition) return <SunIcon className={`${className} text-yellow-400`} />;
-        const c = condition.toLowerCase();
-        if (c.includes('비') || c.includes('rain')) return <CloudRainIcon className={`${className} text-blue-300`} />;
-        if (c.includes('눈') || c.includes('snow')) return <SnowIcon className={`${className} text-cyan-200`} />;
-        if (c.includes('구름') || c.includes('흐림') || c.includes('안개') || c.includes('cloud') || c.includes('overcast')) return <CloudIcon className={`${className} text-gray-300`} />;
-        if (c.includes('맑음') || c.includes('sun') || c.includes('clear')) return <SunIcon className={`${className} text-orange-400`} />;
-        return <SunIcon className={`${className} text-yellow-400`} />;
-    };
-
-    return (
-        <div className="w-full max-w-md md:max-w-2xl lg:max-w-3xl mx-auto mt-2 sm:mt-3 mb-1.5 sm:mb-2 animate-fade-in-up-fast px-1 sm:px-4">
-            <div className="relative bg-black/40 backdrop-blur-xl rounded-2xl sm:rounded-3xl border border-white/10 shadow-2xl overflow-hidden">
-                {/* Decorative gradients */}
-                <div className="absolute -top-10 -left-10 w-24 h-24 bg-blue-500/20 rounded-full blur-3xl"></div>
-                <div className="absolute -bottom-10 -right-10 w-24 h-24 bg-emerald-500/20 rounded-full blur-3xl"></div>
-
-                <div className="relative z-10 grid grid-cols-[1fr_auto_1fr] items-center fit-pad py-2 sm:py-3 px-2 sm:px-4">
-
-                    {/* Seoul Section */}
-                    <a
-                        href="https://www.google.com/search?q=%EC%84%9C%EC%9A%B8+%EB%82%A0%EC%94%A8"
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="flex flex-col items-center group cursor-pointer"
-                    >
-                        <div className="flex items-center gap-1.5 mb-0.5 sm:mb-1 opacity-80 group-hover:opacity-100 transition-opacity">
-                            <span className="w-1.5 h-1.5 rounded-full bg-blue-400"></span>
-                            <span className="text-[10px] font-bold tracking-widest text-blue-100 uppercase">Seoul</span>
-                        </div>
-
-                        <span className="text-2xl sm:text-[26px] font-extrabold text-white tracking-tighter drop-shadow-lg tabular-nums leading-none mb-1">
-                            {formatTime(currentTime, 'Asia/Seoul')}
-                        </span>
-
-                        {weather ? (
-                            <div className="flex items-center gap-1.5 sm:gap-2 mb-0.5 sm:mb-1 group-hover:scale-105 transition-transform duration-300">
-                                {getWeatherIcon(weather.seoul.weather, "w-5 h-5 sm:w-6 sm:h-6")}
-                                <span className="text-base sm:text-lg font-bold text-white">{weather.seoul.temp}°</span>
-                            </div>
-                        ) : weatherFailed ? (
-                            <span className="text-sm text-gray-300 mb-1">날씨 보기 ›</span>
-                        ) : (
-                            <div className="h-6 w-16 bg-white/10 rounded-lg animate-pulse mt-1 mb-1"></div>
-                        )}
-
-                        <div className="fit-hide px-2 py-px sm:py-0.5 bg-white/10 rounded-md border border-white/5 backdrop-blur-sm">
-                            <span className="text-[10px] text-gray-200 font-medium tracking-tight">
-                                {formatDate(currentTime, 'Asia/Seoul')}
-                            </span>
-                        </div>
-                    </a>
-
-                    {/* Divider */}
-                    <div className="h-12 sm:h-14 w-px bg-gradient-to-b from-transparent via-white/20 to-transparent mx-2"></div>
-
-                    {/* Monterrey Section */}
-                    <a
-                        href="https://www.google.com/search?q=Monterrey+weather"
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="flex flex-col items-center group cursor-pointer"
-                    >
-                        <div className="flex items-center gap-1.5 mb-0.5 sm:mb-1 opacity-80 group-hover:opacity-100 transition-opacity">
-                            <span className="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
-                            <span className="text-[10px] font-bold tracking-widest text-emerald-100 uppercase">Monterrey</span>
-                        </div>
-
-                        <span className="text-2xl sm:text-[26px] font-extrabold text-white tracking-tighter drop-shadow-lg tabular-nums leading-none mb-1">
-                            {formatTime(currentTime, 'America/Monterrey')}
-                        </span>
-
-                        {weather ? (
-                            <div className="flex items-center gap-1.5 sm:gap-2 mb-0.5 sm:mb-1 group-hover:scale-105 transition-transform duration-300">
-                                {getWeatherIcon(weather.monterrey.weather, "w-5 h-5 sm:w-6 sm:h-6")}
-                                <span className="text-base sm:text-lg font-bold text-white">{weather.monterrey.temp}°</span>
-                            </div>
-                        ) : weatherFailed ? (
-                            <span className="text-sm text-gray-300 mb-1">날씨 보기 ›</span>
-                        ) : (
-                            <div className="h-6 w-16 bg-white/10 rounded-lg animate-pulse mt-1 mb-1"></div>
-                        )}
-
-                        <div className="fit-hide px-2 py-px sm:py-0.5 bg-white/10 rounded-md border border-white/5 backdrop-blur-sm">
-                            <span className="text-[10px] text-gray-200 font-medium tracking-tight">
-                                {formatDate(currentTime, 'America/Monterrey')}
-                            </span>
-                        </div>
-                    </a>
-                </div>
-            </div>
-        </div>
-    );
-};
 
 const CompactServiceCard: React.FC<{
     className?: string;
@@ -377,6 +234,9 @@ export const Introduction: React.FC<IntroductionProps> = ({
     }, [isGalleryOpen, selectedCategory, isLocationOpen, selectedMediaIndex, activeModal, selectedRecCategory, registerBackHandler, unregisterBackHandler]);
 
     const visibleMedia = galleryMedia.filter(m => m.isVisible !== false);
+    const guestPhotos = useGuestPhotos(galleryMedia);
+    // 첫 화면 짧은 글자는 한 언어로만 (스페인어 모드면 스페인어, 그 밖에는 한국어)
+    const t1 = (ko: string, es: string) => (lang === 'es' ? es : ko);
 
     const handleCopyKakaoId = () => {
         if (kakaoIdCopied) return;
@@ -574,13 +434,8 @@ export const Introduction: React.FC<IntroductionProps> = ({
 
     return (
         <div
-            className="relative w-full h-full bg-black lg:bg-[#F3F5F2] overflow-hidden lg:overflow-visible"
+            className="relative w-full h-full bg-stone-50 lg:bg-[#F3F5F2] overflow-hidden lg:overflow-visible"
         >
-            <div
-                className="fixed inset-0 bg-cover bg-center animate-zoom-in-bg lg:hidden"
-                style={{ backgroundImage: "url('https://images.unsplash.com/photo-1522771739844-6a9f6d5f14af?q=80&w=2070&auto=format&fit=crop')" }}
-            />
-            <div className="fixed inset-0 bg-black/40 lg:hidden" />
 
             <style>
                 {`
@@ -655,96 +510,102 @@ export const Introduction: React.FC<IntroductionProps> = ({
                 onBook={onBook}
             />
 
-            {/* 휴대폰·태블릿: 기존 첫 화면 */}
-            <div className="relative z-10 h-full flex lg:hidden flex-col items-center justify-end text-white px-3 pt-2 pb-[136px] sm:p-4 sm:pb-48 md:pb-24">
-                <header className="text-center mb-1 sm:mb-2 flex flex-col items-center">
-                    <h1
-                        className="font-pen animate-tracking-in"
-                        style={{ textShadow: '2px 2px 8px rgba(0, 0, 0, 0.7)' }}
-                    >
-                        <span className="fit-t1 block text-[32px] leading-tight sm:text-5xl md:text-6xl">봄처럼 따뜻한 쉼,</span>
-                        <span className="fit-t2 block text-[52px] leading-none sm:text-7xl sm:mt-1">늘봄</span>
-                    </h1>
-                     <p className="fit-tight text-sm sm:text-xl md:text-2xl font-sans text-gray-200 mt-1 sm:mt-3 animate-fade-in-up-delay" style={{animationDelay: '0.5s, 0.5s'}}>
-                        in Monterrey
-                    </p>
-
-                    <div className="fit-tight mt-1.5 sm:mt-4 px-3 py-1 sm:px-4 sm:py-1.5 bg-black/30 backdrop-blur-sm rounded-full border border-white/20 flex items-center gap-2 animate-fade-in-up-delay" style={{animationDelay: '0.6s'}}>
-                         <UserIcon className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-white/80" />
-                         <span className="text-[11px] sm:text-sm font-medium text-white/90">
-                             누적 방문자: {visitorCount.toLocaleString()}명
-                         </span>
-                    </div>
-                </header>
-
-                <InfoWidget />
-
-                <ExchangeRates />
-
-                <div className="mt-1 sm:mt-4 w-full max-w-md md:max-w-2xl lg:max-w-3xl px-1 sm:px-0 lg:grid lg:grid-cols-3 lg:gap-3 animate-fade-in-up-delay" style={{animationDelay: '0.8s'}}>
-                     <button
-                        onClick={handleOpenGallery}
-                        className="fit-btn w-full h-11 sm:h-14 lg:h-12 rounded-xl bg-white/20 backdrop-blur-sm text-white font-bold text-base sm:text-lg lg:text-[15px] shadow-lg hover:bg-white/30 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-offset-black/50 focus:ring-white transition-all duration-200 flex items-center justify-center gap-2"
-                    >
-                        <CameraIcon className="w-5 h-5 sm:w-6 sm:h-6" />
-                        <span>{lang === 'es' ? 'Nuestra casa' : '게스트 하우스 소개'} {lang === 'both' && <span className="lg:hidden">(Introducción)</span>}</span>
-                    </button>
-
-                    <a
-                        href="https://open.kakao.com/o/g6Ay0C4h"
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="fit-btn mt-2 sm:mt-3 lg:mt-0 w-full h-11 sm:h-14 lg:h-12 rounded-xl bg-[#FAE100] text-[#371D1E] font-bold text-base sm:text-lg lg:text-[15px] shadow-lg hover:bg-[#E6CF00] transition-all duration-200 flex items-center justify-center gap-2 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-offset-black/50 focus:ring-[#FAE100]"
-                    >
-                        <svg viewBox="0 0 24 24" className="w-5 h-5 sm:w-6 sm:h-6 fill-current">
-                            <path d="M12 3C7.58 3 4 6.13 4 10C4 12.38 5.5 14.5 7.79 15.7L7 18.5L9.75 16.67C10.47 16.87 11.22 17 12 17C16.42 17 20 13.87 20 10C20 6.13 16.42 3 12 3Z" />
-                        </svg>
-                        <span>{t('1:1 문의', 'Chat')}</span>
-                    </a>
-
-                    {onBook && (
-                        // PC에서만: 1:1 문의 바로 아래 예약하기 (휴대폰·태블릿은 하단 고정바에 있음)
-                        <button
-                            onClick={onBook}
-                            className="fit-btn hidden lg:flex lg:mt-0 w-full h-12 rounded-xl bg-primary-600 text-white font-bold text-[15px] shadow-lg hover:bg-primary-700 active:scale-[0.99] focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-offset-black/50 focus:ring-primary-500 transition-all duration-200 items-center justify-center gap-2"
-                        >
-                            <CalendarIcon className="w-5 h-5" />
-                            <span>{lang === 'es' ? 'Reservar' : '예약하기'} {lang === 'both' && <span className="font-medium opacity-90">(Reservar)</span>}</span>
-                        </button>
-                    )}
-
-                    {hasMyBookings && (
-                        // 이 기기에서 예약을 신청한 손님에게만: 내 예약 상태 확인
-                        <button
-                            onClick={() => setIsMyBookingOpen(true)}
-                            className="mt-2 sm:mt-3 lg:col-span-3 lg:mt-1 mx-auto w-auto px-5 h-9 sm:h-10 rounded-full bg-white/90 text-gray-900 font-bold text-sm shadow-md hover:bg-white active:scale-[0.98] transition-all flex items-center justify-center gap-2 whitespace-nowrap"
-                        >
-                            <CalendarIcon className="w-4 h-4 text-primary-600" />
-                            {t('내 예약 확인', 'Mi reserva')}
-                        </button>
-                    )}
-
-                    {deferredPrompt && (
-                        <button
-                            onClick={handleInstallClick}
-                            className="mt-2 sm:mt-3 lg:col-span-3 lg:mt-1 mx-auto w-auto px-5 sm:px-7 whitespace-nowrap h-9 sm:h-11 rounded-full bg-primary-600 text-white font-bold text-sm sm:text-base shadow-md hover:bg-primary-700 active:scale-[0.98] focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-offset-black/50 focus:ring-primary-500 transition-all duration-200 flex items-center justify-center gap-2"
-                        >
-                            <ArrowDownTrayIcon className="w-5 h-5" />
-                            <span>{lang === 'es' ? 'Instalar App' : '앱 설치하기'} {lang === 'both' && <span className="font-medium opacity-90">(Instalar App)</span>}</span>
-                        </button>
-                    )}
-
-                    {isIOS && !isStandalone && (
-                        <div className="mt-2 sm:mt-3 lg:col-span-3 lg:mt-0 px-3 py-1.5 sm:p-3 bg-black/40 backdrop-blur-sm rounded-xl border border-white/20 text-white text-sm text-center">
-                            <p className="hidden sm:block font-bold mb-1 text-primary-300">아이폰 앱 설치 (iPhone)</p>
-                            <p className="text-[11px] sm:text-xs text-gray-200 leading-snug sm:leading-relaxed">
-                                사파리(Safari) 하단 <span className="inline-block bg-white/20 p-0.5 rounded"><ArrowUpTrayIcon className="w-3 h-3 inline"/></span> 공유 버튼 누른 후<br/>
-                                <span className="font-bold">'홈 화면에 추가'</span>를 선택하세요.
-                            </p>
+            {/* 휴대폰·태블릿: 첫 화면 (아래로 스크롤) */}
+            <div className="relative z-10 h-full overflow-y-auto overscroll-contain lg:hidden pb-[150px] sm:pb-48 md:pb-28">
+                <div className="w-full max-w-md md:max-w-2xl mx-auto">
+                    {/* ① 실제 숙소 사진 + ② 혜택 */}
+                    <div className="relative h-[300px] sm:h-[380px] overflow-hidden bg-gray-800 md:mt-4 md:rounded-3xl">
+                        <img src={guestPhotos[0]?.url || FALLBACK_HERO} alt="" className="absolute inset-0 w-full h-full object-cover animate-zoom-in-bg" />
+                        <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/10 to-black/25" />
+                        <div className="absolute top-3 right-3 px-2.5 py-1 bg-black/35 backdrop-blur-sm rounded-full flex items-center gap-1.5 text-white/90">
+                            <UserIcon className="w-3.5 h-3.5" />
+                            <span className="text-[11px] font-medium">{t1('누적 방문자', 'Visitas')} {visitorCount.toLocaleString()}{lang === 'es' ? '' : '명'}</span>
                         </div>
-                    )}
-                </div>
+                        <div className="absolute left-5 right-5 bottom-4 text-white">
+                            <h1 className="font-pen text-[42px] sm:text-6xl leading-none animate-tracking-in" style={{ textShadow: '2px 2px 8px rgba(0, 0, 0, 0.6)' }}>봄처럼 따뜻한 쉼, 늘봄</h1>
+                            <p className="text-sm sm:text-base mt-1 text-white/85">{t1('몬테레이 한인 게스트하우스 · 한식 조식·석식', 'Casa de huéspedes coreana en Monterrey')}</p>
+                            <PerkChips max={4} className="mt-3" onClick={() => setActiveModal('services')} />
+                        </div>
+                    </div>
 
+                    <div className="px-4 animate-fade-in-up-delay" style={{ animationDelay: '0.3s' }}>
+                        {/* ③ 숙소 사진 줄 */}
+                        {guestPhotos.length > 1 && (
+                            <div className="pt-4">
+                                <div className="flex items-center justify-between">
+                                    <p className="font-black text-sm text-gray-900 flex items-center gap-1.5"><CameraIcon className="w-4 h-4 text-gray-500" />{t1('숙소 사진', 'Nuestra casa')}</p>
+                                    <button onClick={handleOpenGallery} className="text-xs font-bold text-primary-700">{t1('전체 보기 ›', 'Ver todo ›')}</button>
+                                </div>
+                                <div className="mt-2 -mx-4 px-4 flex gap-2 overflow-x-auto no-scrollbar">
+                                    {guestPhotos.slice(1, 9).map(p => (
+                                        <button key={p.id} onClick={handleOpenGallery} className="w-28 h-20 sm:w-36 sm:h-24 rounded-xl overflow-hidden shrink-0 bg-gray-200">
+                                            <img src={p.url} alt={p.alt} loading="lazy" className="w-full h-full object-cover" />
+                                        </button>
+                                    ))}
+                                </div>
+                            </div>
+                        )}
+
+                        {/* ④ 시계 + 환율 */}
+                        <div className="mt-4"><ClockRatesCard size="mobile" /></div>
+
+                        {/* ⑤ 오늘 식당 · 한국 통화 */}
+                        <div className="mt-3"><TodayMiniCards onOpenRestaurant={() => setActiveModal('services')} /></div>
+
+                        <div className="mt-3 grid grid-cols-2 gap-2">
+                            <button
+                                onClick={handleOpenGallery}
+                                className="h-12 rounded-xl bg-white ring-1 ring-black/10 text-gray-900 font-bold text-[15px] shadow-sm hover:bg-gray-50 flex items-center justify-center gap-2"
+                            >
+                                <CameraIcon className="w-5 h-5 text-gray-500" />
+                                <span>{t1('숙소 소개', 'Nuestra casa')}</span>
+                            </button>
+                            <a
+                                href="https://open.kakao.com/o/g6Ay0C4h"
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="h-12 rounded-xl bg-[#FAE100] text-[#371D1E] font-bold text-[15px] shadow-sm hover:bg-[#E6CF00] flex items-center justify-center gap-2"
+                            >
+                                <svg viewBox="0 0 24 24" className="w-5 h-5 fill-current">
+                                    <path d="M12 3C7.58 3 4 6.13 4 10C4 12.38 5.5 14.5 7.79 15.7L7 18.5L9.75 16.67C10.47 16.87 11.22 17 12 17C16.42 17 20 13.87 20 10C20 6.13 16.42 3 12 3Z" />
+                                </svg>
+                                <span>{t1('1:1 문의', 'Chat')}</span>
+                            </a>
+                        </div>
+
+                        <div className="mt-3 flex flex-col items-center gap-2">
+                            {hasMyBookings && (
+                                // 이 기기에서 예약을 신청한 손님에게만: 내 예약 상태 확인
+                                <button
+                                    onClick={() => setIsMyBookingOpen(true)}
+                                    className="px-5 h-10 rounded-full bg-white ring-1 ring-primary-200 text-primary-800 font-bold text-sm shadow-sm hover:bg-primary-50 active:scale-[0.98] transition-all flex items-center justify-center gap-2 whitespace-nowrap"
+                                >
+                                    <CalendarIcon className="w-4 h-4 text-primary-600" />
+                                    {t1('내 예약 확인', 'Mi reserva')}
+                                </button>
+                            )}
+
+                            {deferredPrompt && (
+                                <button
+                                    onClick={handleInstallClick}
+                                    className="px-6 whitespace-nowrap h-10 rounded-full bg-primary-600 text-white font-bold text-sm shadow-md hover:bg-primary-700 active:scale-[0.98] transition-all duration-200 flex items-center justify-center gap-2"
+                                >
+                                    <ArrowDownTrayIcon className="w-5 h-5" />
+                                    <span>{lang === 'es' ? 'Instalar App' : '앱 설치하기'} {lang === 'both' && <span className="font-medium opacity-90">(Instalar App)</span>}</span>
+                                </button>
+                            )}
+
+                            {isIOS && !isStandalone && (
+                                <div className="w-full px-3 py-2 bg-white rounded-xl ring-1 ring-black/5 text-gray-700 text-center">
+                                    <p className="text-[11px] sm:text-xs leading-snug sm:leading-relaxed">
+                                        {t1('아이폰 앱 설치:', 'iPhone:')} 사파리(Safari) 하단 <span className="inline-block bg-gray-100 p-0.5 rounded"><ArrowUpTrayIcon className="w-3 h-3 inline"/></span> 공유 버튼 →{' '}
+                                        <span className="font-bold">'홈 화면에 추가'</span>
+                                    </p>
+                                </div>
+                            )}
+                        </div>
+                    </div>
+                </div>
             </div>
 
             <MyBookingStatus isOpen={isMyBookingOpen} onClose={() => setIsMyBookingOpen(false)} />

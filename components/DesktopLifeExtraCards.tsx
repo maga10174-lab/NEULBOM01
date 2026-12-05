@@ -304,3 +304,21 @@ export const GuestRequestCard: React.FC = () => {
         </form>
     );
 };
+
+// ───────── 첫 화면 요약용 (휴대폰·PC 첫 화면 작은 배지) ─────────
+export const koreaCallShort = (now: Date) => {
+    const kst = timeParts('Asia/Seoul', now);
+    const weekend = kst.wd === 'Sat' || kst.wd === 'Sun' || (kst.wd === 'Fri' && kst.h >= 18);
+    if (weekend) return { icon: '🌙', ko: '한국은 주말', es: 'Fin de semana en Corea', tone: 'bg-gray-100 text-gray-600' };
+    if (kst.h === 12) return { icon: '🍱', ko: '한국 점심시간', es: 'Almuerzo en Corea', tone: 'bg-amber-50 text-amber-700' };
+    if (kst.h >= 9 && kst.h < 18) return { icon: '🟢', ko: '한국 통화 OK', es: 'Buen momento para llamar', tone: 'bg-primary-50 text-primary-700' };
+    if (kst.h >= 18 && kst.h < 22) return { icon: '🌆', ko: '한국 퇴근 후', es: 'Tarde en Corea', tone: 'bg-orange-50 text-orange-700' };
+    return { icon: '🌙', ko: '한국은 밤·새벽', es: 'Noche en Corea', tone: 'bg-gray-100 text-gray-600' };
+};
+
+export const nextHoliday = (today = mexicoToday()) => {
+    const h = HOLIDAYS.find(x => (x[1] || x[0]) >= today);
+    if (!h) return null;
+    const days = Math.round((Date.parse(`${h[0]}T12:00:00Z`) - Date.parse(`${today}T12:00:00Z`)) / 86400000);
+    return { name: h[3], country: h[2], days, dd: days <= 0 ? '오늘' : days === 1 ? '내일' : `D-${days}` };
+};

@@ -1,10 +1,9 @@
-import React, { useEffect, useMemo, useState } from 'react';
-import type { GalleryMediaItem, GalleryImage, RecommendationItem, RecommendationCategory } from '../types';
-import { HomeIcon, InfoIcon, MapPinIcon, CheckCircleIcon, SparkleIcon, NewspaperIcon, CameraIcon, CalendarIcon, UserIcon, SunIcon, CloudIcon, CloudRainIcon, SnowIcon } from './icons';
+import React, { useMemo } from 'react';
+import type { GalleryMediaItem, RecommendationItem, RecommendationCategory } from '../types';
+import { HomeIcon, InfoIcon, MapPinIcon, CheckCircleIcon, SparkleIcon, NewspaperIcon, CameraIcon, CalendarIcon, UserIcon, SunIcon } from './icons';
 import { useHeadlines } from './NewsHeadlines';
 import { timeAgo } from '../services/newsService';
-import { getWeatherInfo, type WeatherInfo } from '../services/weatherService';
-import { getRates, readCachedRates, type Rates } from '../services/exchangeRates';
+import { PerkChips, ClockRatesCard, RestaurantCard, TodayStatusChips, useGuestPhotos, FALLBACK_HERO } from './HomeBits';
 import { useLang } from '../services/lang';
 import { DesktopLifeSection } from './DesktopLifeSection';
 
@@ -12,121 +11,27 @@ import { DesktopLifeSection } from './DesktopLifeSection';
 // 왼쪽 메뉴 + 오른쪽 카드(큰 사진 / 서울·몬테레이 시계 / 환율 / 주변 추천 / 뉴스)를 한 화면에 모두 보여 줌.
 // 휴대폰·태블릿은 기존 화면 그대로 (Dashboard.tsx 의 Introduction).
 
-const HERO_IMG = 'https://images.unsplash.com/photo-1522771739844-6a9f6d5f14af?q=80&w=2070&auto=format&fit=crop';
 const KAKAO_URL = 'https://open.kakao.com/o/g6Ay0C4h';
-
-const weatherIcon = (condition: string, className: string) => {
-    const c = (condition || '').toLowerCase();
-    if (c.includes('비') || c.includes('rain')) return <CloudRainIcon className={`${className} text-sky-400`} />;
-    if (c.includes('눈') || c.includes('snow')) return <SnowIcon className={`${className} text-cyan-300`} />;
-    if (c.includes('구름') || c.includes('흐림') || c.includes('안개') || c.includes('cloud') || c.includes('overcast')) return <CloudIcon className={`${className} text-gray-400`} />;
-    return <SunIcon className={`${className} text-orange-400`} />;
-};
-
-const fmtTime = (d: Date, timeZone: string) => new Intl.DateTimeFormat('ko-KR', { hour: '2-digit', minute: '2-digit', hour12: false, timeZone }).format(d);
-const fmtDate = (d: Date, timeZone: string) => new Intl.DateTimeFormat('ko-KR', { month: 'long', day: 'numeric', weekday: 'short', timeZone }).format(d);
-const fmtNum = (n: number, digits: number) => n.toLocaleString('ko-KR', { minimumFractionDigits: digits, maximumFractionDigits: digits });
 
 const CARD = 'rounded-3xl bg-white shadow-sm ring-1 ring-black/[0.04]';
 
-// 서울·몬테레이 시계 + 날씨
-const ClockCards: React.FC = () => {
-    const [now, setNow] = useState(new Date());
-    const [weather, setWeather] = useState<WeatherInfo | null>(null);
-    useEffect(() => {
-        let alive = true;
-        const load = () => getWeatherInfo().then(w => { if (alive && w) setWeather(w); });
-        load();
-        const wt = setInterval(load, 30 * 60 * 1000);
-        const ct = setInterval(() => setNow(new Date()), 1000);
-        return () => { alive = false; clearInterval(wt); clearInterval(ct); };
-    }, []);
-
-    const city = (label: string, tz: string, w: WeatherInfo['seoul'] | undefined, href: string, dark: boolean) => (
-        <a
-            href={href}
-            target="_blank"
-            rel="noopener noreferrer"
-            className={`group flex flex-col justify-between p-5 xl:p-6 min-h-0 min-w-0 transition-transform hover:-translate-y-0.5 ${dark ? 'rounded-3xl bg-primary-700 text-white shadow-lg shadow-primary-900/20' : CARD}`}
-        >
-            <p className={`text-xs font-bold tracking-[0.2em] ${dark ? 'text-primary-200' : 'text-gray-400'}`}>{label}</p>
-            <p className="text-4xl xl:text-6xl font-black tabular-nums tracking-tight leading-none">{fmtTime(now, tz)}</p>
-            <div className={`flex items-center justify-between gap-2 text-sm whitespace-nowrap ${dark ? 'text-primary-100' : 'text-gray-500'}`}>
-                <span className="flex items-center gap-1.5">
-                    {w ? <>{weatherIcon(w.weather, 'w-5 h-5')}<span className="font-bold">{w.temp}°</span></> : <span className="opacity-60">날씨 ›</span>}
-                </span>
-                <span className="text-xs opacity-80 truncate">{fmtDate(now, tz)}</span>
-            </div>
-        </a>
-    );
-
-    return (
-        <div className="grid grid-cols-2 gap-5 min-h-0">
-            {city('SEOUL', 'Asia/Seoul', weather?.seoul, 'https://www.google.com/search?q=%EC%84%9C%EC%9A%B8+%EB%82%A0%EC%94%A8', false)}
-            {city('MONTERREY', 'America/Monterrey', weather?.monterrey, 'https://www.google.com/search?q=Monterrey+weather', true)}
-        </div>
-    );
-};
-
-// 오늘의 환율 (밝은 카드)
-const RatesCard: React.FC = () => {
-    const { lang } = useLang();
-    const t = (ko: string, es: string) => (lang === 'es' ? es : ko);
-    const [rates, setRates] = useState<Rates | null>(() => readCachedRates());
-    useEffect(() => {
-        let alive = true;
-        const load = () => getRates().then(r => { if (alive) setRates(r); }).catch(() => {});
-        load();
-        const timer = setInterval(load, 60 * 60 * 1000);
-        return () => { alive = false; clearInterval(timer); };
-    }, []);
-    const items = rates ? [
-        { top: '1 USD', value: fmtNum(rates.mxn, 2), unit: 'MXN', sub: t('달러 → 페소', 'USD → MXN') },
-        { top: '1,000 KRW', value: fmtNum((rates.mxn / rates.krw) * 1000, 2), unit: 'MXN', sub: t('원화 → 페소', 'KRW → MXN') },
-        { top: '1 MXN', value: fmtNum(rates.krw / rates.mxn, 1), unit: 'KRW', sub: t('페소 → 원화', 'MXN → KRW') },
-    ] : null;
-    const updated = rates ? new Date(rates.updated) : null;
-
-    return (
-        <div className={`${CARD} p-6 flex flex-col min-h-0`}>
-            <div className="flex items-center justify-between">
-                <p className="font-black text-gray-900">{t('오늘의 환율', 'Tipo de cambio')} {lang === 'both' && <span className="text-sm font-bold text-gray-400">Tipo de cambio</span>}</p>
-                {updated && <p className="text-xs text-gray-400">{updated.getMonth() + 1}/{updated.getDate()} {t('기준', '')}</p>}
-            </div>
-            <div className="mt-4 flex-1 grid grid-cols-3 gap-3">
-                {(items || [null, null, null]).map((it, i) => (
-                    <div key={i} className="rounded-2xl bg-gray-50 flex flex-col items-center justify-center text-center py-3">
-                        {it ? (
-                            <>
-                                <p className="text-xs text-gray-500 font-medium">{it.top}</p>
-                                <p className="text-xl xl:text-[28px] font-black text-gray-900 tabular-nums leading-tight">{it.value}</p>
-                                <p className="text-[11px] text-gray-400 whitespace-nowrap">{it.unit}<span className="hidden xl:inline"> · {it.sub}</span></p>
-                            </>
-                        ) : <span className="h-10 w-16 rounded bg-gray-200 animate-pulse" />}
-                    </div>
-                ))}
-            </div>
-        </div>
-    );
-};
-
 // 오늘의 뉴스 헤드라인
-const NewsCard: React.FC<{ onOpen: () => void }> = ({ onOpen }) => {
+const NewsCard: React.FC<{ onOpen: () => void; onLife: () => void }> = ({ onOpen, onLife }) => {
     const { lang } = useLang();
     const t = (ko: string, es: string) => (lang === 'es' ? es : ko);
     const { data, loading } = useHeadlines(true);
     const items = (data?.sections?.nuevoLeon?.items || data?.sections?.mexico?.items || [])
         .filter(it => !!it.titleKo?.trim())
-        .slice(0, 3);
+        .slice(0, 2);
     return (
-        <button type="button" onClick={onOpen} className={`${CARD} group p-6 flex flex-col text-left min-h-0 overflow-hidden hover:ring-primary-200`}>
-            <div className="flex items-center justify-between w-full">
+        <div className={`${CARD} p-5 xl:p-6 flex flex-col text-left min-h-0 overflow-hidden`}>
+            <button type="button" onClick={onOpen} className="group flex items-center justify-between w-full">
                 <p className="font-black text-gray-900 flex items-center gap-2"><NewspaperIcon className="w-5 h-5 text-stone-600" />{t('오늘의 뉴스', 'Noticias')}</p>
                 <span className="text-xs font-bold text-primary-700 group-hover:underline">{t('신문 펼치기 ›', 'Ver más ›')}</span>
-            </div>
-            <ul className="mt-3 flex-1 min-h-0 overflow-hidden divide-y divide-gray-100 w-full">
+            </button>
+            <ul className="mt-2 flex-1 min-h-0 overflow-hidden divide-y divide-gray-100 w-full cursor-pointer" onClick={onOpen}>
                 {loading
-                    ? [0, 1, 2].map(i => <li key={i} className="py-2.5"><div className="h-4 bg-gray-100 rounded animate-pulse" /></li>)
+                    ? [0, 1].map(i => <li key={i} className="py-2.5"><div className="h-4 bg-gray-100 rounded animate-pulse" /></li>)
                     : items.length
                         ? items.map((it, i) => (
                             <li key={i} className="py-2 first:pt-0">
@@ -136,7 +41,8 @@ const NewsCard: React.FC<{ onOpen: () => void }> = ({ onOpen }) => {
                         ))
                         : <li className="py-3 text-sm text-gray-400">{t('뉴스를 불러오지 못했습니다.', 'No hay noticias.')}</li>}
             </ul>
-        </button>
+            <div className="pt-3 border-t border-gray-100"><TodayStatusChips onClick={onLife} /></div>
+        </div>
     );
 };
 
@@ -155,13 +61,9 @@ export const DesktopHome: React.FC<{
     // 짧은 글자는 한 언어로만 (스페인어 모드면 스페인어, 그 밖에는 한국어)
     const t = (ko: string, es: string) => (lang === 'es' ? es : ko);
 
-    const photos = useMemo(
-        () => galleryMedia
-            .filter((m): m is GalleryImage => m.type === 'image' && m.isVisible !== false && !!m.url)
-            .sort((a, b) => (a.category === b.category ? (a.order ?? 0) - (b.order ?? 0) : a.category === 'guesthouse' ? -1 : 1))
-            .slice(0, 4),
-        [galleryMedia],
-    );
+    const allPhotos = useGuestPhotos(galleryMedia);
+    const hero = allPhotos[0]?.url || FALLBACK_HERO;
+    const photos = allPhotos.slice(1, 5);
     // 사진이 있는 추천 장소 3곳 (열 때마다 다르게)
     const recPicks = useMemo(
         () => [...recommendations.filter(r => r.imageUrl)].sort(() => Math.random() - 0.5).slice(0, 3),
@@ -227,16 +129,17 @@ export const DesktopHome: React.FC<{
             <main className={`relative ${screenH} min-h-[680px] p-5 xl:p-7 grid grid-cols-12 grid-rows-6 gap-5`}>
                 {/* 큰 사진 */}
                 <div className="col-span-7 row-span-4 relative rounded-3xl overflow-hidden bg-gray-800 shadow-sm">
-                    <img src={HERO_IMG} alt="" className="absolute inset-0 w-full h-full object-cover" />
+                    <img src={hero} alt="" className="absolute inset-0 w-full h-full object-cover" />
                     <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/15 to-transparent" />
                     <div className="absolute left-8 right-8 bottom-7 text-white">
                         <h1 className="font-pen text-5xl xl:text-7xl leading-none drop-shadow-lg whitespace-nowrap">봄처럼 따뜻한 쉼, 늘봄</h1>
-                        <p className="mt-2 text-white/85 text-[15px]">{t('몬테레이 한인 게스트하우스', 'Casa de huéspedes coreana en Monterrey')} · in Monterrey</p>
+                        <p className="mt-2 text-white/85 text-[15px]">{t('몬테레이 한인 게스트하우스', 'Casa de huéspedes coreana en Monterrey')} · {t('한식 조식·석식', 'desayuno y cena coreanos')}</p>
+                        <PerkChips className="mt-3" onClick={() => onOpenModal('services')} />
                         {photos.length > 0 && (
-                            <div className="mt-5 flex gap-2.5">
+                            <div className="mt-4 flex gap-2.5">
                                 {photos.map(p => (
                                     <button key={p.id} onClick={onOpenGallery} className="w-20 xl:w-24 aspect-[4/3] rounded-lg overflow-hidden ring-2 ring-white/70 hover:ring-white hover:scale-105 transition-transform">
-                                        <img src={p.url} alt={p.alt} loading="lazy" className="w-full h-full object-cover" />
+                                        <img src={p.url} alt={p.alt} className="w-full h-full object-cover" />
                                     </button>
                                 ))}
                                 <button onClick={onOpenGallery} className="px-4 rounded-lg bg-white/20 hover:bg-white/30 backdrop-blur text-sm font-bold whitespace-nowrap">
@@ -247,11 +150,11 @@ export const DesktopHome: React.FC<{
                     </div>
                 </div>
 
-                {/* 시계 */}
-                <div className="col-span-5 row-span-2 grid min-h-0"><ClockCards /></div>
+                {/* 시계 + 날씨 + 환율 */}
+                <div className="col-span-5 row-span-2 grid min-h-0"><ClockRatesCard /></div>
 
-                {/* 환율 */}
-                <div className="col-span-5 row-span-2 grid min-h-0"><RatesCard /></div>
+                {/* 오늘의 늘봄 식당 */}
+                <div className="col-span-5 row-span-2 grid min-h-0"><RestaurantCard onOpen={() => onOpenModal('services')} /></div>
 
                 {/* 주변 추천 */}
                 <div className="col-span-7 row-span-2 grid grid-cols-3 gap-5 min-h-0">
@@ -273,7 +176,7 @@ export const DesktopHome: React.FC<{
                 </div>
 
                 {/* 뉴스 */}
-                <div className="col-span-5 row-span-2 grid min-h-0"><NewsCard onOpen={() => onOpenModal('headlines')} /></div>
+                <div className="col-span-5 row-span-2 grid min-h-0"><NewsCard onOpen={() => onOpenModal('headlines')} onLife={() => document.getElementById('monterrey-life')?.scrollIntoView({ behavior: 'smooth' })} /></div>
 
                 {/* 아래에 더 있다는 안내 */}
                 <button
