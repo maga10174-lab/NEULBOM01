@@ -3,7 +3,7 @@ import type { GalleryMediaItem, RecommendationItem, RecommendationCategory } fro
 import { HomeIcon, InfoIcon, MapPinIcon, CheckCircleIcon, SparkleIcon, NewspaperIcon, CameraIcon, CalendarIcon, UserIcon, SunIcon, FireIcon, CarIcon } from './icons';
 import { PanelModal, FuelPanel, TrafficPanel } from './DesktopMobilityPanels';
 import { useHeadlines } from './NewsHeadlines';
-import { timeAgo } from '../services/newsService';
+import { timeAgo, newsThumbUrl } from '../services/newsService';
 import { LocationCard } from './LocationCard';
 import { PerkChips, ClockRatesCard, RestaurantCard, TodayStatusChips, useMixedPhotos, useTicker, FadePhoto, FALLBACK_HERO } from './HomeBits';
 import { useLang } from '../services/lang';
@@ -17,33 +17,58 @@ const KAKAO_URL = 'https://open.kakao.com/o/g6Ay0C4h';
 
 const CARD = 'rounded-3xl bg-white shadow-sm ring-1 ring-black/[0.04]';
 
-// 오늘의 뉴스 헤드라인
+// 오늘의 뉴스 — 기사 사진을 카드 전체 배경으로, 6초마다 다음 뉴스로 넘김 (마우스를 올리면 멈춤)
 const NewsCard: React.FC<{ onOpen: () => void; onLife: () => void }> = ({ onOpen, onLife }) => {
     const { lang } = useLang();
     const t = (ko: string, es: string) => (lang === 'es' ? es : ko);
     const { data, loading } = useHeadlines(true);
     const items = (data?.sections?.nuevoLeon?.items || data?.sections?.mexico?.items || [])
         .filter(it => !!it.titleKo?.trim())
-        .slice(0, 2);
+        .slice(0, 5);
+    const [hover, setHover] = useState(false);
+    const [offset, setOffset] = useState(0);
+    const tick = useTicker(6000, items.length > 1 && !hover);
+    const n = items.length;
+    const idx = n ? (tick + offset) % n : 0;
+    const it = items[idx];
+    const title = it ? (lang === 'es' ? it.title : it.titleKo) : '';
+    const summary = it ? (lang === 'es' ? it.summary : it.summaryKo || it.summary) : '';
     return (
-        <div className={`${CARD} p-5 xl:p-6 flex flex-col text-left min-h-0 overflow-hidden`}>
-            <button type="button" onClick={onOpen} className="group flex items-center justify-between w-full">
-                <p className="font-black text-gray-900 flex items-center gap-2"><NewspaperIcon className="w-5 h-5 text-stone-600" />{t('오늘의 뉴스', 'Noticias')}</p>
-                <span className="text-xs font-bold text-primary-700 group-hover:underline">{t('신문 펼치기 ›', 'Ver más ›')}</span>
-            </button>
-            <ul className="mt-2 flex-1 min-h-0 overflow-hidden divide-y divide-gray-100 w-full cursor-pointer" onClick={onOpen}>
-                {loading
-                    ? [0, 1].map(i => <li key={i} className="py-2.5"><div className="h-4 bg-gray-100 rounded animate-pulse" /></li>)
-                    : items.length
-                        ? items.map((it, i) => (
-                            <li key={i} className="py-2 first:pt-0">
-                                <p className="text-[14px] font-semibold text-gray-800 leading-snug line-clamp-1" style={{ fontFamily: "'Noto Serif KR', serif" }}>{it.titleKo}</p>
-                                <p className="text-[11px] text-gray-400 mt-0.5">{it.source}{it.publishedAt ? ` · ${timeAgo(it.publishedAt)}` : ''}</p>
-                            </li>
-                        ))
-                        : <li className="py-3 text-sm text-gray-400">{t('뉴스를 불러오지 못했습니다.', 'No hay noticias.')}</li>}
-            </ul>
-            <div className="pt-3 border-t border-gray-100"><TodayStatusChips onClick={onLife} /></div>
+        <div
+            role="button" tabIndex={0} onClick={onOpen} onKeyDown={e => { if (e.key === 'Enter') onOpen(); }}
+            onMouseEnter={() => setHover(true)} onMouseLeave={() => setHover(false)}
+            className="relative rounded-3xl overflow-hidden bg-gray-800 shadow-sm text-left min-h-0 cursor-pointer group"
+        >
+            {it && <FadePhoto src={newsThumbUrl(it.link)} />}
+            <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/45 to-black/20" />
+            <div className="relative h-full p-5 xl:p-6 flex flex-col text-white">
+                <div className="flex items-center justify-between gap-2">
+                    <p className="font-black flex items-center gap-2"><NewspaperIcon className="w-5 h-5" />{t('오늘의 뉴스', 'Noticias')}</p>
+                    {n > 1 && (
+                        <div className="flex gap-1" onClick={e => e.stopPropagation()}>
+                            {items.map((_, k) => (
+                                <button key={k} type="button" aria-label={`${k + 1}`} onClick={() => setOffset(o => o + ((k - idx) % n + n) % n)}
+                                    className={`h-1.5 rounded-full transition-all ${k === idx ? 'w-4 bg-white' : 'w-1.5 bg-white/40 hover:bg-white/70'}`} />
+                            ))}
+                        </div>
+                    )}
+                </div>
+                <div className="mt-2" onClick={e => e.stopPropagation()}><TodayStatusChips onClick={onLife} /></div>
+                <div className="mt-auto min-w-0">
+                    {loading && !it
+                        ? <div className="space-y-2"><div className="h-5 w-4/5 bg-white/20 rounded animate-pulse" /><div className="h-3 w-1/2 bg-white/15 rounded animate-pulse" /></div>
+                        : it
+                            ? <>
+                                <p className="text-[17px] xl:text-lg font-bold leading-snug line-clamp-2 drop-shadow" style={{ fontFamily: "'Noto Serif KR', serif" }}>{title}</p>
+                                {summary && <p className="text-[12px] text-white/75 mt-1 line-clamp-1">{summary}</p>}
+                            </>
+                            : <p className="text-sm text-white/70">{t('뉴스를 불러오지 못했습니다.', 'No hay noticias.')}</p>}
+                    <div className="mt-2 flex items-center justify-between gap-2">
+                        <p className="text-[11px] text-white/60 truncate">{it ? `${it.source}${it.publishedAt ? ` · ${timeAgo(it.publishedAt)}` : ''}` : ''}</p>
+                        <span className="shrink-0 text-xs font-bold bg-white text-gray-900 rounded-full px-3 py-1 group-hover:bg-gray-100">{t('신문 펼치기 ›', 'Ver más ›')}</span>
+                    </div>
+                </div>
+            </div>
         </div>
     );
 };
@@ -58,8 +83,9 @@ export const DesktopHome: React.FC<{
     onOpenLocation: () => void;
     onOpenRecommendations: (c: RecommendationCategory) => void;
     onOpenMyBooking: () => void;
+    onReserve: (kind: 'meal' | 'group') => void;
     onBook?: () => void;
-}> = ({ galleryMedia, recommendations, visitorCount, hasMyBookings, onOpenModal, onOpenGallery, onOpenLocation, onOpenRecommendations, onOpenMyBooking, onBook }) => {
+}> = ({ galleryMedia, recommendations, visitorCount, hasMyBookings, onOpenModal, onOpenGallery, onOpenLocation, onOpenRecommendations, onOpenMyBooking, onReserve, onBook }) => {
     const { lang } = useLang();
     // 짧은 글자는 한 언어로만 (스페인어 모드면 스페인어, 그 밖에는 한국어)
     const t = (ko: string, es: string) => (lang === 'es' ? es : ko);
@@ -88,7 +114,7 @@ export const DesktopHome: React.FC<{
         { key: 'recommendations', ko: '추천', es: 'Recomend.', Icon: SparkleIcon, onClick: () => onOpenModal('recommendations') },
         { key: 'headlines', ko: '뉴스', es: 'Noticias', Icon: NewspaperIcon, onClick: () => onOpenModal('headlines') },
         { key: 'life', ko: '몬테레이 생활', es: 'Vida en MTY', Icon: SunIcon, onClick: () => document.getElementById('monterrey-life')?.scrollIntoView({ behavior: 'smooth' }) },
-        { key: 'fuel', ko: '기름값', es: 'Gasolina', Icon: FireIcon, onClick: () => setPanel('fuel') },
+        { key: 'fuel', ko: '주유소 정보', es: 'Gasolineras', Icon: FireIcon, onClick: () => setPanel('fuel') },
         { key: 'traffic', ko: '교통 정보', es: 'Tráfico', Icon: CarIcon, onClick: () => setPanel('traffic') },
     ];
     // 첫 화면 높이: 위 상단바(48px) 제외. 관리자 홈은 아래 관리자 메뉴(64px)도 제외
@@ -97,7 +123,7 @@ export const DesktopHome: React.FC<{
     return (
         // 첫 화면은 한 화면에 꽉 차고, 아래로 내리면 "몬테레이 생활" 카드가 이어짐. 왼쪽 메뉴는 따라 내려옴
         <div className={`hidden lg:flex items-start w-full bg-[#F3F5F2] ${onBook ? '' : 'pb-16'}`}>
-            {panel === 'fuel' && <PanelModal title={t('⛽ 몬테레이 기름값', '⛽ Gasolina en Monterrey')} sub={t('도시권 평균 가격과 늘봄 근처 싼 주유소', 'Promedio metropolitano y gasolineras cercanas')} onClose={closePanel}><FuelPanel /></PanelModal>}
+            {panel === 'fuel' && <PanelModal title={t('⛽ 몬테레이 주유소 정보', '⛽ Gasolineras en Monterrey')} sub={t('도시권 평균 가격과 늘봄 근처 싼 주유소', 'Promedio metropolitano y gasolineras cercanas')} onClose={closePanel}><FuelPanel /></PanelModal>}
             {panel === 'traffic' && <PanelModal title={t('🚦 몬테레이 교통 정보', '🚦 Tráfico en Monterrey')} sub={t('실시간 교통 지도와 주요 목적지 소요 시간', 'Mapa en vivo y tiempos de viaje')} onClose={closePanel}><TrafficPanel /></PanelModal>}
             {/* 왼쪽 메뉴 */}
             <aside className={`sticky top-12 ${screenH} min-h-[600px] w-[232px] xl:w-[252px] shrink-0 bg-white border-r border-gray-200/80 flex flex-col px-4 py-6 overflow-y-auto`}>
@@ -122,6 +148,10 @@ export const DesktopHome: React.FC<{
                             <CalendarIcon className="w-4 h-4" />{t('내 예약 확인', 'Mi reserva')}
                         </button>
                     )}
+                    {/* 식사 예약 */}
+                    <button onClick={() => onReserve('meal')} className="w-full h-11 rounded-xl bg-orange-500 hover:bg-orange-600 text-white font-bold text-sm flex items-center justify-center gap-2 shadow-sm">
+                        🍚 {t('식사 예약', 'Reservar comida')}
+                    </button>
                     {onBook && (
                         <button onClick={onBook} className="w-full h-12 rounded-xl bg-primary-700 hover:bg-primary-800 text-white font-bold shadow-md shadow-primary-900/20 flex items-center justify-center gap-2 active:scale-[0.99]">
                             <CalendarIcon className="w-5 h-5" />{lang === 'es' ? 'Reservar' : '예약하기'}{lang === 'both' && <span className="font-medium opacity-80 text-sm">Reservar</span>}
@@ -167,7 +197,7 @@ export const DesktopHome: React.FC<{
                 <div className="col-span-5 row-span-2 grid min-h-0"><ClockRatesCard /></div>
 
                 {/* 오늘의 늘봄 식당 */}
-                <div className="col-span-5 row-span-2 grid min-h-0"><RestaurantCard onOpen={() => onOpenModal('services')} /></div>
+                <div className="col-span-5 row-span-2 grid min-h-0"><RestaurantCard onOpen={() => onOpenModal('services')} onReserve={() => onReserve('meal')} /></div>
 
                 {/* 주변 추천 1곳 + 게스트하우스 위치(넓게) */}
                 <div className="col-span-7 row-span-2 grid grid-cols-3 gap-5 min-h-0">

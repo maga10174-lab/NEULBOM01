@@ -21,7 +21,19 @@ const SECTIONS = {
       'https://www.bing.com/news/search?format=rss&cc=MX&setlang=es&q=Monterrey',
       'https://www.bing.com/news/search?format=rss&cc=MX&setlang=es&q=Apodaca',
       'https://www.bing.com/news/search?format=rss&cc=MX&setlang=es&q=San+Pedro+Garza+Garc%C3%ADa',
+      // 몬테레이 뉴스를 최대한 많이: 분야별·도시별 검색 추가
+      'https://www.bing.com/news/search?format=rss&cc=MX&setlang=es&q=Monterrey&qft=sortbydate%3d%221%22',
+      'https://www.bing.com/news/search?format=rss&cc=MX&setlang=es&q=Monterrey+econom%C3%ADa+inversi%C3%B3n',
+      'https://www.bing.com/news/search?format=rss&cc=MX&setlang=es&q=Monterrey+cultura+eventos',
+      'https://www.bing.com/news/search?format=rss&cc=MX&setlang=es&q=Monterrey+accidente+polic%C3%ADa',
+      'https://www.bing.com/news/search?format=rss&cc=MX&setlang=es&q=Rayados+Tigres',
+      'https://www.bing.com/news/search?format=rss&cc=MX&setlang=es&q=Guadalupe+Nuevo+Le%C3%B3n',
+      'https://www.bing.com/news/search?format=rss&cc=MX&setlang=es&q=San+Nicol%C3%A1s+de+los+Garza',
+      'https://www.bing.com/news/search?format=rss&cc=MX&setlang=es&q=Escobedo+Nuevo+Le%C3%B3n',
+      'https://www.bing.com/news/search?format=rss&cc=MX&setlang=es&q=Santa+Catarina+Nuevo+Le%C3%B3n',
     ],
+    pool: 90,
+    limit: 40,
   },
   mexico: {
     label: '멕시코',
@@ -36,7 +48,11 @@ const SECTIONS = {
       'https://www.bing.com/news/search?format=rss&cc=MX&setlang=es&q=Sheinbaum',
       'https://www.bing.com/news/search?format=rss&cc=MX&setlang=es&q=Ciudad+de+M%C3%A9xico',
       'https://www.bing.com/news/search?format=rss&cc=MX&setlang=es&q=econom%C3%ADa+M%C3%A9xico',
+      'https://www.bing.com/news/search?format=rss&cc=MX&setlang=es&q=deportes+M%C3%A9xico',
+      'https://www.bing.com/news/search?format=rss&cc=MX&setlang=es&q=cultura+M%C3%A9xico',
     ],
+    pool: 50,
+    limit: 20,
   },
   korea: {
     label: '한국 관련',
@@ -54,6 +70,8 @@ const SECTIONS = {
       'https://www.bing.com/news/search?format=rss&cc=KR&setlang=ko&q=%EB%A9%95%EC%8B%9C%EC%BD%94+%EB%8C%80%EC%82%AC%EA%B4%80',
       'https://www.bing.com/news/search?format=rss&cc=KR&setlang=ko&q=%EB%A9%95%EC%8B%9C%EC%BD%94',
     ],
+    pool: 40,
+    limit: 15,
   },
 };
 
@@ -63,8 +81,8 @@ const BROWSER_HEADERS = {
   'Accept-Language': 'es-MX,es;q=0.9,ko;q=0.8',
 };
 
-const ITEMS_PER_SECTION = 10;
-const POOL_SIZE = 30; // 비슷한 기사를 빼고도 10건이 남도록 넉넉히 받아옴
+// 탭마다 받아오는 양(pool)과 보여 주는 양(limit)은 SECTIONS에 있음
+const POOL_SIZE = 30; // RSS 한 개에서 읽는 최대 건수
 const CACHE_SECONDS = 30 * 60; // 30분
 
 const ALLOWED_ORIGINS = [
@@ -136,7 +154,7 @@ const fetchFeed = async (url) => {
 };
 
 const fetchSection = async (key) => {
-  const { urls, fallback = [] } = SECTIONS[key];
+  const { urls, fallback = [], pool: POOL = POOL_SIZE } = SECTIONS[key];
   const problems = [];
   // 1) Bing 뉴스 여러 검색 결과 합치기 (요약문이 있어서 먼저 사용, 중복 제거, 최신순)
   const results = await Promise.allSettled(fallback.map(fetchFeed));
@@ -153,7 +171,7 @@ const fetchSection = async (key) => {
     }
   });
   merged.sort((a, b) => (b.publishedAt || '').localeCompare(a.publishedAt || ''));
-  if (merged.length >= 5) return merged.slice(0, POOL_SIZE);
+  if (merged.length >= 5) return merged.slice(0, POOL);
 
   // 2) Bing 결과가 적으면 구글 뉴스 (요약문 없음)
   for (const url of urls) {
@@ -165,7 +183,7 @@ const fetchSection = async (key) => {
       problems.push(`google ${e.message}`);
     }
   }
-  if (merged.length > 0) return merged.slice(0, POOL_SIZE);
+  if (merged.length > 0) return merged.slice(0, POOL);
   throw new Error(`${key}: ${problems.join(', ') || '결과 없음'}`);
 };
 
@@ -174,12 +192,14 @@ const fetchSection = async (key) => {
 // GEMINI_API_KEY 비밀값이 있으면 Gemini를 먼저 사용합니다.
 // 문맥을 이해하는 언어모델을 먼저 쓰고, 안 되면 다음 모델로
 // 무료 한도(하루 10,000 뉴런)를 아끼려고 저렴한 모델부터 시도하고, 실패·품질 불량일 때만 비싼 모델로
-//   Qwen3 30B(가장 저렴) → Llama 4 Scout 17B → Llama 3.3 70B(가장 비쌈)
+//   Gemma 4 26B(가장 저렴, 다국어) → Llama 4 Scout 17B → Llama 3.3 70B(가장 비쌈)
+//   (Qwen3 30B는 2026-11-20 서비스 종료)
 const LLM_MODELS = [
-  '@cf/qwen/qwen3-30b-a3b-fp8',
+  '@cf/google/gemma-4-26b-a4b-it',
   '@cf/meta/llama-4-scout-17b-16e-instruct',
   '@cf/meta/llama-3.3-70b-instruct-fp8-fast',
 ];
+const retiredModels = new Set(); // 서비스 종료(5028)된 모델은 다시 부르지 않음
 const translationCache = new Map(); // 원문 → 번역 (같은 제목은 다시 번역하지 않음, KV와 동기화)
 
 // 오늘 무료 한도를 다 쓰면 다음 UTC 0시까지 AI 호출을 멈춤 (쓸데없는 재시도 방지)
@@ -190,15 +210,21 @@ const QUOTA_MESSAGE = '오늘 무료 AI 번역 사용량을 모두 썼습니다.
 /** Workers AI 대화 호출 → 텍스트. 한도 초과(4006)면 오늘은 더 부르지 않음 */
 const runChat = async (env, model, messages, maxTokens, temperature = 0.2) => {
   if (Date.now() < aiBlockedUntil) throw new Error('quota');
+  if (retiredModels.has(model)) throw new Error('retired');
   const msgs = model.includes('qwen')
     ? messages.map((m, i) => (i === messages.length - 1 ? { ...m, content: m.content + '\n/no_think' } : m))
     : messages;
   try {
     const r = await env.AI.run(model, { messages: msgs, max_tokens: maxTokens, temperature });
-    const text = typeof r?.response === 'string' ? r.response : JSON.stringify(r?.response ?? '');
+    // 모델마다 답 모양이 다름: { response } 또는 OpenAI 형식 { choices:[{ message:{ content } }] }
+    const raw = r?.response ?? r?.choices?.[0]?.message?.content ?? '';
+    const text = typeof raw === 'string' ? raw : JSON.stringify(raw);
     return text.replace(/<think>[\s\S]*?<\/think>/g, '').trim();
   } catch (e) {
-    if (/4006|daily free allocation/i.test(String(e?.message))) aiBlockedUntil = nextUtcMidnight();
+    const msg = String(e?.message);
+    console.log('AI error', model, msg.slice(0, 200));
+    if (/4006|daily free allocation/i.test(msg)) aiBlockedUntil = nextUtcMidnight();
+    if (/5028|deprecated/i.test(msg)) retiredModels.add(model);
     throw e;
   }
 };
@@ -331,22 +357,26 @@ const overlap = (A, B) => {
   return { inter, ratio: inter / (Math.min(A.size, B.size) || 1) };
 };
 
+// 기사마다 단어 묶음을 한 번만 만들어 둠 (기사가 많아져도 CPU를 덜 씀)
+const tokensOf = (it) => (it._tk ||= {
+  t: normTokens(it.title),
+  f: normTokens(`${it.title} ${it.summary || ''}`.slice(0, 240)),
+});
+
 const similarByWords = (a, b) => {
+  const A = tokensOf(a), B = tokensOf(b);
   // 제목끼리 핵심 단어가 절반 이상 겹치면 같은 소식 (예: '트럭이 전주를 쓰러뜨려' / '크레인이 전주를 쓰러뜨려')
-  const t = overlap(normTokens(a.title), normTokens(b.title));
+  const t = overlap(A.t, B.t);
   if (t.inter >= 3 && t.ratio >= 0.5) return true;
   // 제목+요약에서 고유한 단어(인물·장소 등)가 많이 겹쳐도 같은 소식
-  const f = overlap(
-    normTokens(`${a.title} ${a.summary || ''}`.slice(0, 240)),
-    normTokens(`${b.title} ${b.summary || ''}`.slice(0, 240))
-  );
+  const f = overlap(A.f, B.f);
   return f.inter >= 6 && f.ratio >= 0.3;
 };
 
 /** AI에게 같은 사건을 다룬 기사 번호끼리 묶어 달라고 요청 → [[0,3,5],[2,7]] */
 const groupByAI = async (items, env) => {
   if (!env.AI || items.length < 2) return [];
-  const list = items.map((it, i) => `${i}. ${it.title}${it.summary ? ' — ' + it.summary.slice(0, 120) : ''}`).join('\n');
+  const list = items.map((it, i) => `${i}. ${it.title}${it.summary ? ' — ' + it.summary.slice(0, 80) : ''}`).join('\n');
   const prompt =
     '아래는 뉴스 기사 목록입니다. "같은 사건·같은 소식"을 다룬 기사들끼리 번호로 묶으세요.\n' +
     '- 같은 경기 결과, 같은 사고, 같은 발표, 같은 인물의 같은 발언 등은 언론사가 달라도 같은 묶음입니다.\n' +
@@ -356,7 +386,7 @@ const groupByAI = async (items, env) => {
   for (const model of LLM_MODELS) {
     if (Date.now() < aiBlockedUntil) break;
     try {
-      const text = await runChat(env, model, [{ role: 'user', content: prompt }], 600, 0);
+      const text = await runChat(env, model, [{ role: 'user', content: prompt }], 1000, 0);
       const m = String(text || '').match(/\[\s*(\[[\s\S]*?\]\s*,?\s*)*\]/);
       if (!m) continue;
       const groups = JSON.parse(m[0]);
@@ -441,6 +471,61 @@ const saveDictionary = async (env, keepKeys) => {
   await kvPut(env, DICT_KEY, out, 7 * 86400);
 };
 
+// ---------- 분야 나누기: economy 경제 / culture 문화 / incident 사건·사고 / sports 스포츠 / other 그 밖 ----------
+// AI가 제목을 보고 나누고, AI를 못 쓰면 낱말 규칙으로. 한 번 나눈 기사는 KV에 보관해 다시 묻지 않음
+const CATS = ['economy', 'culture', 'incident', 'sports', 'other'];
+const CAT_RULES = [
+  ['sports', /f[uú]tbol|liga ?mx|rayados|tigres|partido de f|goleador|\bgol(es)?\b|selecci[oó]n mexicana|b[eé]isbol|sultanes|nfl|nba|boxe|box(eador)?\b|deport|mundial de f|copa del mundo|olimp|marat[oó]n|축구|야구|농구|월드컵|올림픽|선수|경기 ?결과|감독/i],
+  ['incident', /accidente|choque|volcad|atropell|muer[te]|muri[oó]|fallec|asesin|homicid|balacera|disparo|ataque|detenid|arrest|captur|robo|asalt|incendio|explosi[oó]n|fuga|desaparec|herid|rescat|polic[ií]a|fiscal[ií]a|crimen|delito|violencia|inundaci|sismo|tormenta|hurac|사고|사망|숨져|화재|폭발|체포|검거|범죄|살해|피살|실종|총격|부상|구조|지진|태풍|홍수/i],
+  ['economy', /econom|inversi[oó]n|invierte|empresa|empleo|desempleo|salario|peso mexicano|d[oó]lar|inflaci[oó]n|nearshoring|industri|planta|f[aá]brica|tesla|kia|export|import|arancel|comercio|t-mec|precio|gasolina|banco|banxico|bolsa|presupuesto|impuesto|negocio|경제|투자|기업|관세|수출|수입|공장|환율|무역|진출|산업|증시|금리|물가|일자리/i],
+  ['culture', /cultur|festival|concierto|museo|\barte\b|art[ií]st|cine|pel[ií]cula|m[uú]sica|cantante|exposici[oó]n|teatro|feria|tradici[oó]n|navidad|posada|gastronom|turis|libro|fundidora|k-?pop|문화|공연|축제|영화|음악|전시|한류|케이팝|드라마|관광|미술|콘서트|한식/i],
+];
+const ruleOf = (text) => (CAT_RULES.find(([, re]) => re.test(text)) || ['other'])[0];
+// 제목으로 먼저 보고, 모르겠으면 요약까지
+const keywordCategory = (title, summary = '') => { const c = ruleOf(title); return c !== 'other' || !summary ? c : ruleOf(summary); };
+
+const catCache = new Map(); // 원문 제목 → 분야
+const CAT_KEY = 'cat:v1';
+
+const classifyByAI = async (items, env) => {
+  if (!env.AI || items.length === 0) return;
+  const CHUNK = 25;
+  for (let s = 0; s < items.length; s += CHUNK) {
+    const chunk = items.slice(s, s + CHUNK);
+    const list = chunk.map((it, i) => `${i}. ${it.titleKo || it.title}`).join('\n');
+    const prompt =
+      '아래 멕시코·한국 뉴스 제목마다 분야를 하나씩 고르세요.\n' +
+      'E=경제(기업·투자·물가·일자리·무역), C=문화(공연·축제·관광·음식·예술·연예), I=사건사고(사고·범죄·재난·치안), S=스포츠, O=그 밖(정치·행정·교육·날씨 등)\n' +
+      `출력은 입력과 같은 순서로 ${chunk.length}개 글자의 JSON 배열만 씁니다. 예: ["E","O","S"]\n\n` + list;
+    for (const model of LLM_MODELS) {
+      if (Date.now() < aiBlockedUntil) return;
+      try {
+        const arr = parseJsonArray(await runChat(env, model, [{ role: 'user', content: prompt }], 400, 0));
+        if (!arr || arr.length !== chunk.length) continue;
+        const MAP = { E: 'economy', C: 'culture', I: 'incident', S: 'sports', O: 'other' };
+        chunk.forEach((it, i) => { const c = MAP[String(arr[i]).trim().toUpperCase()[0]]; if (c) catCache.set(it.title, c); });
+        break;
+      } catch { /* 다음 모델로 */ }
+    }
+  }
+};
+
+const categorize = async (items, env) => {
+  const saved = await kvGet(env, CAT_KEY);
+  if (saved && typeof saved === 'object') for (const [k, v] of Object.entries(saved)) if (!catCache.has(k)) catCache.set(k, v);
+  const before = catCache.size;
+  await classifyByAI(items.filter(it => !catCache.has(it.title)), env).catch(() => {});
+  items.forEach(it => {
+    it.category = catCache.get(it.title) || keywordCategory(`${it.title} ${it.titleKo || ''}`, it.summary || '');
+  });
+  if (catCache.size !== before) {
+    const out = {};
+    for (const it of items) if (catCache.has(it.title)) out[it.title] = catCache.get(it.title);
+    for (const k of [...catCache.keys()].reverse()) { if (Object.keys(out).length >= 800) break; if (!(k in out)) out[k] = catCache.get(k); }
+    await kvPut(env, CAT_KEY, out, 14 * 86400);
+  }
+};
+
 // ---------- 뉴스 묶음 만들기 (메모리 캐시) ----------
 let memoryCache = null; // { at, body }
 
@@ -478,7 +563,7 @@ const buildNews = async (env) => {
     const pool = langKeys.flatMap(k => sections[k].items);
     const keep = await dedupeSimilar(pool, env);
     langKeys.forEach(k => {
-      sections[k].items = sections[k].items.filter(it => keep.has(it)).slice(0, ITEMS_PER_SECTION);
+      sections[k].items = sections[k].items.filter(it => keep.has(it)).slice(0, SECTIONS[k].limit || 10);
     });
   }
 
@@ -498,6 +583,11 @@ const buildNews = async (env) => {
   if (translationCache.size !== sizeBefore) {
     await saveDictionary(env, [...esItems.map(it => it.title), ...withSummary.map(it => it.summary)]);
   }
+
+  // 분야 나누기 (경제·문화·사건사고·스포츠)
+  const allItems = keys.flatMap(k => sections[k].items);
+  allItems.forEach(it => { delete it._tk; });
+  await categorize(allItems, env).catch((e) => errors.push(`category: ${e.message}`));
 
   // 번역된 비율 (낮으면 짧게만 보관해서 금방 다시 시도)
   const done = esItems.filter(it => it.titleKo).length + withSummary.filter(it => it.summaryKo).length;
@@ -703,6 +793,38 @@ const handleNotify = async (request, env, origin) => {
         `🏠 ${clip(b.house, 40) || '(집 번호 없음)'}${b.name ? ` · ${clip(b.name, 30)}` : ''}`,
         b.message ? `📝 ${clip(b.message, 300)}` : '',
       ].filter(Boolean).join('\n')
+    : b.kind === 'meal' || b.kind === 'group'
+    ? (() => {
+        // 식사 예약 · 단체 예약 (메인화면 버튼)
+        const MEAL = { breakfast: '조식', dinner: '석식', special: '토요일 특식' };
+        const PRICE = { breakfast: 150, dinner: 250, special: 350 };
+        const GROUP = { stay: '단체 숙박', meal: '단체 식사·회식', both: '숙박 + 식사' };
+        const n = Math.max(1, Math.min(300, Number(b.people) || 1));
+        const meals = Array.isArray(b.meals) ? b.meals.map(m => MEAL[m]).filter(Boolean).join(', ') : '';
+        return (b.kind === 'meal'
+          ? [
+              `🍚 <b>식사 예약 · ${MEAL[b.meal] || '식사'} ${n}명</b>`,
+              `📅 ${clip(b.date, 10)}${PRICE[b.meal] ? ` · 예상 $${(PRICE[b.meal] * n).toLocaleString()}` : ''}`,
+              `👤 ${clip(b.name, 40)}${b.staying ? ' (숙박 손님)' : ''}`,
+            ]
+          : [
+              `👥 <b>단체 예약 · ${GROUP[b.groupType] || '단체'} ${n}명</b>`,
+              b.company ? `🏢 ${clip(b.company, 60)}` : '',
+              `📅 ${clip(b.date, 10)}${b.endDate ? ` → ${clip(b.endDate, 10)}` : ''}`,
+              `👤 ${clip(b.name, 40)}`,
+              meals ? `🍽 ${meals}` : '',
+              b.invoice ? '🧾 인보이스(CFDI) 필요' : '',
+              b.email ? `✉️ ${clip(b.email, 60)}` : '',
+            ]
+        ).concat([
+          b.phone ? `📞 ${clip(b.phone, 30)}` : '',
+          b.kakaoId ? `💬 카카오 ${clip(b.kakaoId, 40)}` : '',
+          b.note ? `📝 ${clip(b.note, 300)}` : '',
+          `접수 ${clip(b.code, 8)}`,
+          '',
+          '👉 https://neulbom-monterrey.com (관리자 → 통합 관리 → 식사·단체 예약)',
+        ]).filter(Boolean).join('\n');
+      })()
     : [
         '🛎 <b>새 예약 신청</b>',
         `👤 ${clip(b.guestName)} · ${Number(b.numberOfGuests) || 1}명`,
@@ -745,7 +867,21 @@ const MARKET_INDEXES = [
   ['^IXIC', '나스닥', 'NASDAQ'],
   ['^MXX', '멕시코 IPC', 'IPC México'],
 ];
-const MARKET_COINS = [['bitcoin', '비트코인', 'BTC'], ['ethereum', '이더리움', 'ETH'], ['ripple', '리플', 'XRP']];
+// 주요 종목 (추천이 아님): 한국·미국 대표 대형주 + 몬테레이 본사 멕시코 대기업
+const MARKET_STOCKS = [
+  ['005930.KS', '삼성전자', 'Samsung'],
+  ['000660.KS', 'SK하이닉스', 'SK hynix'],
+  ['NVDA', '엔비디아', 'NVIDIA'],
+  ['TSLA', '테슬라', 'Tesla'],
+  ['FEMSAUBD.MX', 'FEMSA', 'FEMSA'],
+  ['CEMEXCPO.MX', 'CEMEX', 'CEMEX'],
+];
+// 위 3개는 큰 칸, 아래 6개는 '그 밖의 코인' (시가총액 상위)
+const MARKET_COINS = [
+  ['bitcoin', '비트코인', 'BTC'], ['ethereum', '이더리움', 'ETH'], ['ripple', '리플', 'XRP'],
+  ['solana', '솔라나', 'SOL'], ['dogecoin', '도지코인', 'DOGE'], ['cardano', '에이다', 'ADA'],
+  ['chainlink', '체인링크', 'LINK'], ['avalanche-2', '아발란체', 'AVAX'], ['tron', '트론', 'TRX'],
+];
 const MARKET_TTL = 600;
 
 const fetchIndex = async ([symbol, ko, es]) => {
@@ -779,15 +915,18 @@ const fetchCoinGecko = async () => {
 };
 
 // CoinGecko 가 Cloudflare 서버 요청을 막을 때: 달러 시세는 Kraken, 원화 시세는 업비트
-const KRAKEN_PAIR = { BTC: 'XXBTZUSD', ETH: 'XETHZUSD', XRP: 'XXRPZUSD' };
+const KRAKEN_PAIR = { BTC: 'XBTUSD', ETH: 'ETHUSD', XRP: 'XRPUSD', SOL: 'SOLUSD', DOGE: 'XDGUSD', ADA: 'ADAUSD', LINK: 'LINKUSD', AVAX: 'AVAXUSD', TRX: 'TRXUSD' };
+const KRAKEN_KEYS = { BTC: ['XXBTZUSD'], ETH: ['XETHZUSD'], XRP: ['XXRPZUSD'], DOGE: ['XDGUSD', 'XXDGZUSD'] };
 const fetchCoinsFallback = async () => {
   const get = async (url) => { try { const r = await fetch(url, { headers: { Accept: 'application/json' } }); return r.ok ? await r.json() : null; } catch { return null; } };
+  const syms = MARKET_COINS.map(c => c[2]);
   const [kr, up] = await Promise.all([
-    get('https://api.kraken.com/0/public/Ticker?pair=XBTUSD,ETHUSD,XRPUSD'),
-    get('https://api.upbit.com/v1/ticker?markets=KRW-BTC,KRW-ETH,KRW-XRP'),
+    get(`https://api.kraken.com/0/public/Ticker?pair=${syms.map(s => KRAKEN_PAIR[s]).join(',')}`),
+    get(`https://api.upbit.com/v1/ticker?markets=${syms.map(s => `KRW-${s}`).join(',')}`),
   ]);
   return MARKET_COINS.map(([id, ko, sym]) => {
-    const k = kr?.result?.[KRAKEN_PAIR[sym]];
+    const keys = [...(KRAKEN_KEYS[sym] || []), KRAKEN_PAIR[sym]];
+    const k = keys.map(x => kr?.result?.[x]).find(Boolean);
     const u = Array.isArray(up) ? up.find(x => x.market === `KRW-${sym}`) : null;
     const usd = k ? Number(k.c?.[0]) : null;
     const open = k ? Number(k.o) : null;
@@ -806,13 +945,17 @@ const fetchCoins = async () => {
 const handleMarkets = async (request, origin, ctx) => {
   if (!isAllowedOrigin(origin)) return json({ ok: false, reason: 'forbidden' }, origin, 403);
   const cache = caches.default;
-  const key = new Request('https://neulbom-markets.internal/v3');
+  const key = new Request('https://neulbom-markets.internal/v4');
   let body = null;
   const hit = await cache.match(key);
   if (hit) body = await hit.text();
   if (!body) {
-    const [indexes, coins] = await Promise.all([Promise.all(MARKET_INDEXES.map(fetchIndex)), fetchCoins()]);
-    const data = { ok: true, updated: Date.now(), indexes: indexes.filter(Boolean), coins };
+    const [indexes, stocks, coins] = await Promise.all([
+      Promise.all(MARKET_INDEXES.map(fetchIndex)),
+      Promise.all(MARKET_STOCKS.map(fetchIndex)),
+      fetchCoins(),
+    ]);
+    const data = { ok: true, updated: Date.now(), indexes: indexes.filter(Boolean), stocks: stocks.filter(Boolean), coins };
     body = JSON.stringify(data);
     if (data.indexes.length || data.coins.length) {
       // 한쪽이라도 비었으면 1분만 보관하고 다시 시도
@@ -1004,7 +1147,7 @@ export default {
     const fresh = (c) => c && now - c.at < ttlOf(c.body) * 1000;
     if (fresh(memoryCache)) return json(memoryCache.body, origin, 200, ttlOf(memoryCache.body));
     // 다른 서버가 만들어 둔 목록이 있으면 그대로 사용 (AI를 다시 부르지 않음)
-    const shared = await kvGet(env, 'news:v1');
+    const shared = await kvGet(env, 'news:v2');
     if (fresh(shared)) {
       memoryCache = shared;
       return json(shared.body, origin, 200, ttlOf(shared.body));
@@ -1015,7 +1158,7 @@ export default {
       const hasAny = Object.values(body.sections).some(s => s.items.length > 0);
       if (hasAny) {
         memoryCache = { at: now, body };
-        await kvPut(env, 'news:v1', memoryCache, 7 * 86400);
+        await kvPut(env, 'news:v2', memoryCache, 7 * 86400);
         return json(body, origin, 200, ttlOf(body));
       }
       if (memoryCache || shared) return json((memoryCache || shared).body, origin); // 전부 실패하면 예전 값

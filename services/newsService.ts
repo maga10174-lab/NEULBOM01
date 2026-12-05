@@ -6,7 +6,14 @@ const LOCAL_NEWS_URL = 'http://127.0.0.1:8787/news';
 
 export const getNewsApiUrl = (): string => {
     const host = typeof window !== 'undefined' ? window.location.hostname : '';
-    if (host === 'localhost' || host === '127.0.0.1') return PRODUCTION_NEWS_URL || LOCAL_NEWS_URL;
+    if (host === 'localhost' || host === '127.0.0.1') {
+        // 내 컴퓨터 미리보기: localStorage 'neulbom_news_local'=1 이면 로컬 중계 서버(wrangler dev), 주소를 넣으면 그 주소 사용
+        try {
+            const v = localStorage.getItem('neulbom_news_local');
+            if (v) return v === '1' ? LOCAL_NEWS_URL : v;
+        } catch { /* 없음 */ }
+        return PRODUCTION_NEWS_URL || LOCAL_NEWS_URL;
+    }
     return PRODUCTION_NEWS_URL;
 };
 
@@ -31,7 +38,11 @@ export type HeadlineItem = {
     publishedAt: string | null;
     /** 같은 소식을 다룬 다른 언론사 기사 (중복으로 묶여 목록에서 빠진 것) */
     related?: { source: string; link: string }[];
+    /** 분야: 경제 / 문화 / 사건·사고 / 스포츠 / 그 밖 */
+    category?: NewsCategory;
 };
+
+export type NewsCategory = 'economy' | 'culture' | 'incident' | 'sports' | 'other';
 
 export type HeadlineSection = { label: string; items: HeadlineItem[] };
 
@@ -41,7 +52,7 @@ export type HeadlinesResponse = {
     sections: Record<string, HeadlineSection>;
 };
 
-const CACHE_KEY = 'news_headlines_v1';
+const CACHE_KEY = 'news_headlines_v2'; // v2: 분야(category)·더 많은 기사
 const CACHE_DURATION = 30 * 60 * 1000; // 30분
 
 const readCache = (): { timestamp: number; data: HeadlinesResponse } | null => {

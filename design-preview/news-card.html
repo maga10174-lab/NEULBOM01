@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>오늘의 뉴스 카드 시안</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@600;700;900&display=swap" rel="stylesheet" />
+<style>
+  body { font-family: 'Pretendard', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif; background: #F3F5F2; }
+  .serif { font-family: 'Noto Serif KR', serif; }
+  .card-frame { width: 470px; height: 252px; }
+  .noscroll::-webkit-scrollbar { display: none; }
+  .noscroll { scrollbar-width: none; }
+  .fade { transition: opacity .6s; }
+</style>
+</head>
+<body class="p-8">
+<h1 class="text-2xl font-black text-gray-900">오늘의 뉴스 카드 시안</h1>
+<p class="text-sm text-gray-600 mt-1">PC 첫 화면 오른쪽 아래 뉴스 카드 실제 크기(약 470×250)예요. 지금 들어온 <b>실제 뉴스와 기사 사진</b>으로 그렸어요. 맨 아래 "날씨·환율·교통" 칩 줄은 지금처럼 남겼어요.</p>
+
+<div id="grid" class="mt-6 grid grid-cols-[repeat(auto-fill,minmax(470px,1fr))] gap-x-10 gap-y-12"></div>
+
+<script>
+const THUMB = l => 'https://neulbom-news.neulbom001.workers.dev/thumb?url=' + encodeURIComponent(l);
+const ago = iso => { if (!iso) return ''; const m = Math.max(1, Math.round((Date.now() - new Date(iso)) / 60000)); return m < 60 ? m + '분 전' : m < 1440 ? Math.round(m / 60) + '시간 전' : Math.round(m / 1440) + '일 전'; };
+const meta = it => `${it.source}${it.publishedAt ? ' · ' + ago(it.publishedAt) : ''}`;
+const img = (it, cls = '') => `<img src="${THUMB(it.link)}" loading="lazy" onerror="this.style.display='none'" class="absolute inset-0 w-full h-full object-cover ${cls}" />`;
+const chips = `<div class="pt-2 mt-auto border-t border-gray-100 flex gap-1.5 text-[11px] font-bold text-gray-600 shrink-0">
+  <span class="rounded-full bg-sky-50 px-2.5 py-1">☀️ 23° 구름 조금</span><span class="rounded-full bg-emerald-50 px-2.5 py-1">💱 환율</span><span class="rounded-full bg-amber-50 px-2.5 py-1">🚦 교통 원활</span></div>`;
+const head = (right = '신문 펼치기 ›') => `<div class="flex items-center justify-between shrink-0"><p class="font-black text-gray-900">📰 오늘의 뉴스</p><span class="text-xs font-bold text-emerald-700">${right}</span></div>`;
+
+const OPTIONS = (nl, mx, kr) => [
+['현재', '지금 사이트 그대로 (사진 없이 제목 2개)', `
+<div class="h-full rounded-3xl bg-white ring-1 ring-black/5 shadow-sm p-5 flex flex-col">
+  ${head()}
+  <ul class="mt-2 divide-y divide-gray-100">${nl.slice(0, 2).map(it => `<li class="py-2 first:pt-0"><p class="serif text-[14px] font-semibold text-gray-800 line-clamp-1">${it.titleKo}</p><p class="text-[11px] text-gray-400 mt-0.5">${meta(it)}</p></li>`).join('')}</ul>
+  ${chips}
+</div>`],
+
+['A 대표 기사 + 목록', '왼쪽에 대표 기사 사진을 크게, 오른쪽에 제목 3개를 더 보여줘요. 신문 1면 느낌. 모두 4건.', `
+<div class="h-full rounded-3xl bg-white ring-1 ring-black/5 shadow-sm p-4 flex flex-col">
+  ${head()}
+  <div class="mt-2 mb-2 flex-1 min-h-0 flex gap-3">
+    <div class="relative w-[44%] shrink-0 rounded-2xl overflow-hidden bg-gray-200">
+      ${img(nl[0])}
+      <div class="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent"></div>
+      <div class="absolute left-2.5 right-2.5 bottom-2 text-white"><p class="serif text-[13px] font-bold leading-snug line-clamp-3">${nl[0].titleKo}</p><p class="text-[10px] opacity-75 mt-0.5">${meta(nl[0])}</p></div>
+    </div>
+    <ul class="flex-1 min-w-0 overflow-hidden divide-y divide-gray-100">${nl.slice(1, 4).map(it => `<li class="py-1 first:pt-0"><p class="serif text-[12.5px] font-semibold text-gray-800 leading-[1.3] line-clamp-2">${it.titleKo}</p><p class="text-[10px] leading-tight text-gray-400">${meta(it)}</p></li>`).join('')}</ul>
+  </div>
+  ${chips}
+</div>`],
+
+['B 사진 목록', '기사마다 작은 사진을 붙인 목록이에요. 사진과 제목을 한 줄씩 훑어보기 쉬워요. 3건.', `
+<div class="h-full rounded-3xl bg-white ring-1 ring-black/5 shadow-sm p-4 flex flex-col">
+  ${head()}
+  <ul class="mt-2 flex-1 min-h-0 space-y-1.5">${nl.slice(0, 3).map(it => `
+    <li class="flex gap-2.5 items-center"><div class="relative w-[60px] h-[42px] shrink-0 rounded-lg overflow-hidden bg-gray-200">${img(it)}</div>
+    <div class="min-w-0"><p class="serif text-[13px] font-semibold text-gray-800 leading-snug line-clamp-1">${it.titleKo}</p><p class="text-[10px] text-gray-400">${meta(it)}</p></div></li>`).join('')}</ul>
+  ${chips}
+</div>`],
+
+['C 사진 카드 넘기기', '사진 카드를 옆으로 나란히 놓았어요. 옆으로 밀면 6건까지 더 볼 수 있어요. 사진이 가장 크게 보여요.', `
+<div class="h-full rounded-3xl bg-white ring-1 ring-black/5 shadow-sm p-4 flex flex-col">
+  ${head('옆으로 밀어 보기 →')}
+  <div class="mt-2 flex-1 min-h-0 flex gap-2.5 overflow-x-auto noscroll snap-x">${nl.slice(0, 6).map(it => `
+    <div class="relative w-[140px] shrink-0 snap-start rounded-2xl overflow-hidden bg-gray-200">${img(it)}
+      <div class="absolute inset-0 bg-gradient-to-t from-black/85 via-black/25 to-transparent"></div>
+      <div class="absolute left-2 right-2 bottom-2 text-white"><p class="text-[12px] font-bold leading-snug line-clamp-3">${it.titleKo}</p><p class="text-[10px] opacity-70 mt-0.5">${it.source}</p></div></div>`).join('')}</div>
+  ${chips}
+</div>`],
+
+['D 자동 넘김 큰 사진', '기사 사진을 카드 전체 배경으로 깔고 6초마다 다음 뉴스로 넘어가요. 오른쪽 위 점으로 몇 번째인지 보여줘요. 5건.', `
+<div class="relative h-full rounded-3xl overflow-hidden shadow-sm bg-gray-800" data-rotate='${JSON.stringify(nl.slice(0, 5).map(it => ({ t: it.titleKo, s: it.summaryKo || '', m: meta(it), i: THUMB(it.link) }))).replace(/'/g, '&#39;')}'>
+  <img class="rot-img fade absolute inset-0 w-full h-full object-cover" />
+  <div class="absolute inset-0 bg-gradient-to-t from-black/90 via-black/40 to-black/10"></div>
+  <div class="relative h-full p-5 flex flex-col text-white">
+    <div class="flex items-center justify-between"><p class="font-black">📰 오늘의 뉴스</p><div class="rot-dots flex gap-1"></div></div>
+    <div class="mt-auto">
+      <p class="rot-title serif text-[17px] font-bold leading-snug line-clamp-2"></p>
+      <p class="rot-sum text-[12px] text-white/75 mt-1 line-clamp-1"></p>
+      <div class="mt-2 flex items-center justify-between"><p class="rot-meta text-[11px] text-white/60"></p><span class="text-xs font-bold bg-white text-gray-900 rounded-full px-3 py-1">신문 펼치기 ›</span></div>
+    </div>
+  </div>
+</div>`],
+
+['E 지역 탭 + 사진 목록', '누에보레온 / 멕시코 / 한국 관련을 탭으로 골라 볼 수 있어요 (눌러 보세요). 탭마다 사진 목록 3건.', `
+<div class="h-full rounded-3xl bg-white ring-1 ring-black/5 shadow-sm p-4 flex flex-col" data-tabs>
+  <div class="flex items-center justify-between shrink-0">
+    <div class="flex gap-1 text-[12px] font-bold">
+      ${[['nl', '누에보레온'], ['mx', '멕시코'], ['kr', '한국 관련']].map(([k, l], i) => `<button data-tab="${k}" class="tab rounded-full px-2.5 py-1 ${i ? 'bg-gray-100 text-gray-600' : 'bg-gray-900 text-white'}">${l}</button>`).join('')}
+    </div>
+    <span class="text-xs font-bold text-emerald-700">전체 ›</span>
+  </div>
+  ${[['nl', nl], ['mx', mx], ['kr', kr]].map(([k, arr], i) => `<ul data-pane="${k}" class="mt-2 flex-1 min-h-0 space-y-1.5 ${i ? 'hidden' : ''}">${arr.slice(0, 3).map(it => `
+    <li class="flex gap-2.5 items-center"><div class="relative w-[60px] h-[42px] shrink-0 rounded-lg overflow-hidden bg-gray-200">${img(it)}</div>
+    <div class="min-w-0"><p class="serif text-[13px] font-semibold text-gray-800 leading-snug line-clamp-1">${it.titleKo}</p><p class="text-[10px] text-gray-400">${meta(it)}</p></div></li>`).join('')}</ul>`).join('')}
+  ${chips}
+</div>`],
+];
+
+fetch('news.json') /* 미리보기용: curl로 뉴스 서버 /news 를 받아 news.json 으로 저장 */.then(r => r.json()).then(d => {
+  const pick = k => (d.sections[k]?.items || []).filter(it => it.titleKo?.trim());
+  const nl = pick('nuevoLeon'), mx = pick('mexico'), kr = pick('korea');
+  document.getElementById('grid').innerHTML = OPTIONS(nl, mx, kr).map(([name, desc, html]) => `
+    <section>
+      <p class="text-lg font-black text-gray-900">${name}</p>
+      <p class="text-sm text-gray-600 mb-3 max-w-[470px]">${desc}</p>
+      <div class="card-frame">${html}</div>
+    </section>`).join('');
+
+  // D: 자동 넘김
+  document.querySelectorAll('[data-rotate]').forEach(el => {
+    const list = JSON.parse(el.dataset.rotate); let i = 0;
+    const im = el.querySelector('.rot-img'), dots = el.querySelector('.rot-dots');
+    dots.innerHTML = list.map(() => '<span class="w-1.5 h-1.5 rounded-full bg-white/40"></span>').join('');
+    const show = () => { const x = list[i]; im.style.opacity = 0;
+      setTimeout(() => { im.src = x.i; im.style.opacity = 1; }, 250);
+      el.querySelector('.rot-title').textContent = x.t; el.querySelector('.rot-sum').textContent = x.s; el.querySelector('.rot-meta').textContent = x.m;
+      [...dots.children].forEach((d, k) => d.className = 'h-1.5 rounded-full ' + (k === i ? 'w-4 bg-white' : 'w-1.5 bg-white/40')); };
+    show(); setInterval(() => { i = (i + 1) % list.length; show(); }, 6000);
+  });
+  // E: 탭
+  document.querySelectorAll('[data-tabs]').forEach(el => el.querySelectorAll('.tab').forEach(b => b.onclick = () => {
+    el.querySelectorAll('.tab').forEach(x => x.className = 'tab rounded-full px-2.5 py-1 ' + (x === b ? 'bg-gray-900 text-white' : 'bg-gray-100 text-gray-600'));
+    el.querySelectorAll('[data-pane]').forEach(p => p.classList.toggle('hidden', p.dataset.pane !== b.dataset.tab));
+  }));
+});
+</script>
+</body>
+</html>
