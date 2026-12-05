@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>늘봄 · 뉴스 페이지 시안 (사진 포함)</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@700;900&family=Playfair+Display:wght@900&display=swap" rel="stylesheet">
+<script src="news-data.js"></script>
+<style>
+  body{font-family:'Pretendard','Noto Sans KR',system-ui,sans-serif;background:#eef1f4}
+  .frame{border-radius:18px;overflow:hidden;box-shadow:0 10px 40px rgba(0,0,0,.12);margin:0 auto}
+  .pc .frame{width:1180px} .mo .frame{width:390px;max-width:100%}
+  .pc .only-mo,.mo .only-pc{display:none!important}
+  .ph{background:#94a3b8 center/cover no-repeat}
+  .serif{font-family:'Noto Serif KR',serif} .mast{font-family:'Playfair Display',serif}
+  .noscroll::-webkit-scrollbar{display:none}
+  .clamp2{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+  .clamp3{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+</style>
+</head>
+<body class="pc">
+<div class="sticky top-0 z-50 bg-white/90 backdrop-blur border-b">
+  <div class="max-w-[1180px] mx-auto px-4 py-3 flex items-center gap-3 flex-wrap">
+    <b class="text-gray-900">뉴스 페이지 시안</b>
+    <span id="nav" class="flex gap-3 text-sm text-gray-600"></span>
+    <div class="ml-auto flex rounded-full bg-gray-100 p-1 text-sm font-bold">
+      <button id="bPc" class="px-4 py-1.5 rounded-full bg-gray-900 text-white">PC</button>
+      <button id="bMo" class="px-4 py-1.5 rounded-full text-gray-600">휴대폰</button>
+    </div>
+  </div>
+</div>
+<main class="px-4 pb-24">
+  <div class="max-w-[1180px] mx-auto pt-8 mb-6">
+    <h1 class="text-2xl font-black text-gray-900">뉴스 페이지 — 기사 사진 넣기</h1>
+    <p class="text-gray-500 mt-1">아래 기사·사진은 오늘 실제 뉴스입니다. 뉴스 서버가 기사 원문에서 <b>대표 사진</b>을 찾아 함께 보내도록 바꿉니다.<br>
+    사진이 없는 기사(일부 언론사는 사진을 막아 둠)는 회색 빈칸 대신 <b>언론사 이름 카드</b>로 깔끔하게 채웁니다.</p>
+  </div>
+  <div id="designs" class="space-y-16"></div>
+</main>
+<script>
+const N=window.NEWS, SEC=['nuevoLeon','mexico','korea'];SEC.forEach(k=>N[k].items.forEach(i=>i.sec=k));
+const all=SEC.flatMap(k=>N[k].items.map(i=>({...i,sec:k})));
+const nl=N.nuevoLeon.items, mx=N.mexico.items, ko=N.korea.items;
+// 첫 화면 예시: 사진 있는 기사 위주로 섞음
+const pick=[...all.filter(i=>i.img),...all.filter(i=>!i.img)];
+const ago=at=>{if(!at)return'';const m=Math.round((Date.now()-new Date(at))/60000);return m<60?`${Math.max(m,1)}분 전`:m<1440?`${Math.round(m/60)}시간 전`:`${Math.round(m/1440)}일 전`;};
+const SECCOL={nuevoLeon:['#0f766e','#14b8a6','🏔'],mexico:['#9f1239','#f43f5e','🇲🇽'],korea:['#1e3a8a','#3b82f6','🇰🇷']};
+// 사진 또는 사진 없을 때 언론사 카드
+const pic=(it,cls='',txt='text-lg')=>it.img
+  ?`<div class="ph ${cls}" style="background-image:url('${it.img}')"></div>`
+  :`<div class="${cls} flex flex-col items-center justify-center text-white text-center p-3" style="background:linear-gradient(135deg,${SECCOL[it.sec][0]},${SECCOL[it.sec][1]})"><span class="text-2xl">${SECCOL[it.sec][2]}</span><b class="${txt} leading-tight mt-1">${it.src}</b></div>`;
+const tabsN=(on,cls)=>SEC.map((k,i)=>`<span class="${cls(i==on)}">${N[k].label}</span>`).join('');
+const meta=(it,c='text-gray-500')=>`<p class="text-xs ${c} mt-1.5"><b>${it.src}</b> · ${ago(it.at)}${it.rel?` · 외 ${it.rel}곳 보도`:''}</p>`;
+
+function block(id,title,desc,pros,inner){return `<section id="d${id}" class="max-w-[1180px] mx-auto">
+  <div class="flex items-baseline gap-3 mb-2"><span class="text-xl font-black text-rose-600">${id}</span><h2 class="text-xl font-bold text-gray-900">${title}</h2></div>
+  <p class="text-gray-600">${desc}</p><p class="text-sm text-emerald-700 mb-4">👍 ${pros}</p>${inner}</section>`;}
+
+/* A. 늘봄신문 + 사진 (지금 신문 느낌 유지) */
+const pA=[ko[0],ko[1],ko[2],mx[0],mx[3],nl[0]];
+const A=`<div class="frame bg-[#f4efe4] text-stone-900" style="background-image:radial-gradient(rgba(120,100,60,.07) 1px,transparent 1px);background-size:4px 4px">
+ <div class="px-4 sm:px-8 pb-8">
+  <div class="text-center pt-5"><div class="flex justify-between text-[10px] uppercase tracking-widest text-stone-600 border-b border-stone-400 pb-1"><span>Monterrey Edition</span><span>방금 갱신</span></div>
+   <h3 class="mast mt-2 text-4xl sm:text-6xl font-black">The Neulbom Times</h3><p class="serif mt-1 text-sm font-bold tracking-[0.5em] text-stone-700">늘봄신문</p>
+   <div class="mt-2 border-y-4 border-double border-stone-900 py-1 text-xs serif">2026년 12월 5일 토요일</div></div>
+  <nav class="flex justify-center gap-5 border-b border-stone-300 mt-2 serif font-bold">${tabsN(2,o=>`px-2 pb-2 pt-1 border-b-[3px] ${o?'border-red-800':'border-transparent text-stone-500'}`)}</nav>
+  <div class="only-pc grid grid-cols-[3fr_2fr] gap-8 mt-5 pb-5 border-b-2 border-stone-900">
+    <div>${pic(pA[0],'h-80 grayscale-[30%] sepia-[15%]')}<p class="text-[11px] text-stone-500 italic mt-1">사진: ${pA[0].src}</p></div>
+    <div><span class="bg-red-800 text-[#f4efe4] text-[10px] font-bold px-2 py-0.5 tracking-widest">TOP STORY</span><h4 class="serif text-3xl font-black leading-tight mt-2">${pA[0].t}</h4><p class="serif mt-3 text-stone-700 leading-relaxed">${pA[0].s}</p>${meta(pA[0],'text-stone-500')}</div>
+  </div>
+  <div class="only-pc grid grid-cols-3 divide-x divide-stone-300 mt-4">${pA.slice(1,4).map(i=>`<div class="px-4">${pic(i,'h-36 mb-2 sepia-[15%]','text-base')}<h5 class="serif font-black text-lg leading-snug clamp2">${i.t}</h5><p class="serif text-sm text-stone-700 clamp3 mt-1">${i.s}</p>${meta(i,'text-stone-500')}</div>`).join('')}</div>
+  <div class="only-mo mt-4">${pic(pA[0],'h-52 sepia-[15%]')}<span class="inline-block mt-3 bg-red-800 text-[#f4efe4] text-[10px] font-bold px-2 py-0.5">TOP STORY</span><h4 class="serif text-2xl font-black leading-tight mt-1">${pA[0].t}</h4><p class="serif text-sm mt-2 text-stone-700">${pA[0].s}</p>${meta(pA[0],'text-stone-500')}
+   <div class="mt-4 border-t-2 border-stone-900 divide-y divide-stone-300">${pA.slice(1,5).map(i=>`<div class="py-3 flex gap-3"><div class="flex-1 min-w-0"><h5 class="serif font-black leading-snug clamp3">${i.t}</h5>${meta(i,'text-stone-500')}</div>${pic(i,'w-24 h-20 shrink-0 sepia-[15%]','text-xs')}</div>`).join('')}</div></div>
+ </div></div>`;
+
+/* B. 포털 목록형 (사진 왼쪽 + 요약) */
+const listB=ko.slice(0,6);
+const B=`<div class="frame bg-white">
+ <div class="border-b px-5 py-3 flex items-center gap-4"><b class="text-lg">📰 늘봄 뉴스</b><div class="flex gap-1 text-sm font-bold">${tabsN(2,o=>`px-3 py-1.5 rounded-full ${o?'bg-blue-600 text-white':'text-gray-500 bg-gray-100'}`)}</div><span class="ml-auto text-xs text-gray-400 only-pc">방금 갱신 · 한국어 번역</span></div>
+ <div class="only-pc grid grid-cols-[1fr_320px]">
+  <div class="divide-y">${listB.map(i=>`<div class="flex gap-4 p-5 hover:bg-gray-50">${pic(i,'w-44 h-28 rounded-lg shrink-0','text-sm')}<div class="min-w-0"><h4 class="font-bold text-lg text-gray-900 leading-snug clamp2">${i.t}</h4><p class="text-sm text-gray-600 mt-1 clamp2">${i.s}</p><div class="flex items-center gap-3">${meta(i)}<span class="ml-auto text-xs font-bold text-blue-600 mt-1.5">원문 ›</span></div></div></div>`).join('')}</div>
+  <aside class="border-l bg-gray-50 p-5"><p class="font-black text-gray-900 mb-3">🔥 많이 보도된 소식</p>${[...all].sort((a,b)=>b.rel-a.rel).slice(0,6).map((i,n)=>`<p class="flex gap-2 py-2 text-sm border-b border-gray-200"><b class="text-blue-600 w-4">${n+1}</b><span class="clamp2">${i.t}</span></p>`).join('')}</aside>
+ </div>
+ <div class="only-mo divide-y">${listB.map(i=>`<div class="flex gap-3 p-4"><div class="flex-1 min-w-0"><h4 class="font-bold text-gray-900 leading-snug clamp2">${i.t}</h4><p class="text-xs text-gray-500 mt-1 clamp2">${i.s}</p>${meta(i)}</div>${pic(i,'w-24 h-24 rounded-lg shrink-0','text-xs')}</div>`).join('')}</div>
+</div>`;
+
+/* C. 사진 카드 그리드 (매거진) */
+const gC=pick.slice(0,11);
+const C=`<div class="frame bg-neutral-50">
+ <div class="px-5 pt-5 flex items-end justify-between flex-wrap gap-2"><div><p class="text-[11px] font-black tracking-[0.2em] text-rose-500">TODAY IN MEXICO</p><b class="text-2xl font-black text-gray-900">오늘의 소식</b></div><div class="flex gap-1.5 text-sm font-bold overflow-x-auto noscroll"><span class="px-3 py-1.5 rounded-full bg-gray-900 text-white">전체</span>${tabsN(-1,()=>'px-3 py-1.5 rounded-full bg-white ring-1 ring-gray-200 text-gray-600 whitespace-nowrap')}</div></div>
+ <div class="only-pc grid grid-cols-4 auto-rows-[190px] gap-3 p-5">
+  <div class="relative col-span-2 row-span-2 rounded-2xl overflow-hidden">${pic(gC[0],'absolute inset-0')}<div class="absolute inset-0 bg-gradient-to-t from-black/85 via-black/20 to-transparent"></div><div class="absolute bottom-0 p-5 text-white"><span class="text-[11px] font-bold bg-rose-600 px-2 py-0.5 rounded">${N[gC[0].sec].label}</span><h4 class="text-2xl font-black leading-tight mt-2">${gC[0].t}</h4><p class="text-sm text-white/80 mt-2 clamp2">${gC[0].s}</p>${meta(gC[0],'text-white/70')}</div></div>
+  ${gC.slice(1,11).map(i=>`<div class="relative rounded-2xl overflow-hidden">${pic(i,'absolute inset-0','text-base')}<div class="absolute inset-0 bg-gradient-to-t from-black/85 to-transparent"></div><div class="absolute bottom-0 p-3 text-white"><span class="text-[10px] font-bold opacity-80">${N[i.sec].label}</span><h5 class="font-bold leading-snug clamp2">${i.t}</h5></div></div>`).join('')}
+ </div>
+ <div class="only-mo p-3 space-y-3">
+  <div class="relative h-72 rounded-2xl overflow-hidden">${pic(gC[0],'absolute inset-0')}<div class="absolute inset-0 bg-gradient-to-t from-black/85 to-transparent"></div><div class="absolute bottom-0 p-4 text-white"><span class="text-[11px] font-bold bg-rose-600 px-2 py-0.5 rounded">${N[gC[0].sec].label}</span><h4 class="text-xl font-black leading-tight mt-2">${gC[0].t}</h4>${meta(gC[0],'text-white/70')}</div></div>
+  <div class="grid grid-cols-2 gap-3">${gC.slice(1,7).map(i=>`<div><div class="relative h-28 rounded-xl overflow-hidden">${pic(i,'absolute inset-0','text-xs')}</div><h5 class="text-sm font-bold leading-snug mt-1.5 clamp2">${i.t}</h5><p class="text-[11px] text-gray-400">${i.src} · ${ago(i.at)}</p></div>`).join('')}</div>
+ </div>
+</div>`;
+
+/* D. 지역별 3단 브리핑 (PC) / 넘겨보는 카드 (휴대폰) */
+const col=(k)=>{const its=N[k].items;const f=its.find(i=>i.img)||its[0];const others=its.filter(i=>i!==f).slice(0,4);
+ return `<div class="bg-white rounded-2xl ring-1 ring-gray-200 overflow-hidden flex flex-col"><div class="px-4 py-2.5 flex items-center justify-between" style="background:${SECCOL[k][0]}"><b class="text-white">${SECCOL[k][2]} ${N[k].label}</b><span class="text-white/70 text-xs">더 보기 ›</span></div>
+ ${pic(f,'h-40','text-base')}<div class="p-4"><h4 class="font-black text-gray-900 leading-snug clamp2">${f.t}</h4><p class="text-sm text-gray-600 mt-1 clamp2">${f.s}</p>${meta(f)}</div>
+ <ul class="px-4 pb-4 space-y-2.5">${others.map(i=>`<li class="flex gap-2.5 items-start">${pic(i,'w-14 h-14 rounded-lg shrink-0','text-[9px]')}<div class="min-w-0"><p class="text-sm font-bold text-gray-800 leading-snug clamp2">${i.t}</p><p class="text-[11px] text-gray-400">${i.src} · ${ago(i.at)}</p></div></li>`).join('')}</ul></div>`;};
+const card=i=>`<div class="shrink-0 w-[300px] snap-center rounded-3xl overflow-hidden bg-white ring-1 ring-gray-200">${pic(i,'h-48','text-lg')}<div class="p-4"><span class="text-[11px] font-bold" style="color:${SECCOL[i.sec][0]}">${SECCOL[i.sec][2]} ${N[i.sec].label}</span><h4 class="font-black text-gray-900 leading-snug mt-1 clamp3">${i.t}</h4><p class="text-sm text-gray-600 mt-2 clamp3">${i.s}</p>${meta(i)}<div class="grid grid-cols-2 gap-2 mt-3"><span class="rounded-lg bg-gray-900 text-white text-center py-2 text-sm font-bold">한국어로 읽기</span><span class="rounded-lg bg-gray-100 text-center py-2 text-sm font-bold">원문</span></div></div></div>`;
+const D=`<div class="frame bg-slate-100">
+ <div class="only-pc p-5"><div class="flex items-baseline justify-between mb-4"><b class="text-2xl font-black">오늘의 브리핑</b><span class="text-sm text-gray-500">세 지역 소식을 한눈에 · 방금 갱신</span></div><div class="grid grid-cols-3 gap-4">${SEC.map(col).join('')}</div></div>
+ <div class="only-mo py-4"><div class="px-4 flex items-baseline justify-between"><b class="text-xl font-black">오늘의 브리핑</b><span class="text-xs text-gray-500">1 / 10 ← 넘기기</span></div>
+  <div class="px-4 mt-2 flex gap-1.5 text-xs font-bold">${tabsN(0,o=>`px-3 py-1.5 rounded-full ${o?'bg-gray-900 text-white':'bg-white text-gray-600'}`)}</div>
+  <div class="mt-3 flex gap-3 overflow-x-auto snap-x px-4 noscroll">${[nl[0],nl[1],nl[2]].map(card).join('')}</div></div>
+</div>`;
+
+document.getElementById('designs').innerHTML=[
+ block('A','늘봄신문 + 사진','지금의 "The Neulbom Times" 신문 느낌은 그대로, 머리기사와 기사마다 사진을 넣습니다. 사진은 살짝 빛바랜 신문 사진 톤.','지금 디자인을 좋아하신다면 가장 자연스러운 변화 · 개성 있음',A),
+ block('B','포털 목록형','네이버·다음 뉴스처럼 사진 + 제목 + 2줄 요약 목록. PC는 오른쪽에 "많이 보도된 소식" 순위.','가장 익숙하고 정보량이 많음 · 빠르게 훑어보기 좋음',B),
+ block('C','사진 카드 매거진','큰 사진 위에 제목을 얹은 카드 격자. 세 지역 소식을 섞어 "전체"로 보여 주고 탭으로 거르기.','가장 화려하고 눈길을 끎 · 사진이 많은 날 특히 좋음',C),
+ block('D','지역별 3단 브리핑 / 넘겨보는 카드','PC는 누에보 레온·멕시코·한국 관련을 3단으로 나란히. 휴대폰은 큰 카드를 옆으로 넘기며 한 기사씩 (한국어로 읽기 버튼 크게).','세 지역을 한 화면에 · 휴대폰에서 한 손으로 넘겨 읽기 편함',D),
+].join('');
+nav.innerHTML=['A','B','C','D'].map(x=>`<a href="#d${x}" class="hover:text-gray-900">${x}</a>`).join('');
+const setMode=m=>{document.body.className=m;bPc.className='px-4 py-1.5 rounded-full '+(m=='pc'?'bg-gray-900 text-white':'text-gray-600');bMo.className='px-4 py-1.5 rounded-full '+(m=='mo'?'bg-gray-900 text-white':'text-gray-600');};
+bPc.onclick=()=>setMode('pc');bMo.onclick=()=>setMode('mo');
+</script>
+</body>
+</html>

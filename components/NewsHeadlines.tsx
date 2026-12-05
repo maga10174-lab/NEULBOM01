@@ -1,13 +1,12 @@
 import React, { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
 import {
-    getHeadlines, getArticleKo, timeAgo,
+    getHeadlines, getArticleKo, timeAgo, newsThumbUrl,
     type HeadlinesResponse, type HeadlineItem, type ArticleMode, type ArticleResult,
 } from '../services/newsService';
 
 const SECTION_ORDER = ['nuevoLeon', 'mexico', 'korea'];
 const SERIF = "'Noto Serif KR', 'Nanum Myeongjo', 'Times New Roman', serif";
-const MASTHEAD = "'Playfair Display', 'Times New Roman', serif";
 
 /** 기사를 한국어로 읽는 창: 먼저 '상세 요약', 버튼으로 '전체 번역' */
 const ArticleReader: React.FC<{ item: HeadlineItem; onClose: () => void }> = ({ item, onClose }) => {
@@ -138,10 +137,46 @@ export const useHeadlines = (enabled: boolean) => {
     return { data, loading };
 };
 
-/** 하단 메뉴 '뉴스'를 누르면 열리는 신문 지면 (누에보 레온 / 멕시코 / 한인 소식) */
+// 지역별 색 (사진이 없을 때 카드 바탕)
+const SEC_STYLE: Record<string, { from: string; to: string; icon: string }> = {
+    nuevoLeon: { from: '#0f766e', to: '#14b8a6', icon: '🏔' },
+    mexico: { from: '#9f1239', to: '#f43f5e', icon: '🇲🇽' },
+    korea: { from: '#1e3a8a', to: '#3b82f6', icon: '🇰🇷' },
+};
+
+type Story = HeadlineItem & { sec: string };
+
+/** 기사 사진: 원문 대표 사진, 없으면 지역 색 + 언론사 이름 카드 */
+const NewsThumb: React.FC<{ item: Story; className?: string; small?: boolean }> = ({ item, className = '', small }) => {
+    const [state, setState] = useState<'loading' | 'ok' | 'none'>('loading');
+    const st = SEC_STYLE[item.sec] || SEC_STYLE.mexico;
+    const src = newsThumbUrl(item.link);
+    return (
+        <div className={`overflow-hidden ${className}`} style={{ background: `linear-gradient(135deg, ${st.from}, ${st.to})` }}>
+            {state !== 'ok' && (
+                <div className="absolute inset-0 flex flex-col items-center justify-center text-white/95 text-center px-3 pb-8">
+                    <span className={small ? 'text-xl' : 'text-3xl'}>{st.icon}</span>
+                    <b className={`mt-1 leading-tight ${small ? 'text-xs' : 'text-base'}`}>{item.source}</b>
+                </div>
+            )}
+            {src && state !== 'none' && (
+                <img
+                    src={src}
+                    alt=""
+                    loading="lazy"
+                    onLoad={() => setState('ok')}
+                    onError={() => setState('none')}
+                    className={`absolute inset-0 w-full h-full object-cover transition-opacity duration-500 ${state === 'ok' ? 'opacity-100' : 'opacity-0'}`}
+                />
+            )}
+        </div>
+    );
+};
+
+/** 하단 메뉴 '뉴스'를 누르면 열리는 소식 화면 (사진 카드 매거진형) */
 export const NewsPaper: React.FC<{ isOpen: boolean; onClose: () => void }> = ({ isOpen, onClose }) => {
     const { data, loading } = useHeadlines(isOpen);
-    const [active, setActive] = useState('nuevoLeon');
+    const [active, setActive] = useState<string>('all');
     const [reading, setReading] = useState<HeadlineItem | null>(null);
 
     useEffect(() => {
@@ -161,148 +196,118 @@ export const NewsPaper: React.FC<{ isOpen: boolean; onClose: () => void }> = ({ 
     if (!isOpen) return null;
 
     // 스페인어 기사는 한국어 제목 번역이 된 것만 (한국 관련은 원래 한국어)
-    const visibleItems = (k: string): HeadlineItem[] =>
-        (data?.sections?.[k]?.items || []).filter(it => k === 'korea' || !!it.titleKo?.trim());
+    const visibleItems = (k: string): Story[] =>
+        (data?.sections?.[k]?.items || []).filter(it => k === 'korea' || !!it.titleKo?.trim()).map(it => ({ ...it, sec: k }));
     const sections = SECTION_ORDER.filter(k => visibleItems(k).length);
-    const current = visibleItems(active).length ? active : sections[0];
-    const items = current ? visibleItems(current) : [];
-    const isSpanish = current !== 'korea';
+    const current = active === 'all' || visibleItems(active).length ? active : 'all';
+    // 전체: 세 지역을 번갈아 섞음
+    const items: Story[] = current === 'all'
+        ? (() => {
+            const lists = sections.map(visibleItems);
+            const out: Story[] = [];
+            for (let i = 0; i < Math.max(0, ...lists.map(l => l.length)); i++) lists.forEach(l => { if (l[i]) out.push(l[i]); });
+            return out;
+        })()
+        : visibleItems(current);
     const [lead, ...rest] = items;
+    const label = (k: string) => data?.sections?.[k]?.label || k;
 
-    const dateStr = new Date().toLocaleDateString('ko-KR', { year: 'numeric', month: 'long', day: 'numeric', weekday: 'long' });
-
-    const open = (item: HeadlineItem) => {
-        if (isSpanish) setReading(item);
+    const open = (item: Story) => {
+        if (item.sec !== 'korea') setReading(item);
         else window.open(item.link, '_blank', 'noopener,noreferrer');
     };
-
-    const summaryOf = (item: HeadlineItem) => item.summaryKo || (!isSpanish ? item.summary : '');
-
-    const byline = (item: HeadlineItem) => (
-        <div className="mt-2 flex flex-wrap items-center gap-x-2 gap-y-1 text-[11px] text-stone-500">
-            <span className="font-bold text-stone-700 uppercase tracking-wide">{item.source}</span>
-            {item.publishedAt && <span>· {timeAgo(item.publishedAt)}</span>}
-            {item.related && item.related.length > 0 && (
-                <span className="text-red-800" title={`같은 소식: ${item.related.map(r => r.source).join(', ')}`}>· 외 {item.related.length}곳 보도</span>
-            )}
-            <span className="ml-auto flex items-center gap-3">
-                {isSpanish && (
-                    <button type="button" onClick={() => setReading(item)} className="font-bold text-stone-900 underline underline-offset-2 decoration-red-800 hover:text-red-800">
-                        한국어로 읽기
-                    </button>
-                )}
-                <a href={item.link} target="_blank" rel="noopener noreferrer" className="text-stone-500 hover:text-stone-900">원문 ›</a>
-            </span>
-        </div>
+    const titleOf = (item: Story) => item.titleKo || item.title;
+    const summaryOf = (item: Story) => item.summaryKo || (item.sec === 'korea' ? item.summary : '');
+    const byline = (item: Story, cls = 'text-white/75') => (
+        <p className={`mt-1.5 text-[11px] ${cls}`}>
+            <b>{item.source}</b>{item.publishedAt ? ` · ${timeAgo(item.publishedAt)}` : ''}
+            {item.related && item.related.length > 0 ? ` · 외 ${item.related.length}곳 보도` : ''}
+        </p>
     );
 
+    const tabs: { key: string; label: string }[] = [{ key: 'all', label: '전체' }, ...sections.map(k => ({ key: k, label: label(k) }))];
+
     return createPortal(
-        <div
-            className="fixed inset-0 z-[70] flex flex-col bg-[#f4efe4] text-stone-900"
-            style={{ backgroundImage: 'radial-gradient(rgba(120,100,60,0.07) 1px, transparent 1px)', backgroundSize: '4px 4px' }}
-        >
+        <div className="fixed inset-0 z-[70] flex flex-col bg-neutral-50 text-gray-900">
             {/* 위 고정 줄 */}
-            <div className="shrink-0 flex items-center justify-between px-3 sm:px-6 py-2 border-b border-stone-300 bg-[#f4efe4]/95 backdrop-blur">
-                <span className="text-[11px] sm:text-xs font-bold tracking-[0.2em] uppercase text-stone-600">Neulbom · Noticias</span>
-                <button onClick={onClose} className="px-3 py-1.5 rounded-full bg-stone-900 text-[#f4efe4] text-xs sm:text-sm font-bold hover:bg-stone-700" aria-label="닫기">
-                    닫기 ✕
-                </button>
+            <div className="shrink-0 border-b border-gray-200 bg-white/95 backdrop-blur">
+                <div className="max-w-6xl mx-auto px-3 sm:px-6 pt-3 pb-2 flex items-end justify-between gap-3">
+                    <div>
+                        <p className="text-[11px] font-black tracking-[0.2em] text-rose-500">TODAY IN MEXICO</p>
+                        <h2 className="text-xl sm:text-2xl font-black leading-tight">
+                            오늘의 소식 <span className="text-xs font-medium text-gray-400">{data?.updatedAt ? `${timeAgo(data.updatedAt)} 갱신` : ''}</span>
+                        </h2>
+                    </div>
+                    <button onClick={onClose} className="shrink-0 px-3 py-1.5 rounded-full bg-gray-900 text-white text-xs sm:text-sm font-bold hover:bg-gray-700" aria-label="닫기">
+                        닫기 ✕
+                    </button>
+                </div>
+                {sections.length > 0 && (
+                    <nav className="max-w-6xl mx-auto px-3 sm:px-6 pb-2.5 flex gap-1.5 overflow-x-auto [scrollbar-width:none]">
+                        {tabs.map(tb => (
+                            <button
+                                key={tb.key}
+                                onClick={() => setActive(tb.key)}
+                                className={`shrink-0 px-3.5 py-1.5 rounded-full text-sm font-bold transition-colors ${tb.key === current ? 'bg-gray-900 text-white' : 'bg-white ring-1 ring-gray-200 text-gray-600 hover:bg-gray-100'}`}
+                            >
+                                {tb.key !== 'all' && SEC_STYLE[tb.key] ? `${SEC_STYLE[tb.key].icon} ` : ''}{tb.label}
+                            </button>
+                        ))}
+                    </nav>
+                )}
             </div>
 
             <div className="flex-1 overflow-y-auto">
-                <div className="w-full px-3 sm:px-6 lg:px-10 pb-10">
-                    {/* 제호 */}
-                    <header className="pt-4 sm:pt-6 text-center select-none">
-                        <div className="flex items-center justify-between text-[10px] sm:text-xs uppercase tracking-[0.15em] text-stone-600 border-b border-stone-400 pb-1">
-                            <span>Monterrey Edition</span>
-                            <span className="hidden sm:inline normal-case tracking-normal" style={{ fontFamily: SERIF }}>몬테레이 한인을 위한 현지 소식</span>
-                            <span className="normal-case tracking-normal">{data?.updatedAt ? `${timeAgo(data.updatedAt)} 갱신` : ''}</span>
-                        </div>
-                        <h1 className="mt-3 text-[2.5rem] leading-none sm:text-6xl lg:text-7xl font-black tracking-tight" style={{ fontFamily: MASTHEAD }}>
-                            The Neulbom Times
-                        </h1>
-                        <p className="mt-1.5 text-sm sm:text-base font-bold tracking-[0.5em] text-stone-700" style={{ fontFamily: SERIF }}>늘봄신문</p>
-                        <div className="mt-3 border-y-4 border-double border-stone-900 py-1.5 text-[11px] sm:text-sm font-semibold text-stone-700" style={{ fontFamily: SERIF }}>
-                            {dateStr}
-                        </div>
-                    </header>
-
-                    {/* 지면(섹션) 선택 */}
-                    {sections.length > 0 && (
-                        <nav className="mt-3 flex justify-center gap-1 sm:gap-6 border-b border-stone-300">
-                            {sections.map(k => (
-                                <button
-                                    key={k}
-                                    onClick={() => setActive(k)}
-                                    className={`px-2 sm:px-3 pb-2 pt-1 text-sm sm:text-base font-bold border-b-[3px] -mb-px transition-colors ${k === current ? 'border-red-800 text-stone-900' : 'border-transparent text-stone-500 hover:text-stone-800'}`}
-                                    style={{ fontFamily: SERIF }}
-                                >
-                                    {data!.sections[k].label}
-                                </button>
-                            ))}
-                        </nav>
-                    )}
-
+                <div className="max-w-6xl mx-auto px-3 sm:px-6 py-4 pb-10">
                     {loading ? (
-                        <div className="mt-8 space-y-4">
-                            <div className="h-10 w-3/4 mx-auto bg-stone-300/50 rounded animate-pulse" />
-                            {[0, 1, 2, 3].map(i => <div key={i} className="h-4 bg-stone-300/40 rounded animate-pulse" />)}
+                        <div className="grid grid-cols-2 md:grid-cols-4 auto-rows-[150px] sm:auto-rows-[190px] gap-3">
+                            <div className="col-span-2 row-span-2 rounded-2xl bg-gray-200 animate-pulse" />
+                            {[0, 1, 2, 3].map(i => <div key={i} className="rounded-2xl bg-gray-200 animate-pulse" />)}
                         </div>
                     ) : !lead ? (
-                        <p className="mt-16 text-center text-stone-600" style={{ fontFamily: SERIF }}>지금은 볼 수 있는 뉴스가 없습니다. 잠시 후 다시 열어 주세요.</p>
+                        <p className="mt-16 text-center text-gray-500">지금은 볼 수 있는 뉴스가 없습니다. 잠시 후 다시 열어 주세요.</p>
                     ) : (
                         <>
-                            {/* 1면 머리기사 */}
-                            <article className="mt-5 pb-5 border-b-2 border-stone-900 lg:grid lg:grid-cols-[3fr_2fr] lg:gap-8">
-                                <div>
-                                    <span className="inline-block bg-red-800 text-[#f4efe4] text-[10px] font-bold px-2 py-0.5 uppercase tracking-[0.2em]">Top Story</span>
-                                    <h2
-                                        onClick={() => open(lead)}
-                                        className="mt-2 text-2xl sm:text-4xl lg:text-5xl font-black leading-tight cursor-pointer hover:text-red-900"
-                                        style={{ fontFamily: SERIF }}
-                                    >
-                                        {lead.titleKo || lead.title}
-                                    </h2>
-                                    {lead.titleKo && <p className="mt-2 text-sm italic text-stone-500" style={{ fontFamily: MASTHEAD }}>{lead.title}</p>}
-                                </div>
-                                <div className="mt-3 lg:mt-0 lg:border-l lg:border-stone-400 lg:pl-6">
-                                    {summaryOf(lead) && (
-                                        <p
-                                            className="text-[15px] sm:text-base leading-7 text-stone-800 first-letter:float-left first-letter:text-5xl first-letter:leading-[0.85] first-letter:font-black first-letter:mr-2 first-letter:mt-1"
-                                            style={{ fontFamily: SERIF }}
-                                        >
-                                            {summaryOf(lead)}
-                                        </p>
-                                    )}
-                                    {byline(lead)}
-                                </div>
-                            </article>
-
-                            {/* 나머지 기사: 신문 단(컬럼) */}
-                            <div className="mt-2 grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 md:divide-x divide-stone-300">
+                            {/* 머리기사 + 사진 카드 */}
+                            <div className="grid grid-cols-2 md:grid-cols-4 auto-rows-[140px] sm:auto-rows-[190px] gap-3 [grid-auto-flow:dense]">
+                                <article
+                                    onClick={() => open(lead)}
+                                    className="group relative col-span-2 row-span-2 rounded-2xl overflow-hidden cursor-pointer bg-gray-800"
+                                >
+                                    <NewsThumb item={lead} className="absolute inset-0" />
+                                    <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/30 to-transparent" />
+                                    <div className="absolute inset-x-0 bottom-0 p-4 sm:p-5 text-white">
+                                        <span className="text-[11px] font-bold bg-rose-600 px-2 py-0.5 rounded">{label(lead.sec)}</span>
+                                        <h3 className="mt-2 text-xl sm:text-2xl font-black leading-tight group-hover:underline decoration-2 underline-offset-4">{titleOf(lead)}</h3>
+                                        {summaryOf(lead) && <p className="mt-2 text-sm text-white/85 line-clamp-2 sm:line-clamp-3">{summaryOf(lead)}</p>}
+                                        <div className="flex items-end justify-between gap-2">
+                                            {byline(lead)}
+                                            <span className="shrink-0 text-xs font-bold bg-white/20 rounded-full px-2.5 py-1">{lead.sec === 'korea' ? '기사 보기 ›' : '한국어로 읽기 ›'}</span>
+                                        </div>
+                                    </div>
+                                </article>
                                 {rest.map((item, i) => (
-                                    <article key={`${current}-${i}`} className="py-4 md:px-5 border-b border-stone-300">
-                                        <h3
-                                            onClick={() => open(item)}
-                                            className="text-lg sm:text-xl font-bold leading-snug cursor-pointer hover:text-red-900"
-                                            style={{ fontFamily: SERIF }}
-                                        >
-                                            {item.titleKo || item.title}
-                                        </h3>
-                                        {summaryOf(item) && (
-                                            <p className="mt-1.5 text-sm leading-6 text-stone-700 line-clamp-4" style={{ fontFamily: SERIF }}>
-                                                {summaryOf(item)}
-                                            </p>
-                                        )}
-                                        {byline(item)}
+                                    <article
+                                        key={`${item.sec}-${item.link}-${i}`}
+                                        onClick={() => open(item)}
+                                        className="group relative rounded-2xl overflow-hidden cursor-pointer bg-gray-800"
+                                    >
+                                        <NewsThumb item={item} className="absolute inset-0" small />
+                                        <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/25 to-transparent" />
+                                        <div className="absolute inset-x-0 bottom-0 p-2.5 sm:p-3 text-white">
+                                            <p className="text-[10px] font-bold opacity-80">{label(item.sec)}</p>
+                                            <h4 className="text-[13px] sm:text-[15px] font-bold leading-snug line-clamp-3 sm:line-clamp-2 group-hover:underline">{titleOf(item)}</h4>
+                                            <p className="hidden sm:block mt-0.5 text-[11px] text-white/70 truncate">{item.source}{item.publishedAt ? ` · ${timeAgo(item.publishedAt)}` : ''}</p>
+                                        </div>
                                     </article>
                                 ))}
                             </div>
+                            <p className="mt-4 text-center text-xs text-gray-400">스페인어 기사는 누르면 한국어 요약·번역으로, 한국 기사는 원문으로 열립니다.</p>
                         </>
                     )}
 
-                    <footer className="mt-6 pt-2 border-t-4 border-double border-stone-900 text-center text-[11px] text-stone-500">
-                        출처: Bing · Google 뉴스 · 한국어 제목과 요약은 AI 자동 번역이라 틀릴 수 있습니다.
+                    <footer className="mt-6 pt-3 border-t border-gray-200 text-center text-[11px] text-gray-400">
+                        출처: Bing · Google 뉴스 · 사진: 각 언론사 · 한국어 제목과 요약은 AI 자동 번역이라 틀릴 수 있습니다.
                     </footer>
                 </div>
             </div>

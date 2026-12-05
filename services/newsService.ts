@@ -10,6 +10,15 @@ export const getNewsApiUrl = (): string => {
     return PRODUCTION_NEWS_URL;
 };
 
+/** 기사 대표 사진 (중계 서버가 원문에서 찾아 대신 전달). 내 컴퓨터 미리보기에서는 localStorage 'neulbom_thumb_base'로 바꿔 볼 수 있음 */
+export const newsThumbUrl = (link: string): string => {
+    let base = getNewsApiUrl().replace(/\/news$/, '');
+    if (typeof window !== 'undefined' && /^(localhost|127\.0\.0\.1)$/.test(window.location.hostname)) {
+        try { base = localStorage.getItem('neulbom_thumb_base') || base; } catch { /* 없음 */ }
+    }
+    return base ? `${base}/thumb?url=${encodeURIComponent(link)}` : '';
+};
+
 export type HeadlineItem = {
     title: string;
     titleKo?: string;

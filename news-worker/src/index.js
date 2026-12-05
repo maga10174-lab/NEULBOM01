@@ -891,6 +891,74 @@ const handleFuel = async (origin, ctx) => {
   return new Response(body, { headers: { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'public, max-age=1800', 'Access-Control-Allow-Origin': origin, Vary: 'Origin' } });
 };
 
+// ---------- 기사 대표 사진: /thumb?url=기사주소 ----------
+// 기사 원문에서 대표 사진(og:image)을 찾아 사진을 대신 받아 전달 (언론사가 다른 사이트 표시를 막아도 보이도록)
+// 찾은 사진은 하루, 사진이 없는 기사는 6시간 동안 기억
+const THUMB_MAX_BYTES = 4 * 1024 * 1024;
+const findArticleImage = async (articleUrl) => {
+  const u = new URL(articleUrl);
+  // MSN 기사는 페이지에 사진 정보가 없어 MSN 기사 API에서 찾음
+  const msnId = u.hostname.endsWith('msn.com') && (u.pathname.match(/\/ar-([A-Za-z0-9]+)/) || [])[1];
+  if (msnId) {
+    const market = (u.pathname.split('/')[1] || 'es-mx').toLowerCase();
+    const r = await fetch(`https://assets.msn.com/content/view/v2/Detail/${market}/${msnId}`, { headers: BROWSER_HEADERS });
+    if (!r.ok) return '';
+    const d = await r.json().catch(() => null);
+    return d?.imageResources?.[0]?.url || '';
+  }
+  const res = await fetch(articleUrl, { headers: { ...BROWSER_HEADERS, Accept: 'text/html,*/*;q=0.8' }, redirect: 'follow' });
+  if (!res.ok) return '';
+  const html = (await res.text()).slice(0, 400000);
+  const metas = html.match(/<meta\b[^>]*>/gi) || [];
+  for (const name of ['og:image:secure_url', 'og:image', 'twitter:image', 'twitter:image:src']) {
+    for (const m of metas) {
+      if (!new RegExp(`(?:property|name)\\s*=\\s*["']${name.replace(/[:.]/g, '\\$&')}["']`, 'i').test(m)) continue;
+      const c = (m.match(/content\s*=\s*["']([^"']+)["']/i) || [])[1];
+      if (c) { try { return new URL(decodeEntities(c), res.url || articleUrl).href; } catch { /* 다음 */ } }
+    }
+  }
+  const link = (html.match(/<link\b[^>]*rel=["']image_src["'][^>]*>/i) || [])[0];
+  const href = link && (link.match(/href=["']([^"']+)["']/i) || [])[1];
+  if (href) { try { return new URL(decodeEntities(href), articleUrl).href; } catch { /* 없음 */ } }
+  return '';
+};
+
+const handleThumb = async (url, request, ctx) => {
+  const target = url.searchParams.get('url') || '';
+  if (!isSafeArticleUrl(target)) return new Response('bad url', { status: 400 });
+  // 늘봄 사이트(또는 주소창 직접)에서만
+  const ref = request.headers.get('Referer') || '';
+  let refOrigin = '';
+  try { refOrigin = ref ? new URL(ref).origin : ''; } catch { /* 없음 */ }
+  if (refOrigin && !isAllowedOrigin(refOrigin)) return new Response('forbidden', { status: 403 });
+
+  const cache = caches.default;
+  const key = new Request(`https://neulbom-thumb.internal/v2?u=${encodeURIComponent(target)}`);
+  const hit = await cache.match(key);
+  if (hit) return hit;
+
+  const miss = () => new Response('no image', { status: 404, headers: { 'Cache-Control': 'public, max-age=21600' } });
+  let out = null;
+  try {
+    const img = await findArticleImage(target);
+    if (img && isSafeArticleUrl(img)) {
+      const r = await fetch(img, { headers: { 'User-Agent': BROWSER_HEADERS['User-Agent'], Accept: 'image/avif,image/webp,image/*,*/*;q=0.8', Referer: new URL(target).origin + '/' } });
+      const type = r.headers.get('Content-Type') || '';
+      const len = Number(r.headers.get('Content-Length') || 0);
+      if (r.ok && type.startsWith('image/') && len <= THUMB_MAX_BYTES) {
+        const buf = await r.arrayBuffer();
+        if (buf.byteLength > 0 && buf.byteLength <= THUMB_MAX_BYTES) {
+          out = new Response(buf, { headers: { 'Content-Type': type, 'Cache-Control': 'public, max-age=86400' } });
+        }
+      }
+    }
+  } catch { /* 사진 없음으로 처리 */ }
+  if (!out) out = miss();
+  const put = cache.put(key, out.clone());
+  if (ctx?.waitUntil) ctx.waitUntil(put); else await put;
+  return out;
+};
+
 export default {
   async fetch(request, env, ctx) {
     const url = new URL(request.url);
@@ -907,6 +975,7 @@ export default {
     if (request.method === 'GET' && url.pathname === '/telegram-chats') return handleTelegramChats(env);
     if (request.method === 'GET' && url.pathname === '/markets') return handleMarkets(request, origin, ctx);
     if (request.method === 'GET' && url.pathname === '/fuel') return handleFuel(origin, ctx);
+    if (request.method === 'GET' && url.pathname === '/thumb') return handleThumb(url, request, ctx);
 
     // 기사 한국어로 읽기: /article?url=...&mode=summary|full
     if (request.method === 'GET' && url.pathname === '/article') {
