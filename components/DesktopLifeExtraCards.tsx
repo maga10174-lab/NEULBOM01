@@ -236,7 +236,8 @@ export const TodayPhotoCard: React.FC<{ recommendations: RecommendationItem[] }>
 const REQ_TYPES: [string, string][] = [['🧺', '수건·휴지'], ['🧹', '청소'], ['🔧', '고장·수리'], ['💡', '전기·물'], ['📶', '와이파이'], ['💬', '기타']];
 const HOUSE_KEY = 'neulbom_req_house_v1';
 
-export const GuestRequestCard: React.FC = () => {
+export const GuestRequestCard: React.FC<{ mobile?: boolean }> = ({ mobile = false }) => {
+    const box = mobile ? CARD.replace('p-6', 'p-4') : `${CARD} col-span-5`;
     const [type, setType] = useState(0);
     const [house, setHouse] = useState(() => { try { return localStorage.getItem(HOUSE_KEY) || ''; } catch { return ''; } });
     const [name, setName] = useState('');
@@ -256,7 +257,7 @@ export const GuestRequestCard: React.FC = () => {
     if (status === 'done' || status === 'fail' || status === 'busy') {
         const ok = status === 'done';
         return (
-            <div className={`${CARD} col-span-5 flex flex-col items-center justify-center text-center`}>
+            <div className={`${box} flex flex-col items-center justify-center text-center`}>
                 <p className="text-4xl">{ok ? '✅' : '⚠️'}</p>
                 <p className={`mt-3 text-lg font-black ${ok ? 'text-primary-800' : 'text-gray-800'}`}>
                     {ok ? '요청을 보냈어요' : status === 'busy' ? '요청이 너무 많아요' : '지금은 보낼 수 없어요'}
@@ -273,7 +274,7 @@ export const GuestRequestCard: React.FC = () => {
     }
 
     return (
-        <form onSubmit={submit} className={`${CARD} col-span-5`}>
+        <form onSubmit={submit} className={box}>
             <div className="flex items-center justify-between">
                 <p className="font-black text-gray-900">🛎 필요한 게 있으세요?</p>
                 <span className="text-[11px] text-gray-400">사장님 휴대폰으로 바로 알림</span>

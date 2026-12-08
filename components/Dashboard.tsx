@@ -13,6 +13,8 @@ import { LocationCard } from './LocationCard';
 import { GalleryView, galleryImages } from './GalleryView';
 import { useLang } from '../services/lang';
 import { MyBookingStatus } from './MyBookingStatus';
+import { MarketsCard } from './MarketsCard';
+import { GuestRequestCard } from './DesktopLifeExtraCards';
 import { ReserveModal } from './ReserveModal';
 import { ServicesView } from './ServicesView';
 import type { ReservationKind } from '../services/reservations';
@@ -477,6 +479,10 @@ export const Introduction: React.FC<IntroductionProps> = ({
                         {/* ⑤ 오늘 식당 · 한국 통화 */}
                         <div className="mt-3 h-52 sm:h-56 grid"><RestaurantCard onOpen={() => setActiveModal('services')} onReserve={() => setReserveKind('meal')} /></div>
                         <div className="mt-3"><TodayMiniCards hideRestaurant /></div>
+
+                        {/* ⑥ 주식·코인 시세 · 손님 요청 */}
+                        <div className="mt-3"><MarketsCard size="mobile" /></div>
+                        <div className="mt-3"><GuestRequestCard mobile /></div>
 
 
                         <div className="mt-3 grid grid-cols-2 gap-2">

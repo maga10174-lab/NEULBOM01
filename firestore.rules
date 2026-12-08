@@ -13,9 +13,17 @@ service cloud.firestore {
            ];
     }
 
+    // 보기 전용 관리자: 읽기만 가능, 수정·삭제·업로드 불가
+    function isViewer() {
+      return request.auth != null
+        && request.auth.token.firebase.sign_in_provider != 'anonymous'
+        && request.auth.token.email in ['transporteshana1@gmail.com'];
+    }
+
     // 1. 기본: 모든 데이터는 관리자만 읽기/쓰기 (예약, 주택, 인보이스, 확인증, 차량, 설정 등)
     match /{document=**} {
-      allow read, write: if isAdmin();
+      allow read: if isAdmin() || isViewer();
+      allow write: if isAdmin();
     }
 
     // 2. 방문자 수: 누구나 보기 가능, 쓰기는 정확히 +1만 허용 (숫자 조작 방지)

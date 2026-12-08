@@ -15,6 +15,7 @@ import { streetLabelWithEn } from './services/streets';
 import { showToast } from './services/toast';
 import { isCheckedInNow } from './services/checkin';
 import { useReservations } from './services/reservations';
+import { isViewerEmail, startViewerMode, stopViewerMode } from './services/viewerMode';
 
 // 관리자 화면은 로그인한 관리자만 쓰므로 필요할 때 따로 불러옴 (손님 첫 화면이 빨리 뜨도록)
 const named = <T extends Record<string, any>, K extends keyof T>(loader: () => Promise<T>, key: K) =>
@@ -127,6 +128,9 @@ const App: React.FC = () => {
       onNewBookingCallbackRef.current?.(booking);
     }, [])
   );
+  // 보기 전용 관리자(스페인어, 수정 불가) 계정이면 화면 전체를 그 모드로
+  const isViewer = data.isAuthenticated && isViewerEmail(data.user?.email);
+  useEffect(() => { if (isViewer) startViewerMode(); else stopViewerMode(); }, [isViewer]);
   // 식사 · 단체 예약 신청 (관리자 로그인 때만 불러옴)
   const reservations = useReservations(data.isAuthenticated);
   const reservationPendingCount = reservations.filter(r => r.status === 'pending').length;
@@ -748,6 +752,7 @@ const App: React.FC = () => {
                     <path strokeLinecap="round" strokeLinejoin="round" d="M7.217 10.907a2.25 2.25 0 1 0 0 2.186m0-2.186c.18.324.283.696.283 1.093s-.103.77-.283 1.093m0-2.186 9.566-5.314m-9.566 7.5 9.566 5.314m0 0a2.25 2.25 0 1 0 3.935 2.186 2.25 2.25 0 0 0-3.935-2.186Zm0-12.814a2.25 2.25 0 1 0 3.933-2.185 2.25 2.25 0 0 0-3.933 2.185Z" />
                 </svg>
             </button>
+            {isViewer && <span className="rounded-full bg-amber-100 text-amber-800 text-xs font-bold px-2.5 py-1 whitespace-nowrap">👁 Solo lectura</span>}
             {data.isAuthenticated ? (
             <button onClick={handleLogout} className="flex items-center gap-2 text-gray-600 hover:text-red-600 font-semibold px-2.5 py-1.5 rounded-lg hover:bg-red-50 transition-colors">
                 <LogoutIcon className="w-5 h-5" />

@@ -1,0 +1,268 @@
+// 보기 전용 관리자(스페인어) 화면용 한국어 → 스페인어 사전
+// - {} 는 숫자·이름 등 바뀌는 값 자리 (앞에서부터 순서대로 채움)
+// - 앞에 공백이 있는 값은 숫자 뒤에 붙는 단위
+// 관리자 화면에 새 한국어 문구를 넣으면 여기에도 추가해 주세요. (없으면 한국어 그대로 보임)
+
+export const ADMIN_ES: [string, string][] = [
+    // 공통
+    ['불러오는 중...', 'Cargando...'], ['불러오는 중…', 'Cargando…'], ['불러오는 중', 'Cargando'], ['로딩 중...', 'Cargando...'],
+    ['저장', 'Guardar'], ['저장 중...', 'Guardando...'], ['저장 중…', 'Guardando…'], ['수정', 'Editar'], ['삭제', 'Eliminar'],
+    ['삭제 중...', 'Eliminando...'], ['닫기', 'Cerrar'], ['취소', 'Cancelar'], ['확인', 'Aceptar'], ['뒤로', 'Atrás'], ['뒤로가기', 'Atrás'],
+    ['전체', 'Todos'], ['목록', 'Lista'], ['선택', 'Seleccionar'], ['선택 해제', 'Quitar selección'], ['전체 선택', 'Seleccionar todo'],
+    ['전체 해제', 'Quitar todo'], ['초기화', 'Restablecer'], ['인쇄', 'Imprimir'], ['공유', 'Compartir'], ['미리보기', 'Vista previa'],
+    ['처리 중...', 'Procesando...'], ['처리 중…', 'Procesando…'], ['생성 중...', 'Generando...'], ['생성...', 'Generar...'], ['다운 중...', 'Descargando...'],
+    ['없음', 'Ninguno'], ['정보 없음', 'Sin información'], ['알 수 없음', 'Desconocido'], ['미상', 'Desconocido'], ['미정', 'Por definir'],
+    ['데이터가 없습니다.', 'No hay datos.'], ['오류!', '¡Error!'], ['저장 실패', 'Error al guardar'], ['홈', 'Inicio'], ['대시보드', 'Panel'],
+    ['오늘', 'Hoy'], ['날짜', 'Fecha'], ['금액', 'Importe'], ['관리', 'Gestionar'], ['상태', 'Estado'], ['이름', 'Nombre'], ['회사', 'Empresa'],
+    ['주택', 'Casa'], ['인원', 'Personas'], ['손님', 'Huéspedes'], ['고객', 'Cliente'], ['거리', 'Calle'], ['호수', 'Número'], ['유형', 'Tipo'],
+    ['사진', 'Fotos'], ['위치', 'Ubicación'], ['서비스', 'Servicios'], ['추천', 'Recomend.'], ['뉴스', 'Noticias'], ['예약하기', 'Reservar'],
+    ['기본 정보', 'Info'], ['합계', 'Total'], ['총', 'Total'], ['내용', 'Concepto'], ['공개', 'Público'], ['숨김', 'Oculto'], ['복원', 'Restaurar'],
+    ['이동', 'Mover'], ['대기', 'Pendiente'], ['접수', 'Recibido'], ['티켓', 'Boleto'], ['이미지 없음', 'Sin imagen'], ['(이름 없음)', '(sin nombre)'],
+    ['1월', 'Ene'], ['2월', 'Feb'], ['3월', 'Mar'], ['4월', 'Abr'], ['5월', 'May'], ['6월', 'Jun'], ['7월', 'Jul'], ['8월', 'Ago'],
+    ['9월', 'Sep'], ['10월', 'Oct'], ['11월', 'Nov'], ['12월', 'Dic'],
+    ['일', 'Dom'], ['월', 'Lun'], ['화', 'Mar'], ['수', 'Mié'], ['목', 'Jue'], ['금', 'Vie'], ['토', 'Sáb'],
+    ['{}년 {}월', '{}/{}'], ['{}년', '{}'], ['{}월', 'Mes {}'], ['{}~{}일', 'días {}–{}'], ['{}명', '{} pers.'], ['{}박', '{} noches'], ['{}회', '{} veces'],
+
+    // 앱 머리·로그인·배정
+    ['관리자 모드 - {} | 늘봄', 'Modo admin - {} | Neulbom'], ['주택 배정 (Asignar Casa): {}', 'Asignar casa: {}'], ['{}명 입실 중', '{} hospedados'],
+    ['{}님으로부터 새로운 예약 요청이 도착했습니다.', 'Nueva solicitud de reserva de {}.'], ['주택 배정 중 오류가 발생했습니다.', 'Error al asignar la casa.'],
+    ['주소를 복사해주세요 (Copiar URL):', 'Copie la URL:'], ['이메일 또는 비밀번호가 올바르지 않습니다.', 'Correo o contraseña incorrectos.'],
+    ['공실 목록 (게스트하우스)', 'Casas libres (casa de huéspedes)'], ['점유 중인 주택 (게스트하우스)', 'Casas ocupadas (casa de huéspedes)'],
+    ['님의 예약', ' — reserva'], ['새로운 예약 신청이 접수되었습니다.', 'Se recibió una nueva solicitud de reserva.'], ['인원:', 'Personas:'],
+    ['기간:', 'Periodo:'], ['항공편:', 'Vuelo:'], ['나중에 확인', 'Revisar después'], ['확인 및 배정', 'Revisar y asignar'],
+
+    // 데이터 처리 메시지
+    ['이미 같은 거리·호수의 주택이 있습니다: {} {}', 'Ya existe una casa con esa calle y número: {} {}'], ['(숨김 상태 — 목록에서 복원할 수 있습니다)', '(oculta — puede restaurarse desde la lista)'],
+    ['거리와 호수를 입력해 주세요.', 'Escriba la calle y el número.'], ['예약 신청 저장 중 오류가 발생했습니다:', 'Error al guardar la solicitud:'],
+    ['주택 정보가 동기화되었습니다.', 'Información de casas sincronizada.'], ['동기화 중 오류가 발생했습니다.', 'Error al sincronizar.'],
+    ['게스트 이동이 완료되었습니다.', 'Huésped movido.'], ['게스트 이동 중 오류가 발생했습니다: {}', 'Error al mover al huésped: {}'],
+    ['입실 처리 중 오류가 발생했습니다.', 'Error al registrar la entrada.'], ['퇴실 처리 중 오류가 발생했습니다.', 'Error al registrar la salida.'],
+    ['예약 삭제 중 오류가 발생했습니다.', 'Error al eliminar la reserva.'], ['이미지 업로드 권한이 없습니다. Firebase Storage Rules를 확인해주세요.', 'Sin permiso para subir imágenes.'],
+    ['{}개의 중복 항목이 삭제되었습니다.', 'Se eliminaron {} duplicados.'], ['중복된 항목이 없습니다.', 'No hay duplicados.'], ['중복 제거 중 오류가 발생했습니다.', 'Error al quitar duplicados.'],
+    ['저장 중 오류가 발생했습니다.', 'Error al guardar.'], ['삭제 중 오류가 발생했습니다.', 'Error al eliminar.'], ['저장했습니다', 'Guardado'],
+    ['저장하지 못했습니다. 다시 시도해 주세요.', 'No se pudo guardar. Inténtelo de nuevo.'],
+    ['저장하지 못했습니다. 인터넷 연결을 확인하고 다시 시도해 주세요.', 'No se pudo guardar. Revise su conexión e inténtelo de nuevo.'],
+    ['저장하지 못했습니다. 인터넷 연결과 관리자 로그인을 확인해 주세요.', 'No se pudo guardar. Revise la conexión y la sesión de administrador.'],
+
+    // 식사·단체 예약
+    ['조식', 'Desayuno'], ['석식', 'Cena'], ['토요일 특식', 'Especial del sábado'], ['단체 숙박', 'Hospedaje grupal'], ['단체 식사·회식', 'Comida grupal'],
+    ['숙박 + 식사', 'Hospedaje + comida'], ['⏳ 새 신청', '⏳ Nueva'], ['✓ 확정', '✓ Confirmada'], ['처리하지 못했습니다:', 'No se pudo procesar:'],
+    ['🍚 {} · {}명', '🍚 {} · {} pers.'], ['{} {} · {}명', '{} {} · {} pers.'], ['· 숙박 손님', '· huésped hospedado'], ['🍽 식사:', '🍽 Comidas:'],
+    ['🧾 인보이스(CFDI) 필요', '🧾 Requiere factura (CFDI)'], ['· 스페인어', '· español'], ['📞 전화', '📞 Llamar'], ['확정했습니다', 'Confirmada'],
+    ['취소로 바꿨습니다', 'Cambiada a cancelada'], ['이 신청을 완전히 삭제할까요? 되돌릴 수 없습니다.', '¿Eliminar esta solicitud? No se puede deshacer.'],
+    ['삭제했습니다', 'Eliminada'], ['🍚 식사 예약', '🍚 Reservas de comida'], ['👥 단체 예약', '👥 Reservas grupales'], ['식사 · 단체 예약', 'Comidas · grupos'],
+    ['취소된 것도 보기', 'Ver también canceladas'], ['들어온 신청이 없습니다.', 'No hay solicitudes.'],
+
+    // 월별 통계
+    ['지난달과 같음', 'Igual que el mes pasado'], ['지난달보다', 'vs. mes pasado'], ['월별 통계', 'Estadísticas mensuales'],
+    ['Estadísticas mensuales · 가동률 · 손님 · 매출', 'Ocupación · huéspedes · ventas'], ['개월', ' meses'], ['게스트하우스 가동률 ·', 'Ocupación casa de huéspedes ·'],
+    ['에어비앤비 가동률 ·', 'Ocupación Airbnb ·'], ['에어비앤비 없음', 'Sin Airbnb'], ['입실 손님 ·', 'Huéspedes ·'], ['인보이스 매출 ·', 'Ventas facturadas ·'],
+    ['객실 가동률', 'Ocupación'], ['게스트하우스', 'Casa de huéspedes'], ['에어비앤비', 'Airbnb'], ['입실 손님', 'Huéspedes'], ['인보이스 매출', 'Ventas facturadas'],
+    ['인보이스를 불러오지 못했습니다.', 'No se pudieron cargar las facturas.'], ['전체 가동률', 'Ocupación total'], ['입실 팀', 'Grupos'], ['인보이스', 'Facturas'],
+    ['· 가동률 = 그 달에 손님이 있던 주택-박 ÷ (주택 수 × 그 달 날수). 앞으로 예정된 예약도 포함되며, 지금 숨긴 주택은 빠집니다.', '· Ocupación = noches-casa ocupadas ÷ (casas × días del mes). Incluye reservas futuras; no incluye casas ocultas.'],
+    ['· 매출은 \'인보이스 발행\'에서 저장한 인보이스 날짜 기준이며, 달러·원화는 각 인보이스에 적힌 환율로 페소 환산했습니다.', '· Ventas según la fecha de las facturas guardadas; USD y KRW convertidos a pesos con el tipo de cambio de cada factura.'],
+
+    // 방문 내역
+    ['퇴실', 'Salida'], ['입실 중', 'Hospedado'], ['예약', 'Reserva'], ['입실', 'Entrada'], ['숙박(박)', 'Noches'], ['{}월 숙박(박)', 'Noches mes {}'],
+    ['{}월(박)', 'Mes {} (noches)'], ['방문 횟수', 'Visitas'], ['총 숙박(박)', 'Noches totales'], ['방문 기간', 'Periodo de visita'],
+    ['퇴실 이력 + 현재 입실·예약 손님 기준 · 칸의 숫자는 그 달 숙박일수', 'Historial de salidas + huéspedes actuales y reservados · el número es noches del mes'],
+    ['이전 연도', 'Año anterior'], ['다음 연도', 'Año siguiente'], ['검색 지우기', 'Borrar búsqueda'], ['연간 전체', 'Todo el año'], ['{} 방문', 'Visitas {}'],
+    ['고객 수', 'Clientes'], ['방문 인원 합계', 'Total de personas'], ['총 숙박', 'Noches totales'], ['회사 정보 없음', 'Sin empresa'], ['회', ' veces'],
+    ['방문 ·', 'visitas ·'], ['박', ' noches'], ['전체 기간', 'Todo el periodo'], ['박 ·', ' noches ·'], ['"{}" 검색 결과가 {}에 없습니다.', 'Sin resultados para "{}" en {}.'],
+    ['{} 방문 기록이 없습니다.', 'Sin visitas en {}.'], ['{}월만 보기', 'Ver solo mes {}'], ['횟수', 'Veces'], ['숙박', 'Hospedaje'], ['숙박 목록 ·', 'Estancias ·'],
+    ['건', ''], ['이달 숙박', 'Este mes'], ['기준.', ''],
+    ['* 방문 횟수 = 선택한 기간에 머문 숙박 건수 (월을 걸친 숙박은 각 달에 모두 표시). 같은 이름은 띄어쓰기·대소문자를 무시하고 한 사람으로 묶습니다.', '* Visitas = estancias en el periodo elegido (las que cruzan meses aparecen en cada mes). Los nombres iguales se agrupan ignorando espacios y mayúsculas.'],
+    ['* 2026-11-30 이전 퇴실 기록에는 회사명이 저장되지 않아, 같은 이름의 다른 기록에 있는 회사명으로 채웁니다.', '* Las salidas antes del 2026-11-30 no guardaban empresa; se completa con la de otro registro del mismo nombre.'],
+
+    // 주택 설정
+    ['거리 이름을 입력해 주세요.', 'Escriba el nombre de la calle.'], ['호수를 입력해 주세요.', 'Escriba el número.'],
+    ['방 수와 수용 인원은 1 이상이어야 합니다.', 'Cuartos y capacidad deben ser 1 o más.'], ['주택 정보 수정', 'Editar casa'], ['새 주택 추가', 'Agregar casa'],
+    ['+ 새 거리 직접 입력', '+ Escribir nueva calle'], ['새 거리 이름 (영문/스페인어)', 'Nombre de la nueva calle'], ['예: Almeria', 'Ej.: Almeria'],
+    ['거리 한글 이름', 'Nombre de la calle en coreano'], ['(화면 표시용)', '(para mostrar)'], ['예: 알메리아', 'Ej.: 알메리아'],
+    ['바꾸면 같은 거리의 모든 주택에 함께 적용됩니다.', 'Se aplica a todas las casas de la misma calle.'], ['예: 415', 'Ej.: 415'], ['방 수', 'Cuartos'],
+    ['수용 인원', 'Capacidad'], ['거리·호수를 바꾸면 이 주택에 배정된 예약의 표시 정보도 함께 바뀝니다. 지난 숙박 이력과 이미 발행한 인보이스는 예전 이름 그대로 남습니다.', 'Al cambiar calle o número se actualizan las reservas asignadas; el historial y las facturas emitidas conservan el nombre anterior.'],
+    ['{} {}호', '{} {}'], ['주택 삭제 (숨김)', 'Eliminar casa (ocultar)'], ['주택 복원', 'Restaurar casa'], ['을(를) 모든 화면에서 삭제(숨김)하시겠습니까?', ': ¿ocultar en todas las pantallas?'],
+    ['주택 정보는 지워지지 않으며, 이 화면에서 언제든 다시 복원할 수 있습니다.', 'La información no se borra y puede restaurarse aquí en cualquier momento.'],
+    ['⚠️ 현재 이 주택에 게스트', '⚠️ Esta casa tiene'], ['건(', ' reservas ('],
+    ['명)이 배정되어 있습니다. 숨기면 객실 현황·대시보드 등에서 보이지 않습니다. 먼저 다른 주택으로 이동하거나 퇴실 처리하는 것을 권장합니다.', ' pers.) asignadas. Si la oculta, no aparecerá en el panel. Se recomienda moverlas o registrar la salida primero.'],
+    ['을(를) 다시 모든 화면에 표시하시겠습니까?', ': ¿volver a mostrar en todas las pantallas?'], ['삭제 (숨김)', 'Eliminar (ocultar)'], ['호', ''], ['· 방', '· cuartos'],
+    ['개 · 수용', ' · capacidad'], ['· 현재', '· actual'], ['명 배정', ' pers. asignadas'], ['삭제(숨김)', 'Ocultar'],
+    ['거리·호수 추가, 수정, 삭제(숨김) · 사용 중', 'Agregar, editar u ocultar casas · en uso'], ['채 / 숨김', ' casas / ocultas'], ['지도 위치', 'Ubicación en mapa'],
+    ['지도에 위치가 없는 주택', 'Casas sin ubicación en el mapa'], ['주택 추가', 'Agregar casa'], ['등록된 주택이 없습니다.', 'No hay casas registradas.'],
+    ['삭제(숨김)된 주택', 'Casas ocultas'], ['· 모든 화면에서 보이지 않음', '· no se muestran en ninguna pantalla'],
+
+    // 단지 지도 편집
+    ['저장했습니다. 손님 화면에 바로 반영됩니다.', 'Guardado. Se refleja de inmediato para los huéspedes.'], ['저장하지 않은 변경이 있습니다. 닫을까요?', 'Hay cambios sin guardar. ¿Cerrar?'],
+    ['사진에 인쇄된 기본 14채 위치로 되돌릴까요? (저장을 눌러야 반영됩니다)', '¿Volver a las 14 ubicaciones originales? (pulse Guardar para aplicar)'],
+    ['단지 지도 위치', 'Ubicaciones en el mapa'], ['손님 화면 \'게스트 하우스 위치\' 사진에 표시될 주택 위치 · 관리자 전용', 'Ubicación de casas en el mapa para huéspedes · solo admin'],
+    ['👆 {} 위치를 사진에서 누르세요', '👆 Toque la ubicación de {} en la foto'], ['{} 선택됨', '{} seleccionada'], ['오른쪽 목록에서 주택을 고르세요', 'Elija una casa en la lista de la derecha'],
+    ['축소', 'Alejar'], ['확대', 'Acercar'], ['번', ''], ['· 위치 교정', '· ajustar ubicación'], ['위로', 'Arriba'], ['왼쪽', 'Izquierda'], ['오른쪽', 'Derecha'], ['아래로', 'Abajo'],
+    ['사진에서 다시 찍기', 'Marcar de nuevo en la foto'], ['사진 원래 표시로', 'Volver a la marca original'], ['지도에서 빼기', 'Quitar del mapa'],
+    ['※ 사진에 원래 인쇄된 표시는 지워지지 않고, 새 위치에 빨간 표시가 따로 그려집니다.', '※ La marca impresa en la foto no se borra; se dibuja una marca roja en la nueva ubicación.'],
+    ['새 주택', 'Casa nueva'], ['채가 아직 지도에 없습니다. \'위치 지정\'을 누른 뒤 사진에서 자리를 눌러 주세요.', ' casas aún no están en el mapa. Pulse "Ubicar" y toque el lugar en la foto.'],
+    ['사진 표시 위치', 'Ubicación de la foto'], ['직접 지정한 위치', 'Ubicación manual'], ['새 주택 · 위치 미지정', 'Casa nueva · sin ubicación'], ['위치 교정', 'Ajustar'],
+    ['위치 지정', 'Ubicar'], ['주택 목록에 없거나 숨긴 주택 (손님 지도에는 계속 보임)', 'Casas fuera de la lista u ocultas (siguen en el mapa de huéspedes)'],
+    ['사진 기본 14채로 되돌리기', 'Volver a las 14 casas originales'],
+
+    // 휴지통
+    ['휴지통 데이터를 불러오는 중 오류가 발생했습니다.', 'Error al cargar la papelera.'], ['{}님을 복원하시겠습니까?', '¿Restaurar a {}?'],
+    ['원래 배정되었던 주택을 찾을 수 없습니다. (데이터가 삭제됨)', 'No se encontró la casa original (fue eliminada).'], ['복원되었습니다.', 'Restaurado.'],
+    ['복원 중 오류가 발생했습니다.', 'Error al restaurar.'], ['정말로 영구 삭제하시겠습니까? 이 작업은 되돌릴 수 없습니다.', '¿Eliminar definitivamente? No se puede deshacer.'],
+    ['삭제된 게스트 정보를 복원하거나 영구 삭제합니다.', 'Restaure o elimine definitivamente huéspedes borrados.'], ['휴지통이 비어있습니다.', 'La papelera está vacía.'],
+    ['원래 위치:', 'Ubicación original:'], ['삭제 일시:', 'Eliminado el:'], ['체크인:', 'Entrada:'], ['영구 삭제', 'Eliminar definitivamente'],
+
+    // 확인증
+    ['예약 대기', 'Reserva pendiente'], ['예약 확정', 'Reserva confirmada'], ['투숙 중', 'Hospedado'], ['예약 확인증', 'Constancia de reserva'], ['숙박 확인증', 'Constancia de hospedaje'],
+    ['{}님 확인증입니다.', 'Constancia de {}.'], ['이미지가 클립보드에 복사되었습니다. 카카오톡에 붙여넣기 하세요.', 'Imagen copiada al portapapeles.'],
+    ['이미지가 다운로드 되었습니다.', 'Imagen descargada.'], ['공유하기 실패. 다시 시도해주세요.', 'No se pudo compartir. Inténtelo de nuevo.'], ['PDF 생성 실패', 'Error al crear el PDF'],
+    ['예 약 확 인 서', 'CONSTANCIA DE RESERVA'], ['위와 같이 본 숙박업소에 예약 하였음을 확인합니다.', 'Se hace constar que realizó la reserva arriba indicada en este establecimiento.'],
+    ['숙 박 확 인 서', 'CONSTANCIA DE HOSPEDAJE'], ['위와 같이 본 숙박업소에 투숙 하였음을 확인합니다.', 'Se hace constar que se hospedó en este establecimiento como se indica.'],
+    ['예약 및 숙박 확인증 발급', 'Emitir constancias'], ['카톡 공유', 'Compartir'], ['이름 검색...', 'Buscar nombre...'], ['예약 확인서', 'Constancia de reserva'],
+    ['숙박 확인서', 'Constancia de hospedaje'], ['* 날짜 변경 시 자동 생성됩니다.', '* Se genera automáticamente al cambiar la fecha.'], ['성 명', 'Nombre'],
+    ['예약 번호', 'Núm. de reserva'], ['숙박 기간', 'Periodo de hospedaje'], ['박)', ' noches)'], ['인 원', 'Personas'], ['숙박 목적', 'Motivo'], ['숙소 정보', 'Alojamiento'],
+    ['늘봄 게스트하우스 대표', 'Representante de Neulbom Guesthouse'],
+
+    // 인보이스
+    ['* 렌터카(55USD) 보험료가 포함된 금액입니다.', '* Incluye el seguro del auto de renta (55 USD).'], ['* 2026년 부터 숙박비 10USD 인상됩니다.', '* Desde 2026 el hospedaje sube 10 USD.'],
+    ['* 달러대비 페소 환율은 {}으로 적용되었습니다.', '* Tipo de cambio USD/MXN aplicado: {}.'], ['* 한화로 결제 시 페소대비 한화 환율 {}으로계산됩니다.', '* Pago en KRW con tipo de cambio MXN/KRW: {}.'],
+    ['렌트카 (Renta de Auto) - {}', 'Renta de auto - {}'], ['안내 문구 설정이 저장되었습니다.', 'Textos de aviso guardados.'], ['설정 저장 중 오류가 발생했습니다.', 'Error al guardar la configuración.'],
+    ['이미지 생성 실패', 'Error al crear la imagen'], ['공유 기능을 지원하지 않는 브라우저입니다. PDF 저장을 이용해주세요.', 'El navegador no permite compartir. Use Guardar PDF.'],
+    ['이미지 생성에 실패했습니다.', 'No se pudo crear la imagen.'], ['고객 성함(Client Name)을 입력해주세요.', 'Escriba el nombre del cliente.'], ['인보이스가 저장되었습니다.', 'Factura guardada.'],
+    ['저장 중 오류가 발생했습니다. (데이터 형식을 확인해주세요)', 'Error al guardar (revise el formato de los datos).'], ['기록을 불러오는 중 오류가 발생했습니다.', 'Error al cargar el historial.'],
+    ['이 기록을 삭제하시겠습니까?', '¿Eliminar este registro?'], ['PDF 저장 및 공유', 'Guardar PDF y compartir'], ['DB저장', 'Guardar en BD'],
+    ['실시간 환율을 반올림해 아래 인보이스 환율에 넣습니다', 'Redondea el tipo de cambio actual y lo pone en la factura'], ['인보이스에 적용', 'Aplicar a la factura'],
+    ['1 MXN (페소) → KRW (원)', '1 MXN → KRW'], ['일행', 'Grupo'], ['건 · 총', ' · total'], ['명 (일부 먼저 출국)', ' pers. (algunos salen antes)'],
+    ['한 장으로 합치기', 'Unir en una factura'], ['사람별로 따로', 'Por persona'], ['이 사람만 인보이스 만들기', 'Factura solo de esta persona'],
+    ['사람별로 따로: 위 목록에서 이름을 누르면 그 사람 몫만 만들어집니다.', 'Por persona: toque un nombre arriba para crear solo su parte.'],
+    ['이름 또는 회사명 검색...', 'Buscar nombre o empresa...'], ['소속 없음', 'Sin empresa'], ['(주) 회사명', 'Nombre de la empresa'], ['실제 투숙객 성함', 'Nombre del huésped'],
+    ['항목 설명', 'Descripción'], ['인원/수량', 'Cantidad'], ['단가', 'Precio unitario'], ['단가 ($)', 'Precio unitario ($)'], ['IVA 16% 적용', 'Aplicar IVA 16%'],
+    ['* 선택한 통화로 합계 금액이 자동 계산됩니다.', '* El total se calcula en la moneda elegida.'], ['* 현금 결제 시 수수료가 부과되지 않습니다.', '* Sin comisión si paga en efectivo.'],
+    ['1 MXN - KRW (페소 대비 한화)', '1 MXN - KRW'], ['변수 사용 (Variables):', 'Variables:'], [': 현재 달러 환율', ': tipo de cambio del dólar'], [': 페소 대비 원화 환율', ': tipo de cambio MXN/KRW'],
+    ['늘봄 게스트 하우스', 'Neulbom Guest House'], ['님', ''], ['사용일수', 'Días'], ['합계(', 'Total ('], ['카드결제수수료 5%', 'Comisión por tarjeta 5%'],
+    ['* 2026년 01월 부터 멕시코 세무서에서 일반사업자도 수익의 16% 부가세를 징수해야된다고 합니다', '* Desde enero de 2026 el SAT exige cobrar 16% de IVA.'],
+    ['카드수수료 외에 16% 부가세가 추가로 결제됩니다.', 'Además de la comisión por tarjeta se cobra 16% de IVA.'], ['한국계좌', 'Cuenta en Corea'], ['한국달러계좌', 'Cuenta en USD (Corea)'],
+    ['저장된 인보이스가 없습니다.', 'No hay facturas guardadas.'], ['Invoice_{}님_{}월.pdf', 'Invoice_{}_{}.pdf'],
+
+    // 첫 화면 후기·일정
+    ['후기를 수정했습니다.', 'Reseña editada.'], ['후기를 추가했습니다.', 'Reseña agregada.'], ['일정을 수정했습니다.', 'Evento editado.'], ['일정을 추가했습니다.', 'Evento agregado.'],
+    ['이 후기를 삭제할까요?', '¿Eliminar esta reseña?'], ['후기를 삭제했습니다.', 'Reseña eliminada.'], ['이 일정을 삭제할까요?', '¿Eliminar este evento?'], ['일정을 삭제했습니다.', 'Evento eliminado.'],
+    ['지난 일정이 없습니다.', 'No hay eventos pasados.'], ['지난 일정 {}개를 정리했습니다.', 'Se limpiaron {} eventos pasados.'], ['첫 화면 후기·일정', 'Reseñas y eventos de inicio'],
+    ['PC 첫 화면 아래 "몬테레이 생활"에 보입니다. 누구나 볼 수 있으니 손님 실명·연락처는 쓰지 마세요 (예: 김○○님).', 'Se muestra en "Vida en Monterrey" de la página de inicio. Es público: no escriba nombres reales ni contactos.'],
+    ['💬 손님 후기', '💬 Reseñas'], ['개 · 7초마다 돌아가며 보임', ' · rotan cada 7 s'], ['후기 내용 (예: 한 달 출장이었는데 매일 한식 저녁 덕분에 버텼습니다.)', 'Texto de la reseña'],
+    ['쓴 사람 (예: 기아 협력사 출장 · 김○○님 · 2026년 11월)', 'Autor (ej.: proveedor de Kia · Sr. K · nov 2026)'], ['수정 저장', 'Guardar cambios'], ['후기 추가', 'Agregar reseña'],
+    ['아직 후기가 없습니다. 후기가 없으면 첫 화면에 후기 칸이 보이지 않습니다.', 'Aún no hay reseñas. Sin reseñas no se muestra la sección.'], ['📅 몬테레이 일정', '📅 Eventos en Monterrey'],
+    ['오늘 이후 4개까지 보임', 'Se muestran hasta 4 próximos'], ['지난 일정 정리', 'Limpiar eventos pasados'], ['제목 (예: ⚽ Rayados vs Tigres)', 'Título (ej.: ⚽ Rayados vs Tigres)'],
+    ['설명 (예: BBVA 경기장 · 19:00 · 시내 교통 혼잡 주의)', 'Descripción (ej.: Estadio BBVA · 19:00 · tráfico)'], ['일정 추가', 'Agregar evento'],
+    ['등록된 일정이 없습니다. 오늘 이후 일정이 없으면 첫 화면에 일정 칸이 보이지 않습니다.', 'No hay eventos. Sin eventos próximos no se muestra la sección.'], ['(지남)', '(pasado)'],
+
+    // 추천 장소 관리
+    ['한인 편의시설 & 맛집', 'Servicios y restaurantes coreanos'], ['로컬 맛집 탐방', 'Restaurantes locales'], ['쇼핑 및 여가', 'Compras y ocio'], ['관광 명소', 'Atracciones'],
+    ['* 새 이미지를 선택하면 기존 이미지는 삭제됩니다.', '* Al elegir una imagen nueva se borra la anterior.'], ['태그 (Tags) - 쉼표(,)로 구분', 'Etiquetas (separadas por comas)'],
+    ['예: 한식, 바베큐, 맛집', 'Ej.: coreana, parrilla'], ['손님 화면에 보이는 추가 정보 (선택)', 'Información extra para huéspedes (opcional)'], ['늘봄에서 차로 (분)', 'En auto desde Neulbom (min)'],
+    ['예: 15', 'Ej.: 15'], ['가격대', 'Precio'], ['표시 안 함', 'No mostrar'], ['무료', 'Gratis'], ['$ (저렴)', '$ (económico)'], ['$$ (보통)', '$$ (medio)'],
+    ['$$$ (조금 비쌈)', '$$$ (algo caro)'], ['$$$$ (고급)', '$$$$ (alto)'], ['전화번호', 'Teléfono'], ['🕒 영업시간', '🕒 Horario'], ['예: 월~토 11:00–22:00', 'Ej.: lun–sáb 11:00–22:00'],
+    ['🔗 홈페이지·예약 링크', '🔗 Sitio web / reservas'], ['📍 주소', '📍 Dirección'], ['💬 사장님 한마디', '💬 Comentario del dueño'], ['예: 짬뽕 국물이 한국 맛 그대로예요', 'Ej.: sabor auténtico coreano'],
+    ['상황별 추천 줄에 넣기', 'Incluir en recomendaciones por situación'], ['\'{}\' 커버 설정', 'Portada de "{}"'], ['(부제목 없음)', '(sin subtítulo)'], ['메뉴 설정', 'Configurar menú'],
+    ['📥 새 추천 장소 받기', '📥 Importar lugares'], ['중복 제거', 'Quitar duplicados'], ['지도 보기', 'Ver mapa'], ['한인', 'Coreanos'], ['현지 맛집', 'Locales'], ['쇼핑', 'Compras'], ['관광', 'Turismo'],
+    ['새 장소 {}곳을 추가하고, 기존 장소 {}곳의 빈 정보를 채울까요? 손님 화면에 바로 보입니다.', '¿Agregar {} lugares nuevos y completar {} existentes? Se verá de inmediato.'],
+    ['새 장소 {}곳 추가 · 기존 {}곳 정보 보강{}', '{} lugares agregados · {} completados{}'], ['· 실패 {}건', '· {} fallidos'],
+    ['사진·한마디는 각 장소의 ✏️ 수정에서 언제든 바꿀 수 있어요.', 'Fotos y comentarios se cambian en ✏️ Editar de cada lugar.'],
+    ['미쉐린 가이드·한인 업소 정보·박물관 공식 안내 등을 조사해 정리한 장소입니다.', 'Lugares recopilados de la Guía Michelin, negocios coreanos y guías oficiales.'],
+    ['차로 몇 분', 'Minutos en auto'], ['은 늘봄에서 막히지 않을 때 기준이고,', ' es desde Neulbom sin tráfico;'],
+    ['은 관광지만 실제 사진(위키미디어)이며 식당은 비슷한 분위기 사진이니 실제 사진으로 바꿔 주세요.', ': solo las atracciones tienen fotos reales (Wikimedia); cambie las de restaurantes por fotos reales.'],
+    ['새로 추가할 장소 (', 'Lugares nuevos ('], ['이미 모두 추가되어 있어요.', 'Ya están todos agregados.'], ['🚗 {}분', '🚗 {} min'], ['➕ 기존 장소', '➕ Lugares existentes'], ['곳', ''],
+    ['에 가격대·차로 몇 분·주소·영업시간 중', ': de precio, minutos, dirección y horario,'], ['비어 있는 칸만', 'solo los campos vacíos'], ['채웁니다. 이미 입력하신 값은 그대로 둡니다.', ' se completan. Los valores existentes no cambian.'],
+    ['선택한 장소 추가하기', 'Agregar lugares seleccionados'],
+
+    // 공과금
+    ['수도', 'Agua'], ['전기', 'Luz'], ['인터넷', 'Internet'], ['{} 납부일은 1~31 사이 숫자로 입력해 주세요.', 'El día de pago de {} debe ser entre 1 y 31.'],
+    ['공과금 수정', 'Editar servicios'], ['고객번호 / 계약번호', 'Núm. de cliente / contrato'], ['번호 입력', 'Escriba el número'], ['납부일 (매월)', 'Día de pago (mensual)'],
+    ['{} 번호를 복사했습니다', 'Número de {} copiado'], ['복사하지 못했습니다', 'No se pudo copiar'], ['{} 저장 완료', '{} guardado'], ['공과금 관리', 'Servicios (agua, luz, internet)'],
+    ['가로', 'Horizontal'], ['세로', 'Vertical'], ['표시 항목 / 선택', 'Columnas / selección'], ['표시 항목 설정', 'Columnas visibles'], ['호수로 찾기 (예: 415)', 'Buscar número (ej.: 415)'],
+    ['선택한 주택만 (', 'Solo seleccionadas ('], ['선택은 인쇄할 주택을 고를 때 씁니다. 카드 왼쪽 동그라미를 누르면 선택돼요.', 'La selección sirve para imprimir. Toque el círculo a la izquierda de la tarjeta.'],
+    ['늘봄 공과금 납부 현황', 'Pagos de servicios Neulbom'], ['출력일:', 'Impreso:'], ['대상:', 'Casas:'], ['전체 주택', 'Todas las casas'], ['(선택 {}건)', '({} seleccionadas)'],
+    ['납부 확인', 'Pago verificado'], ['납부일:', 'Día de pago:'], ['매월', 'Cada mes, día'], ['미등록', 'Sin registrar'], ['해당하는 주택이 없습니다.', 'No hay casas que coincidan.'],
+    ['번호를 누르면 복사됩니다 · 인쇄는 PC에서 할 수 있어요', 'Toque un número para copiarlo · imprima desde la PC'],
+
+    // 차량
+    ['차량 미리보기', 'Vista previa del auto'], ['고객명 입력', 'Nombre del cliente'], ['사진 처리 중...', 'Procesando foto...'], ['차량 정보 저장 중 오류가 발생했습니다.', 'Error al guardar el auto.'],
+    ['차량 정보 삭제 중 오류가 발생했습니다.', 'Error al eliminar el auto.'], ['대여일:', 'Renta desde:'],
+
+    // 신규 예약·확정 예약
+    ['카카오톡 ID 복사에 실패했습니다.', 'No se pudo copiar el ID de KakaoTalk.'], ['클릭하여 복사', 'Clic para copiar'], ['날짜별 예약 대기 목록입니다. (', 'Reservas pendientes por fecha. ('],
+    ['건)', ')'], ['입국:', 'Llegada:'], ['새로운 예약 요청이 없습니다.', 'No hay nuevas solicitudes.'], ['님의 예약 요청을 삭제하시겠습니까?', ': ¿eliminar la solicitud?'],
+    ['삭제하면 되돌릴 수 없으며, 첨부된 항공권 파일도 함께 삭제됩니다.', 'No se puede deshacer y también se borra el boleto adjunto.'], ['현재 배정:', 'Asignada:'], ['{}명 입실', '{} pers. hospedadas'],
+    ['클릭하여 주택 입실 명단으로 동기화', 'Clic para sincronizar con la lista de la casa'], ['주택 변경', 'Cambiar casa'], ['미배정', 'Sin asignar'], ['항공편 조회', 'Consultar vuelo'],
+    ['항공권 보기', 'Ver boleto'], ['날짜 미상', 'Fecha desconocida'], ['예약 확정 목록', 'Reservas confirmadas'], ['건의 예약이 있습니다.', ' reservas.'], ['승인:', 'Aprobada:'],
+    ['확정된 예약이 없습니다.', 'No hay reservas confirmadas.'],
+
+    // 갤러리
+    ['이미지 압축에 실패했습니다. 다른 파일을 시도해주세요.', 'No se pudo comprimir la imagen. Pruebe otro archivo.'], ['업로드될 사진 (', 'Fotos a subir ('], ['개)', ')'],
+    ['MP4 권장 · 100MB 이하 · 1~2분 이내의 짧은 영상이 좋습니다.', 'MP4 recomendado · máx. 100 MB · 1–2 min.'], ['업로드 중 (Subiendo)... 화면을 닫지 마세요', 'Subiendo... no cierre la pantalla'],
+    ['예: LXb3EKWsInQ', 'Ej.: LXb3EKWsInQ'], ['업로드 {}%', 'Subiendo {}%'], ['압축 중...', 'Comprimiendo...'], ['▶ 동영상', '▶ Video'], ['▶ 유튜브', '▶ YouTube'],
+    ['공개 상태 (클릭하여 숨김)', 'Público (clic para ocultar)'], ['숨김 상태 (클릭하여 공개)', 'Oculto (clic para publicar)'], ['정말로 이 항목을 삭제하시겠습니까?', '¿Eliminar este elemento?'],
+    ['선택된 {}개의 항목을 정말로 삭제하시겠습니까?', '¿Eliminar los {} elementos seleccionados?'], ['표시할 미디어가 없습니다. 새 항목을 추가해주세요.', 'No hay contenido. Agregue un elemento.'],
+
+    // 주택 관리 (RoomList)
+    ['{} 항공편 조회', 'Consultar vuelo {}'], ['입실대기', 'Por llegar'], ['입실확인', 'Confirmar entrada'], ['입국', 'Llegada'], ['출국', 'Salida del país'],
+    ['{}님을 선택한 주택으로 이동하시겠습니까?', '¿Mover a {} a la casa seleccionada?'], ['이동 대상:', 'Mover a:'], ['현재 위치:', 'Ubicación actual:'], ['공실', 'Libre'],
+    ['설정이 저장되었습니다.', 'Configuración guardada.'], ['이 게스트를 퇴실 처리(삭제) 하시겠습니까?', '¿Registrar la salida (eliminar) de este huésped?'],
+    ['먼저 나가는 인원은 전체 인원보다 적어야 합니다.', 'Las personas que salen antes deben ser menos que el total.'], ['출국일을 골라 주세요.', 'Elija la fecha de salida.'],
+    ['출국일이 입실일보다 빠릅니다.', 'La salida es antes de la entrada.'], ['출국일이 원래 출국일보다 늦습니다.', 'La salida es posterior a la original.'], ['{} 일행', 'Grupo de {}'],
+    ['{} 일행 · 먼저 출국', 'Grupo de {} · salen antes'], ['게스트 이동 기능을 사용할 수 없습니다.', 'No se puede mover huéspedes.'], ['{} {}호 관리', 'Gestionar {} {}'],
+    ['기본 설정', 'Configuración básica'], ['숙소 타입', 'Tipo de alojamiento'], ['최대 수용 인원', 'Capacidad máxima'], ['관리자 메모', 'Notas del administrador'],
+    ['청소 필요, 시설물 파손 등 특이사항', 'Limpieza pendiente, daños, etc.'], ['설정 저장', 'Guardar configuración'], ['투숙객 목록 (', 'Huéspedes ('], ['명)', ' pers.)'],
+    ['게스트 추가', 'Agregar huésped'], ['새 게스트 등록', 'Registrar huésped'], ['성함', 'Nombre'], ['회사/소속', 'Empresa'], ['체크인', 'Entrada'], ['체크아웃', 'Salida'],
+    ['입국 항공편 (예: AM1234)', 'Vuelo de llegada (ej.: AM1234)'], ['출국 항공편 (예: AM5678)', 'Vuelo de salida (ej.: AM5678)'],
+    ['메모 (예: 도착 AM1234 오후 3시, 픽업 필요)', 'Nota (ej.: llega AM1234 a las 15:00, requiere recogida)'], ['메모 속 항공편:', 'Vuelos en la nota:'], ['등록하기', 'Registrar'],
+    ['소속', 'Empresa'], ['입국 항공편', 'Vuelo de llegada'], ['예: AM1234', 'Ej.: AM1234'], ['출국 항공편', 'Vuelo de salida'], ['예: AM5678', 'Ej.: AM5678'], ['개별 메모', 'Nota individual'],
+    ['소속없음', 'Sin empresa'], ['입실 예정', 'Por llegar'], ['퇴실/삭제', 'Salida/eliminar'], ['입실 확인됨 ·', 'Entrada confirmada ·'], ['부터 입실 중으로 표시', ' — se muestra como hospedado desde entonces'],
+    ['입실 확인', 'Confirmar entrada'], ['차량 선택...', 'Elegir auto...'], ['방 이동', 'Cambiar de casa'], ['일부 먼저 출국', 'Algunos salen antes'], ['일부 먼저 출국 · 현재', 'Algunos salen antes · actual'],
+    ['먼저 나가는 인원', 'Personas que salen antes'], ['출국일', 'Fecha de salida'], ['출국 항공편 (선택)', 'Vuelo de salida (opcional)'], ['저장하면', 'Al guardar se divide en'], ['과', ' y'],
+    ['(출국', '(salida'], [')으로 나뉩니다. 인보이스에서 한 장으로 합치거나 따로 뽑을 수 있어요.', '). En la factura puede unirlos o separarlos.'], ['나누기 저장', 'Guardar división'],
+    ['현재 입실한 게스트가 없습니다.', 'No hay huéspedes hospedados.'], ['전체 (', 'Todos ('], ['게스트하우스 (Guesthouse) ·', 'Casa de huéspedes ·'], ['에어비앤비 (Airbnb) ·', 'Airbnb ·'],
+    ['표시할 주택이 없습니다.', 'No hay casas para mostrar.'],
+
+    // 통합 관리·대시보드 (TaskList)
+    ['신규 예약', 'Nuevas reservas'], ['식사·단체 예약', 'Comidas / grupos'], ['전체 현황', 'Estado general'], ['공실 목록', 'Casas libres'], ['차량 관리', 'Autos'],
+    ['주택 관리', 'Casas'], ['공과금', 'Servicios'], ['추천 장소', 'Lugares recomendados'], ['고객 방문 내역', 'Historial de clientes'], ['예약 및 숙박 확인증', 'Constancias'],
+    ['휴지통', 'Papelera'], ['통합 관리 센터', 'Centro de gestión'], ['팝업 차단이 설정되어 있습니다.', 'Las ventanas emergentes están bloqueadas.'],
+    ['새 창에서는 브라우저의 인쇄 기능(Ctrl+P)을 직접 사용해주세요.', 'En la nueva ventana use Imprimir del navegador (Ctrl+P).'], ['늘봄 객실 현황', 'Ocupación Neulbom'],
+    ['📅 {} 객실 및 예약 현황입니다.', '📅 Ocupación y reservas de {}.'], ['공유 기능을 지원하지 않는 브라우저입니다. 다운로드 버튼을 사용해주세요.', 'El navegador no permite compartir. Use Descargar.'],
+    ['클립보드 복사 실패. 다운로드 버튼을 사용해주세요.', 'No se pudo copiar. Use Descargar.'], ['일별 객실 현황표', 'Ocupación diaria'], ['30일 단위', 'Cada 30 días'], ['잔여:', 'Libres:'],
+    ['퇴실 예정', 'Salida prevista'], ['기간 (Periodo):', 'Periodo:'], ['잔여] 입실:', 'libres] Entradas:'], ['명 / 퇴실:', ' pers. / Salidas:'], ['예약 및 입실 예정 현황', 'Reservas y llegadas previstas'],
+    ['게스트하우스 투숙', 'En casa de huéspedes'], ['에어비앤비 투숙', 'En Airbnb'], ['입실일', 'Fecha de entrada'], ['◀출국', '◀Salida'], ['· 소계 = 그날 묵는 인원', '· Subtotal = personas esa noche'],
+    ['■ 게스트하우스', '■ Casa de huéspedes'], ['채)', ' casas)'], ['오늘 투숙', 'Hospedados hoy'], ['명 · 퇴실 예정', ' pers. · salida prevista'], ['■ 에어비앤비', '■ Airbnb'], ['■ 전체', '■ Total'],
+    ['[{} {}호] [메모] {} (클릭하여 관리)', '[{} {}] [Nota] {} (clic para gestionar)'], ['(메모 없음)', '(sin nota)'], ['[투숙객] - {}', '[Huésped] - {}'], ['[퇴실 예정] - {}', '[Salida prevista] - {}'],
+    ['[{}] 날짜: {} [메모] {} {}{} (클릭하여 관리)', '[{}] Fecha: {} [Nota] {} {}{} (clic para gestionar)'], ['인보이스 발행 ({}명)', 'Facturar ({} pers.)'],
+    ['에어비앤비 소계', 'Subtotal Airbnb'], ['게스트하우스 소계', 'Subtotal casa de huéspedes'], ['인보이스 발행 대상 선택', 'Elegir a quién facturar'],
+    ['호의 대상 고객을 선택해주세요.', ': elija los clientes.'], ['일별 객실 현황 - 늘봄', 'Ocupación diaria - Neulbom'], ['외부 창 열림', 'Ventana externa abierta'],
+    ['현황표가 새 창에서 열렸습니다.', 'La tabla se abrió en una nueva ventana.'], ['작업이 끝나면 새 창을 닫거나 아래 버튼을 눌러주세요.', 'Al terminar, cierre la ventana o pulse el botón de abajo.'],
+    ['여기서 다시 열기', 'Abrir aquí de nuevo'], ['예약, 객실, 차량, 공과금 등 모든 관리 기능을 한곳에서 확인하세요.', 'Reservas, casas, autos y servicios en un solo lugar.'],
+    ['신규 요청', 'Nuevas solicitudes'], ['열기 >', 'Abrir >'], ['연간 방문자', 'Visitantes del año'], ['현재 총원', 'Personas ahora'], ['금일 입실', 'Entradas hoy'], ['금일 퇴실', 'Salidas hoy'],
+    ['인보이스 발행', 'Facturación'], ['인보이스를 생성하고 관리합니다.', 'Crear y gestionar facturas.'], ['전체 게스트하우스 및 에어비앤비의 입/퇴실 현황을 관리합니다.', 'Entradas y salidas de todas las casas y Airbnb.'],
+    ['렌터카 현황', 'Autos de renta'], ['현재 대여 중인 차량이 없습니다.', 'No hay autos rentados.'], ['현재 로그인:', 'Sesión actual:'], ['보안을 위해 새 관리자는', 'Por seguridad, los nuevos administradores se agregan en'],
+    ['Firebase 콘솔', 'la consola de Firebase'], ['에서 직접 추가해야 합니다.', '.'], ['현재 입실 현황 (게스트하우스)', 'Hospedados ahora (casa de huéspedes)'],
+    ['현재 입실 중인 인원이 없습니다.', 'No hay nadie hospedado.'], ['텔레그램으로 테스트 알림을 보냈습니다. ✅', 'Aviso de prueba enviado por Telegram. ✅'],
+    ['텔레그램 알림이 아직 설정되지 않았습니다. (봇 토큰·대화방 ID 필요)', 'Los avisos de Telegram aún no están configurados.'], ['알림 보내기 실패: {}', 'No se pudo enviar el aviso: {}'],
+
+    // 오늘 할 일
+    ['입실 완료', 'Entrada registrada'], ['입실 처리', 'Registrar entrada'], ['오늘 할 일', 'Pendientes de hoy'], ['일 · 몬테레이 기준', ' · hora de Monterrey'], ['새 예약', 'Nueva reserva'],
+    ['내일 입실', 'Llegan mañana'], ['오늘 처리할 일이 없습니다 🙂', 'No hay pendientes hoy 🙂'], ['확인 안 한 예약 신청', 'Solicitudes sin revisar'], ['확인하기 ›', 'Revisar ›'],
+    ['⚠ 입실일이 지났는데 입실 처리 안 됨', '⚠ Pasó la fecha de entrada sin registrarla'], ['오늘 입실', 'Llegan hoy'], ['오늘 퇴실 (출국)', 'Salen hoy'], ['팀 보기', 'Ver grupos'],
+    ['🔔 새 예약 텔레그램 알림 테스트', '🔔 Probar aviso de Telegram'],
+
+    // 그 밖의 것
+    ['늘봄', 'Neulbom'], ['늘봄 게스트하우스', 'Neulbom Guesthouse'], ['늘봄 게스트하우스 | 멕시코 몬테레이 한인 민박 · 한식 조식 · 공항 픽업', 'Neulbom Guesthouse | Monterrey'],
+    ['예약하기 | 늘봄 게스트하우스', 'Reservar | Neulbom Guesthouse'], ['주변 추천 | 늘봄 게스트하우스', 'Recomendaciones | Neulbom Guesthouse'], ['안내 | 늘봄 게스트하우스', 'Información | Neulbom Guesthouse'],
+    ['명', 'pers.'], ['채', 'casas'], ['년', ''], ['하 동 근', 'Ha Dong-geun'], ['기업은행 하동근', 'IBK Banco · Ha Dong-geun'], ['하나은행 하동근', 'Hana Bank · Ha Dong-geun'],
+    ['Firebase 콘솔 접속 → \'늘봄 게스트하우스\' 프로젝트', 'Entre a la consola de Firebase → proyecto Neulbom'], ['탭', 'pestaña'], ['[+ 사용자 추가]', '[+ Add user]'],
+    ['버튼 클릭', 'clic en el botón'], ['이메일/비밀번호 입력 후 추가', 'Escriba correo y contraseña y agregue'],
+    ['⚠️ 시스템 설정 오류: 이메일/익명 로그인이 허용되지 않았습니다. Firebase 설정을 확인해주세요.', '⚠️ Error de configuración: inicio de sesión no permitido.'],
+    ['🚫 권한 오류: 데이터베이스 쓰기 권한이 없습니다. 익명 인증이 실패했거나 데이터베이스 규칙(Rules)이 차단 중입니다. 관리자에게 \'익명 인증\' 활성화 여부를 확인해주세요.', '🚫 Sin permiso para escribir en la base de datos.'],
+];
+
+// 숫자 바로 뒤에 붙는 한 글자 단위 (요일과 겹치는 글자 구분용)
+export const ADMIN_ES_UNITS: Record<string, string> = {
+    '일': '', '월': '', '년': '', '명': ' pers.', '건': '', '박': ' noches', '채': ' casas', '회': ' veces', '개': '', '호': '', '곳': '', '번': '',
+};
