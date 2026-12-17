@@ -423,6 +423,20 @@ export const OccupancySheetModal: React.FC<{
     // Page Index: 0, 1, 2, 3 (Covers ~120 days)
     const [pageIndex, setPageIndex] = useState(0);
 
+    // 침대 수 입력 (호수 칸)
+    const [editingBedsHouseId, setEditingBedsHouseId] = useState<string | null>(null);
+    const [bedsDraft, setBedsDraft] = useState('');
+    const startEditBeds = (house: House) => {
+        setEditingBedsHouseId(house.id);
+        setBedsDraft(house.beds ? String(house.beds) : '');
+    };
+    const saveBeds = (house: House) => {
+        const n = parseInt(bedsDraft, 10);
+        const beds = Number.isFinite(n) && n > 0 ? Math.min(n, 99) : 0;
+        setEditingBedsHouseId(null);
+        if ((house.beds || 0) !== beds) updateHouse(house.id, { beds });
+    };
+
     // State for local invoice popout
     const [invoicePopoutGuest, setInvoicePopoutGuest] = useState<Guest | null>(null);
     // State for guest selection if multiple guests are in the cell
@@ -523,6 +537,7 @@ export const OccupancySheetModal: React.FC<{
 
     // 게스트하우스 먼저, 에어비앤비는 아래쪽에 따로 모아서 표시
     const sortedHouses = useMemo(() => [...houses].sort(compareHousesByType), [houses]);
+    const totalBeds = useMemo(() => sortedHouses.reduce((sum, h) => sum + (Number(h.beds) || 0), 0), [sortedHouses]);
 
     // Calculate Row Spans for Street Column
     const streetRowInfo = useMemo(() => {
@@ -925,7 +940,10 @@ export const OccupancySheetModal: React.FC<{
                             <tr className="bg-[#F3F3EF] sticky top-0 z-30 shadow-sm">
                                 <th className="border border-[#D6D6D0] px-1 py-1 w-8 text-gray-800 bg-[#F3F3EF]">No.</th>
                                 <th className="border border-[#D6D6D0] px-1 py-1 w-20 text-gray-800 bg-[#F3F3EF]">거리</th>
-                                <th className="border border-[#D6D6D0] px-1 py-1 w-14 text-gray-800 bg-[#F3F3EF]">호수</th>
+                                <th className="border border-[#D6D6D0] px-1 py-1 w-14 text-gray-800 bg-[#F3F3EF]">
+                                    <div className="leading-tight">호수</div>
+                                    <div className="text-[9px] font-medium text-amber-800 leading-tight" title="전체 침대 수 (Camas)">침대 {totalBeds}</div>
+                                </th>
                                 <th className="border border-[#D6D6D0] px-1 py-1 w-24 text-gray-800 bg-[#F3F3EF]">고객</th>
                                 {dates.map((d, i) => {
                                     const isToday = d.dateStr === realTodayStr;
@@ -1000,7 +1018,36 @@ export const OccupancySheetModal: React.FC<{
                                             }}
                                             title={`[${streetLabel(house.street)} ${house.number}호]\n\n[메모]\n${house.memo?.text || '(메모 없음)'}\n\n(클릭하여 관리)`}
                                         >
-                                            {house.number}
+                                            <div className="leading-tight">{house.number}</div>
+                                            {editingBedsHouseId === house.id ? (
+                                                <input
+                                                    type="number"
+                                                    inputMode="numeric"
+                                                    min={0}
+                                                    max={99}
+                                                    autoFocus
+                                                    value={bedsDraft}
+                                                    aria-label={`${house.number}호 침대 수`}
+                                                    onClick={e => e.stopPropagation()}
+                                                    onChange={e => setBedsDraft(e.target.value)}
+                                                    onBlur={() => saveBeds(house)}
+                                                    onKeyDown={e => {
+                                                        if (e.key === 'Enter') { e.preventDefault(); saveBeds(house); }
+                                                        if (e.key === 'Escape') setEditingBedsHouseId(null);
+                                                    }}
+                                                    className="mt-0.5 w-10 h-6 text-center text-[11px] font-bold border border-primary-500 rounded bg-white text-gray-900 focus:outline-none"
+                                                />
+                                            ) : (
+                                                <button
+                                                    type="button"
+                                                    onClick={e => { e.stopPropagation(); startEditBeds(house); }}
+                                                    title="침대 수 입력 (Camas)"
+                                                    className={`mt-0.5 inline-flex items-center gap-0.5 px-1 rounded text-[10px] leading-4 font-semibold ${house.beds ? 'bg-amber-50 text-amber-800 border border-amber-200' : 'text-gray-400 border border-dashed border-gray-300'} hover:border-primary-500`}
+                                                >
+                                                    <svg viewBox="0 0 24 24" className="w-3 h-3" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M2 18V6"/><path d="M2 14h20v4"/><path d="M22 14v-2a3 3 0 0 0-3-3h-8v5"/><circle cx="6.5" cy="10.5" r="1.5"/></svg>
+                                                    {house.beds ? house.beds : '+'}
+                                                </button>
+                                            )}
                                         </td>
 
                                         <td className="border border-[#D6D6D0] py-1 px-1 text-left align-middle bg-white">
