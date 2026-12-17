@@ -66,6 +66,7 @@ export interface House {
   number: string;
   rooms: number;
   capacity: number;
+  beds?: number; // 침대 수 (일별 객실 현황표에서 입력)
   guests: Guest[];
   memo?: {
     text: string;
